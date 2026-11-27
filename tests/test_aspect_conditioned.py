@@ -156,13 +156,21 @@ def test_selection_uses_validation_macro_f1():
 
 
 def test_report_only_recovery_pins_sources_and_preserves_inference(tmp_path):
-    original = {"source_hashes": {"analysis.py": "old"}, "protocol_hash": "inference", "temperature": 0}
+    original = {
+        "source_hashes": {"analysis.py": "old"},
+        "protocol_hash": "inference",
+        "temperature": 0,
+    }
     computed = {**original, "source_hashes": {"analysis.py": "new"}, "protocol_hash": "new"}
     (tmp_path / "protocol.json").write_text(json.dumps(original))
     with pytest.raises(ValueError):
         preserve_inference_protocol(tmp_path, computed)
     (tmp_path / "test_measurements.json").write_text("{}")
-    audit = {"source_hashes": computed["source_hashes"], "inference_protocol_hash": "inference", "new_inference_calls": 0}
+    audit = {
+        "source_hashes": computed["source_hashes"],
+        "inference_protocol_hash": "inference",
+        "new_inference_calls": 0,
+    }
     (tmp_path / "posttest_reporting_recovery.json").write_text(json.dumps(audit))
     assert preserve_inference_protocol(tmp_path, computed) == original
     with pytest.raises(ValueError, match="inputs/settings"):
@@ -172,7 +180,9 @@ def test_report_only_recovery_pins_sources_and_preserves_inference(tmp_path):
 
 
 def test_posthoc_reindex_preserves_sample_identity():
-    source = pd.DataFrame({"sample_index": [10, 11], "prediction": ["positive", "negative"]}).set_index("sample_index")
+    source = pd.DataFrame(
+        {"sample_index": [10, 11], "prediction": ["positive", "negative"]}
+    ).set_index("sample_index")
     selected = source.loc[pd.Index([11, 10])].rename_axis("sample_index").reset_index()
     assert selected.sample_index.tolist() == [11, 10]
     assert selected.prediction.tolist() == ["negative", "positive"]

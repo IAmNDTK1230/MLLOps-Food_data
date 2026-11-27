@@ -43,10 +43,15 @@ def snapshot(source=SOURCE, target=SNAPSHOT):
     if digest(target) != sha or digest(source) != sha:
         raise ValueError("Source changed while preserving")
     manifest = {
-        "source": str(source), "snapshot": str(target), "sha256": sha,
-        "file_size": target.stat().st_size, "row_count": len(frame),
-        "timestamp": datetime.now(UTC).isoformat(), "strict_utf8": True,
-        "byte_identical": True, "data_role": "first_party_foody_inference",
+        "source": str(source),
+        "snapshot": str(target),
+        "sha256": sha,
+        "file_size": target.stat().st_size,
+        "row_count": len(frame),
+        "timestamp": datetime.now(UTC).isoformat(),
+        "strict_utf8": True,
+        "byte_identical": True,
+        "data_role": "first_party_foody_inference",
         "provenance": "First-party ownership asserted by user; snapshot verifies bytes only",
     }
     with manifest_path.open("x", encoding="utf-8") as stream:
@@ -63,8 +68,11 @@ def clean(frame, ingestion_timestamp):
     result["review_id"] = [
         review_id(k, u, t, c)
         for k, u, t, c in zip(
-            result.restaurant_key, result.user_name, result.raw_review_time,
-            result.text_original, strict=True,
+            result.restaurant_key,
+            result.user_name,
+            result.raw_review_time,
+            result.text_original,
+            strict=True,
         )
     ]
     result["observation_id"] = [
@@ -73,10 +81,15 @@ def clean(frame, ingestion_timestamp):
     ]
     result["review_timestamp"] = pd.to_datetime(result.raw_review_time.map(parse_date))
     result["date_status"] = result.raw_review_time.map(
-        lambda t: "missing" if not t.strip() else "parsed" if pd.notna(parse_date(t)) else "unparseable"
+        lambda t: "missing"
+        if not t.strip()
+        else "parsed"
+        if pd.notna(parse_date(t))
+        else "unparseable"
     )
     result["valid_for_ai"] = (
-        result.text.ne("") & ~result.text.str.contains("\ufffd", regex=False)
+        result.text.ne("")
+        & ~result.text.str.contains("\ufffd", regex=False)
         & result.restaurant_key.notna()
     )
     result["source"] = "foody"
@@ -104,7 +117,8 @@ def prepare():
     ratings = pd.to_numeric(frame.raw_rating, errors="coerce")
     counts = frame.groupby("restaurant_key").size()
     report = {
-        "raw_rows": len(frame), "valid_ai_rows": int(frame.valid_for_ai.sum()),
+        "raw_rows": len(frame),
+        "valid_ai_rows": int(frame.valid_for_ai.sum()),
         "deduplicated_ai_observations": int(
             frame.loc[frame.valid_for_ai, "observation_id"].nunique()
         ),
@@ -121,8 +135,10 @@ def prepare():
         "missing_ratings": int(frame.raw_rating.str.strip().eq("").sum()),
         "invalid_ratings": int((ratings.isna() & frame.raw_rating.str.strip().ne("")).sum()),
         "ratings_outside_0_10": int((ratings.notna() & ~ratings.between(0, 10)).sum()),
-        "strict_utf8": True, "text_quality": quality,
-        "source_sha256": manifest["sha256"], "processed_sha256": digest(PROCESSED),
+        "strict_utf8": True,
+        "text_quality": quality,
+        "source_sha256": manifest["sha256"],
+        "processed_sha256": digest(PROCESSED),
         "row_policy": "Every source row retained; inference grouped by restaurant_key + NFC/whitespace-normalized text",
         "classification": "Absent; no synthetic source_classification column or rating labels",
     }

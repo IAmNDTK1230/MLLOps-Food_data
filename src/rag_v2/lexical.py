@@ -14,8 +14,24 @@ STORE = Path("data/foody/lexical_index")
 DATABASE = STORE / "reviews.sqlite"
 MANIFEST = STORE / "index_manifest.json"
 TOKEN = re.compile(r"[^\W_]+", re.UNICODE)
-STOPWORDS = {"khách", "về", "có", "gì", "điều", "nào", "nhất", "quá", "không",
-             "là", "của", "ở", "này", "cho", "tôi", "mình"}
+STOPWORDS = {
+    "khách",
+    "về",
+    "có",
+    "gì",
+    "điều",
+    "nào",
+    "nhất",
+    "quá",
+    "không",
+    "là",
+    "của",
+    "ở",
+    "này",
+    "cho",
+    "tôi",
+    "mình",
+}
 
 
 def search_terms(query):
@@ -26,9 +42,12 @@ def search_terms(query):
 def match_expression(query):
     # Quoted tokens keep arbitrary user punctuation out of FTS5 syntax.
     raw = [term.lower() for term in TOKEN.findall(query)]
-    phrases = [" ".join(raw[i:i + size]) for size in (3, 2)
-               for i in range(len(raw) - size + 1)
-               if any(term not in STOPWORDS for term in raw[i:i + size])]
+    phrases = [
+        " ".join(raw[i : i + size])
+        for size in (3, 2)
+        for i in range(len(raw) - size + 1)
+        if any(term not in STOPWORDS for term in raw[i : i + size])
+    ]
     terms = list(dict.fromkeys([*phrases, *search_terms(query)]))
     return " OR ".join('"' + term.replace('"', '""') + '"' for term in terms)
 
@@ -52,36 +71,58 @@ def build_index(source=DOCUMENTS, database=DATABASE, manifest=MANIFEST):
     started = perf_counter()
     with sqlite3.connect(temporary) as connection:
         connection.execute("PRAGMA synchronous=NORMAL")
-        connection.execute("CREATE VIRTUAL TABLE reviews_fts USING fts5(review_id UNINDEXED, text, tokenize='unicode61 remove_diacritics 2')")
+        connection.execute(
+            "CREATE VIRTUAL TABLE reviews_fts USING fts5(review_id UNINDEXED, text, tokenize='unicode61 remove_diacritics 2')"
+        )
         connection.execute("""CREATE TABLE reviews (
             review_id TEXT PRIMARY KEY, restaurant_key TEXT, restaurant_id TEXT,
             sentiment TEXT, timestamp_epoch INTEGER, metadata_json TEXT NOT NULL
         )""")
-        connection.execute("CREATE TABLE review_aspects (review_id TEXT, aspect TEXT, PRIMARY KEY(review_id, aspect))")
-        connection.execute("CREATE INDEX reviews_filter ON reviews(restaurant_key, sentiment, timestamp_epoch)")
-        connection.execute("CREATE INDEX reviews_id_filter ON reviews(restaurant_id, sentiment, timestamp_epoch)")
+        connection.execute(
+            "CREATE TABLE review_aspects (review_id TEXT, aspect TEXT, PRIMARY KEY(review_id, aspect))"
+        )
+        connection.execute(
+            "CREATE INDEX reviews_filter ON reviews(restaurant_key, sentiment, timestamp_epoch)"
+        )
+        connection.execute(
+            "CREATE INDEX reviews_id_filter ON reviews(restaurant_id, sentiment, timestamp_epoch)"
+        )
         connection.execute("CREATE INDEX aspects_filter ON review_aspects(aspect, review_id)")
         count = 0
         for doc in read_documents(source):
             metadata = chroma_metadata(doc)
-            connection.execute("INSERT INTO reviews_fts(review_id, text) VALUES (?, ?)",
-                               (doc["id"], doc["text"]))
-            connection.execute("INSERT INTO reviews VALUES (?, ?, ?, ?, ?, ?)", (
-                doc["id"], metadata.get("restaurant_key"), metadata.get("restaurant_id"),
-                metadata["predicted_sentiment"],
-                metadata.get("timestamp_epoch"), json.dumps(metadata, ensure_ascii=False),
-            ))
-            connection.executemany("INSERT INTO review_aspects VALUES (?, ?)",
-                                   ((doc["id"], aspect) for aspect in doc["metadata"]["predicted_aspects"]))
+            connection.execute(
+                "INSERT INTO reviews_fts(review_id, text) VALUES (?, ?)", (doc["id"], doc["text"])
+            )
+            connection.execute(
+                "INSERT INTO reviews VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    doc["id"],
+                    metadata.get("restaurant_key"),
+                    metadata.get("restaurant_id"),
+                    metadata["predicted_sentiment"],
+                    metadata.get("timestamp_epoch"),
+                    json.dumps(metadata, ensure_ascii=False),
+                ),
+            )
+            connection.executemany(
+                "INSERT INTO review_aspects VALUES (?, ?)",
+                ((doc["id"], aspect) for aspect in doc["metadata"]["predicted_aspects"]),
+            )
             count += 1
         connection.execute("INSERT INTO reviews_fts(reviews_fts) VALUES ('optimize')")
     connection.close()
     temporary.replace(database)
     elapsed = perf_counter() - started
-    result = {"backend": "SQLite FTS5 BM25", "source_sha256": source_hash,
-              "document_count": count, "path": str(database.resolve()),
-              "build_seconds": elapsed, "documents_per_second": count / elapsed,
-              "tokenizer": "unicode61 remove_diacritics 2"}
+    result = {
+        "backend": "SQLite FTS5 BM25",
+        "source_sha256": source_hash,
+        "document_count": count,
+        "path": str(database.resolve()),
+        "build_seconds": elapsed,
+        "documents_per_second": count / elapsed,
+        "tokenizer": "unicode61 remove_diacritics 2",
+    }
     save_json(manifest, result)
     return result
 
@@ -112,7 +153,9 @@ class BM25Retriever:
             clauses.append("reviews.sentiment = ?")
             values.append(request.sentiment)
         if request.aspect:
-            clauses.append("EXISTS (SELECT 1 FROM review_aspects a WHERE a.review_id = reviews.review_id AND a.aspect = ?)")
+            clauses.append(
+                "EXISTS (SELECT 1 FROM review_aspects a WHERE a.review_id = reviews.review_id AND a.aspect = ?)"
+            )
             values.append(request.aspect)
         if request.date_from:
             clauses.append("reviews.timestamp_epoch >= ?")
@@ -127,15 +170,25 @@ class BM25Retriever:
             operator, value = next(iter(bound.items()))
             clauses.append("reviews.timestamp_epoch " + ("<" if operator == "$lt" else "<=") + " ?")
             values.append(value)
-        sql = ("SELECT reviews.review_id, reviews_fts.text, reviews.metadata_json, "
-               "bm25(reviews_fts) AS rank FROM reviews_fts JOIN reviews "
-               "ON reviews.review_id = reviews_fts.review_id WHERE "
-               + " AND ".join(clauses) + " ORDER BY rank LIMIT ?")
+        sql = (
+            "SELECT reviews.review_id, reviews_fts.text, reviews.metadata_json, "
+            "bm25(reviews_fts) AS rank FROM reviews_fts JOIN reviews "
+            "ON reviews.review_id = reviews_fts.review_id WHERE "
+            + " AND ".join(clauses)
+            + " ORDER BY rank LIMIT ?"
+        )
         values.append(top_n or request.top_k)
         with sqlite3.connect(self.database) as connection:
             rows = connection.execute(sql, values).fetchall()
-        hits = [ReviewHit(review_id=review_id, restaurant_name=metadata["restaurant_name"],
-                          text=text, score=-float(rank), metadata=metadata)
-                for review_id, text, raw, rank in rows
-                if (metadata := json.loads(raw))]
+        hits = [
+            ReviewHit(
+                review_id=review_id,
+                restaurant_name=metadata["restaurant_name"],
+                text=text,
+                score=-float(rank),
+                metadata=metadata,
+            )
+            for review_id, text, raw, rank in rows
+            if (metadata := json.loads(raw))
+        ]
         return hits, (perf_counter() - started) * 1000

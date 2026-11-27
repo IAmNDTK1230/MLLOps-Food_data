@@ -1,0 +1,34 @@
+name: Manual release or deployment review (execution disabled)
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [release-review, production-review]
+        required: true
+      commit_sha:
+        description: Exact reviewed 40-character SHA on the dispatched branch
+        type: string
+        required: true
+      confirmation:
+        description: Type REVIEW_ONLY_NO_EXECUTION
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  authorization-review:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.confirmation == 'REVIEW_ONLY_NO_EXECUTION' &&
+      github.event.inputs.commit_sha == github.sha &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: ${{ inputs.environment }}
+    steps:
+      - name: Authorization checkpoint only
+        run: |
+          echo 'Review checkpoint reached. Release and deployment execution remains disabled.'
+          echo 'No credentials, cloud writes, uploads or production deployments are configured.'

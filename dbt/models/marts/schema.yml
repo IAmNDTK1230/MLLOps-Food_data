@@ -1,0 +1,177 @@
+version: 2
+
+models:
+  - name: mart_live_demo_orders
+    description: Live order fact; delivered_revenue is zero until Delivered.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: restaurant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurant')
+                field: restaurant_id
+  - name: mart_sales_daily
+    description: Historical and live rows retain an explicit data_scope.
+    columns:
+      - name: restaurant_id
+        data_tests: [not_null]
+      - name: period_start
+        data_tests: [not_null]
+      - name: data_scope
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [historical, live_web]
+  - name: mart_restaurant_daily
+    description: Scoped Sales daily facts with aligned live Review count.
+    columns:
+      - name: restaurant_id
+        data_tests: [not_null]
+      - name: period_start
+        data_tests: [not_null]
+  - name: mart_review_sentiment_daily
+    description: Native PhoBERT-derived overall sentiment on live reviews.
+    columns:
+      - name: overall_sentiment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [POSITIVE, NEUTRAL, NEGATIVE]
+  - name: mart_review_aspect_daily
+    description: Mentioned PhoBERT ABSA aspects on live reviews.
+    columns:
+      - name: aspect
+        data_tests: [not_null]
+  - name: dim_restaurant
+    description: Source-owned Sales restaurant IDs with the most frequent accepted Sales name.
+    columns:
+      - name: restaurant_id
+        description: Canonical direct Sales/Review restaurant ID.
+        data_tests: [not_null, unique]
+      - name: restaurant_name
+        description: Most frequent nonempty Sales name, with alphabetical tie break.
+      - name: has_reviews
+        description: Whether this ID appears in accepted Review staging rows.
+        data_tests: [not_null]
+  - name: fact_order
+    description: Incremental typed order fact with source lineage; includes future-dated source rows.
+    columns:
+      - name: order_id
+        description: Stable source order key.
+        data_tests: [not_null, unique]
+      - name: restaurant_id
+        description: Source restaurant key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurant')
+                field: restaurant_id
+      - name: order_status
+        description: Delivered, Cancelled, or Refunded.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Delivered, Cancelled, Refunded]
+      - name: batch_id
+        description: RAW batch lineage.
+        data_tests: [not_null]
+  - name: fact_review
+    description: Incremental Review fact from RAW rating/text; no sentiment/aspect inference.
+    columns:
+      - name: review_id
+        description: Stable Snowflake Review content key.
+        data_tests: [not_null, unique]
+      - name: restaurant_id
+        description: Direct Sales/Review restaurant ID.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurant')
+                field: restaurant_id
+      - name: rating
+        description: Valid numeric rating from 0 through 10.
+        data_tests: [not_null]
+      - name: batch_id
+        description: RAW batch lineage.
+        data_tests: [not_null]
+  - name: restaurant_daily_sales
+    description: Vietnam-time observable daily Sales with Delivered-only revenue and accepted rates.
+    columns:
+      - name: restaurant_id
+        description: Restaurant group key.
+        data_tests: [not_null]
+      - name: period_start
+        description: Calendar day in Vietnam-time observed range.
+        data_tests: [not_null]
+      - name: delivered_sales
+        description: Sum of Delivered order amounts only.
+      - name: aov
+        description: Delivered revenue divided by Delivered order count.
+      - name: cancellation_rate
+        description: Cancelled count divided by all orders.
+      - name: refund_rate
+        description: Refunded count divided by all orders.
+  - name: restaurant_weekly_sales
+    description: Monday-start weekly aggregation of observable daily Sales.
+    columns:
+      - name: restaurant_id
+        description: Restaurant group key.
+        data_tests: [not_null]
+      - name: period_start
+        description: ISO Monday week start.
+        data_tests: [not_null]
+      - name: wow_growth
+        description: Change from the immediately preceding calendar week, if present.
+  - name: restaurant_monthly_sales
+    description: Calendar-month aggregation of observable daily Sales.
+    columns:
+      - name: restaurant_id
+        description: Restaurant group key.
+        data_tests: [not_null]
+      - name: period_start
+        description: First day of month.
+        data_tests: [not_null]
+      - name: mom_growth
+        description: Change from the immediately preceding calendar month, if present.
+  - name: restaurant_sales_summary
+    description: All observed Sales dates summarized per restaurant.
+    columns:
+      - name: restaurant_id
+        description: Restaurant group key.
+        data_tests: [not_null, unique]
+  - name: restaurant_monthly_reviews
+    description: Monthly Review count and mean rating without inferred sentiment/aspects.
+    columns:
+      - name: restaurant_id
+        description: Restaurant group key.
+        data_tests: [not_null]
+      - name: period_start
+        description: First day of Review month.
+        data_tests: [not_null]
+      - name: review_count
+        description: Deduplicated Review count.
+      - name: average_rating
+        description: Mean source rating, rounded to two decimals.
+  - name: mart_cross_analysis
+    description: >
+      CSV-foundation monthly Sales/Review alignment by restaurant and month.
+      Revenue and AOV use the existing Delivered-only monthly Sales contract;
+      gross_sales retains all statuses. Coverage flags distinguish absent periods.
+      No sentiment/relevance columns exist in this RAW CSV contract: those belong
+      to the separate canonical foody_analytics project, never fabricated here.
+    columns:
+      - name: analysis_month
+        data_tests: [not_null]
+      - name: restaurant_id
+        data_tests: [not_null]
+      - name: data_scope
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [csv_foundation]

@@ -1,0 +1,27 @@
+{
+  "campaign": "defense_20261124_v1",
+  "scope": "Readable post-run inventory, not a retrospective pre-registration; actual initial manifests are authoritative",
+  "runs": [],
+  "query_ids": [
+    "a4_p1",
+    "a4_p2",
+    "a5_p1",
+    "a5_p2",
+    "a11_p1",
+    "a11_p2"
+  ],
+  "conditions": [
+    "direct",
+    "bm25",
+    "dense",
+    "hybrid",
+    "hybrid_gate",
+    "hybrid_validator",
+    "finetuned_hybrid_validator"
+  ],
+  "complete_reviews_only": true,
+  "maximum_review_characters": 400,
+  "maximum_context_reviews": 4,
+  "maximum_new_tokens": 80,
+  "semantic_answer_accuracy": "NOT_MEASURED_WITHOUT_INDEPENDENT_HUMAN_GOLD"
+}

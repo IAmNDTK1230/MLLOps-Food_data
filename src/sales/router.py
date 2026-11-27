@@ -3,12 +3,47 @@
 import re
 import unicodedata
 
-SALES = ("doanh thu", "sales", "revenue", "đơn hàng", "don hang", "aov",
-         "đơn hủy", "don huy", "cancelled", "refunded", "delivered",
-         "tăng trưởng", "tang truong", "kinh doanh", "bán hàng", "ban hang")
-REVIEWS = ("phàn nàn", "phan nan", "khách", "khach", "review", "đánh giá",
-           "danh gia", "phản hồi", "phan hoi", "món ăn", "mon an", "phục vụ",
-           "phuc vu", "chất lượng", "chat luong", "cải thiện", "cai thien")
+SALES = (
+    "doanh thu",
+    "sales",
+    "revenue",
+    "đơn hàng",
+    "don hang",
+    "aov",
+    "đơn hủy",
+    "don huy",
+    "tỷ lệ hủy",
+    "tỉ lệ hủy",
+    "cancelled",
+    "refunded",
+    "delivered",
+    "tăng trưởng",
+    "tang truong",
+    "tăng bao nhiêu phần trăm",
+    "tang bao nhieu phan tram",
+    "kinh doanh",
+    "bán hàng",
+    "ban hang",
+)
+REVIEWS = (
+    "phàn nàn",
+    "phan nan",
+    "khách",
+    "khach",
+    "review",
+    "đánh giá",
+    "danh gia",
+    "phản hồi",
+    "phan hoi",
+    "món ăn",
+    "mon an",
+    "phục vụ",
+    "phuc vu",
+    "chất lượng",
+    "chat luong",
+    "cải thiện",
+    "cai thien",
+)
 
 
 def _plain(value):
@@ -38,14 +73,17 @@ def parse_requested_period(question):
     patterns = (
         (r"\b(20\d{2})[-/](\d{1,2})\b", "year_month"),
         (r"\b(?:thang\s*)?(\d{1,2})\s*/\s*(20\d{2})\b", "month_year"),
-        (r"\b(?:thang|month)\s+(\d{1,2})\s+(?:nam|year)\s+(20\d{2})\b",
-         "month_year"),
+        (r"\b(?:thang|month)\s+(\d{1,2})\s+(?:nam|year)\s+(20\d{2})\b", "month_year"),
+        (r"\bt\s*(\d{1,2})\s+(?:nam|year)\s+(20\d{2})\b", "month_year"),
     )
     for pattern, order in patterns:
         found = re.search(pattern, value)
         if found:
-            year, month = (map(int, found.groups()) if order == "year_month"
-                           else reversed(tuple(map(int, found.groups()))))
+            year, month = (
+                map(int, found.groups())
+                if order == "year_month"
+                else reversed(tuple(map(int, found.groups())))
+            )
             if not 1 <= month <= 12:
                 raise ValueError("Tháng không hợp lệ; vui lòng nhập tháng từ 1 đến 12.")
             return {"year": year, "month": month, "explicit": True}

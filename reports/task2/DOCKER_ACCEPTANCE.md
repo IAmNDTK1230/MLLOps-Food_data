@@ -41,7 +41,7 @@ FileNotFoundError: [Errno 2] No such file or directory: 'models\\embeddings\\mod
 
 ## Host, mount, and configured path audit
 
-`<repo>` below is `C:\Users\ASUS\hoc code\vsc (python)\MLOP_soopi\shopee-data-mlops-platform`. Docker inspect confirmed `./data → /app/data` (RW), `./models → /app/models` (RO), `./state → /app/state` (RW), and `./reports → /app/reports` (RO) in **both** Streamlit and API containers. The Qwen container mounts `./models → /models` (RO). File existence and readability were checked inside both Python containers after the fix.
+`<repo>` below is `<LOCAL_PATH> code\vsc (python)\MLOP_soopi\shopee-data-mlops-platform`. Docker inspect confirmed `./data → /app/data` (RW), `./models → /app/models` (RO), `./state → /app/state` (RW), and `./reports → /app/reports` (RO) in **both** Streamlit and API containers. The Qwen container mounts `./models → /models` (RO). File existence and readability were checked inside both Python containers after the fix.
 
 | Artifact | Host path | Container path | Exists/readable? | Application configured path | Mismatch? |
 | --- | --- | --- | --- | --- | --- |

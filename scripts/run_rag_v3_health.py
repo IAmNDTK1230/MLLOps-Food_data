@@ -9,11 +9,11 @@ from src.rag_v3.retriever import RoutedRetriever
 def main():
     with selected_v3_gateway() as gateway:
         report, telemetry, verification = health_report_v3(
-            RoutedRetriever(), gateway,
+            RoutedRetriever(),
+            gateway,
             "Hanuri - Quán Ăn Hàn Quốc - Nguyễn Đình Chiểu",
         )
-    result = {"report": report.model_dump(), "telemetry": telemetry,
-              "verification": verification}
+    result = {"report": report.model_dump(), "telemetry": telemetry, "verification": verification}
     save_json("reports/rag_v3/health_report.json", result)
     print(telemetry["status"], telemetry["section_modes"])
 

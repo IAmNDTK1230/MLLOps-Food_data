@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -76,16 +77,52 @@ def demo_preflight(config_path=CONFIG):
             raise ValueError(f"Model checksum mismatch: {path}")
         return {"path": path, "sha256": actual}
 
-    check("Sentiment model", lambda: model(config["sentiment_model"],
-                                             versions["sentiment_model_sha256"]))
-    check("Aspect model", lambda: model(config["aspect_model"],
-                                          versions["aspect_model_sha256"]))
+    check(
+        "Sentiment model",
+        lambda: model(config["sentiment_model"], versions["sentiment_model_sha256"]),
+    )
+    check("Aspect model", lambda: model(config["aspect_model"], versions["aspect_model_sha256"]))
+
+    def phobert():
+        root = Path("models/phobert_absa")
+        checkpoint = root / "absa.pt"
+        spec = _json(root / "absa_config.json")
+        required = (
+            checkpoint,
+            root / "relevance.joblib",
+            root / "tokenizer/vocab.txt",
+            root / "backbone_config/config.json",
+        )
+        if any(not path.is_file() or path.stat().st_size == 0 for path in required):
+            raise ValueError("PhoBERT ABSA bundle is incomplete")
+        if len(spec["aspects"]) != 12 or spec["labels"] != [
+            "not_mentioned",
+            "positive",
+            "negative",
+            "neutral",
+        ]:
+            raise ValueError("PhoBERT ABSA label space differs")
+        return {"checkpoint": str(checkpoint), "aspects": 12, "version": spec["source_commit"]}
+
+    check("PhoBERT ABSA", phobert)
+
+    def embedding():
+        from src.rag.cli import portable_artifact_path
+
+        selection = _json("reports/rag/embedding_selection.json")
+        path = portable_artifact_path(selection["model_file"])
+        return model(str(path), selection["model_hash"])
+
+    check("MiniLM ONNX", embedding)
 
     def chroma():
         from src.rag.vector_store import open_collection
 
-        collection, manifest = (open_collection(VECTOR / "index_manifest.json", VECTOR)
-                                if new_reviews else open_collection())
+        collection, manifest = (
+            open_collection(VECTOR / "index_manifest.json", VECTOR)
+            if new_reviews
+            else open_collection()
+        )
         if manifest["collection"] != config["vector_collection"]:
             raise ValueError("Active vector collection differs from demo config")
         if manifest["model_name"] != config["embedding_model"]:
@@ -118,14 +155,20 @@ def demo_preflight(config_path=CONFIG):
         path = Path(qwen_config["model_dir"]) / qwen_config["model_file"]
         if digest(path) != provenance["model_sha256"]:
             raise ValueError("Qwen 3B checksum mismatch")
-        runtime = Path(provenance["server_executable"])
-        if not runtime.is_file():
-            raise ValueError("llama.cpp server executable missing")
+        if os.getenv("FOODY_DEMO_RUNTIME") == "docker":
+            runtime = "Docker Compose qwen service"
+        else:
+            runtime = Path(provenance["server_executable"])
+            if not runtime.is_file():
+                raise ValueError("llama.cpp server executable missing")
         _, prompt_version = prompt(config["prompt_path"])
         if prompt_version != config["prompt_version"] or config["rag_version"] != "RAG_V3":
             raise ValueError("Active RAG prompt/version differs from demo config")
-        return {"model": provenance["model"], "sha256": provenance["model_sha256"],
-                "runtime": str(runtime)}
+        return {
+            "model": provenance["model"],
+            "sha256": provenance["model_sha256"],
+            "runtime": str(runtime),
+        }
 
     check("Qwen 3B", qwen)
 
@@ -134,10 +177,17 @@ def demo_preflight(config_path=CONFIG):
             from src.foody.review_paths import MANIFEST as NEW_MANIFEST
 
             manifest = _json(NEW_MANIFEST)
-            return {"restaurants": manifest["restaurant_count"],
-                    "tables": {"enriched_reviews": manifest["row_count"]}}
-        paths = ["restaurant_summary", "restaurant_monthly_metrics",
-                 "restaurant_aspect_summary", "restaurant_issue_summary", "alerts"]
+            return {
+                "restaurants": manifest["restaurant_count"],
+                "tables": {"enriched_reviews": manifest["row_count"]},
+            }
+        paths = [
+            "restaurant_summary",
+            "restaurant_monthly_metrics",
+            "restaurant_aspect_summary",
+            "restaurant_issue_summary",
+            "alerts",
+        ]
         rows = {name: _parquet_rows(f"data/foody/mart/{name}.parquet") for name in paths}
         if rows["restaurant_summary"] == 0:
             raise ValueError("Restaurant summary is empty")
@@ -154,28 +204,43 @@ def demo_preflight(config_path=CONFIG):
         return {"path": str(path)}
 
     check("LLMOps SQLite", llmops)
-    check("Streamlit import", lambda: {"installed": True} if
-          importlib.util.find_spec("streamlit") else _missing_streamlit())
+    check(
+        "Streamlit import",
+        lambda: {"installed": True}
+        if importlib.util.find_spec("streamlit")
+        else _missing_streamlit(),
+    )
     try:
-        rag_manifest = _json((VECTOR if new_reviews else
-                              Path("data/foody/vector_store")) / "index_manifest.json")
+        rag_manifest = _json(
+            (VECTOR if new_reviews else Path("data/foody/vector_store")) / "index_manifest.json"
+        )
     except (OSError, ValueError):
         rag_manifest = {}
-    return {"checks": checks, "details": details,
-            "counts": {"foody_reviews": details.get("Foody dataset", {}).get("reviews")
-                       if isinstance(details.get("Foody dataset"), dict) else None,
-                       "restaurants": details.get("Restaurant marts", {}).get("restaurants")
-                       if isinstance(details.get("Restaurant marts"), dict) else None,
-                       "rag_docs": rag_manifest.get("document_count"),
-                       "vector_count": details.get("Chroma", {}).get("vector_count")
-                       if isinstance(details.get("Chroma"), dict) else None},
-            "active_models": {"sentiment": config["sentiment_model"],
-                              "aspect": config["aspect_model"],
-                              "embedding": config["embedding_model"],
-                              "generator": config["qwen_model"]},
-            "active_rag_version": config["rag_version"],
-            "status": "PASS" if all(value == "PASS" for value in checks.values())
-            else "FAIL"}
+    return {
+        "checks": checks,
+        "details": details,
+        "counts": {
+            "foody_reviews": details.get("Foody dataset", {}).get("reviews")
+            if isinstance(details.get("Foody dataset"), dict)
+            else None,
+            "restaurants": details.get("Restaurant marts", {}).get("restaurants")
+            if isinstance(details.get("Restaurant marts"), dict)
+            else None,
+            "rag_docs": rag_manifest.get("document_count"),
+            "vector_count": details.get("Chroma", {}).get("vector_count")
+            if isinstance(details.get("Chroma"), dict)
+            else None,
+        },
+        "active_models": {
+            "product_review": "models/phobert_absa/absa.pt",
+            "baseline_sentiment": config["sentiment_model"],
+            "baseline_aspect": config["aspect_model"],
+            "embedding": config["embedding_model"],
+            "generator": config["qwen_model"],
+        },
+        "active_rag_version": config["rag_version"],
+        "status": "PASS" if all(value == "PASS" for value in checks.values()) else "FAIL",
+    }
 
 
 def _json_from_yaml(path):
@@ -193,9 +258,13 @@ def print_preflight(result):
         if status != "PASS":
             print(f"  {result['details'][label]}")
     counts = result["counts"]
-    print(f"Foody reviews: {counts['foody_reviews']}; restaurants: {counts['restaurants']}; "
-          f"RAG docs: {counts['rag_docs']}; vectors: {counts['vector_count']}")
-    print("Active models: " + ", ".join(
-        f"{name}={value}" for name, value in result["active_models"].items()))
+    print(
+        f"Foody reviews: {counts['foody_reviews']}; restaurants: {counts['restaurants']}; "
+        f"RAG docs: {counts['rag_docs']}; vectors: {counts['vector_count']}"
+    )
+    print(
+        "Active models: "
+        + ", ".join(f"{name}={value}" for name, value in result["active_models"].items())
+    )
     print("Active RAG version: " + result["active_rag_version"])
     print("Preflight: " + result["status"])

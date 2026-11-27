@@ -1,0 +1,19 @@
+repos:
+  - repo: local
+    hooks:
+      - id: commit-security
+        name: Staged credential and private artifact guard
+        language: system
+        entry: python scripts/ci/commit_guard.py --staged --history
+        pass_filenames: false
+        always_run: true
+      - id: source-compile
+        name: Python compilation and config parsing
+        language: system
+        entry: python -m scripts.ci.compile_configs
+        pass_filenames: false
+      - id: ruff
+        name: Ruff
+        language: system
+        entry: python -m ruff check
+        types: [python]

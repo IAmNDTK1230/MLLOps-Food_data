@@ -10,6 +10,10 @@ $python = Join-Path $projectRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     throw 'Demo Python environment is missing: .venv\Scripts\python.exe'
 }
+& $python -c 'import importlib.util; required = ("torch", "transformers", "sentencepiece", "joblib", "sklearn"); missing = [name for name in required if importlib.util.find_spec(name) is None]; raise SystemExit("Missing PhoBERT dependencies: " + ", ".join(missing) if missing else 0)'
+if ($LASTEXITCODE -ne 0) {
+    throw 'Install requirements-demo.txt and requirements-phobert-absa.txt into the project .venv.'
+}
 
 Write-Host 'Checking frozen demo artifacts...'
 & $python -m src.cli demo-preflight

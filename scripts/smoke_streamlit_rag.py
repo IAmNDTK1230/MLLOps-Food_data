@@ -7,26 +7,33 @@ from streamlit.testing.v1 import AppTest
 
 
 def main():
-    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app/app.py"),
-                            default_timeout=120).run()
+    app = AppTest.from_file(
+        str(Path(__file__).resolve().parents[1] / "app/app.py"), default_timeout=120
+    ).run()
     checks = {}
-    for page in ("Restaurant Intelligence", "Review Explorer",
-                 "AI Review Analyst", "LLMOps Monitor"):
+    for page in (
+        "Restaurant Intelligence",
+        "Review Explorer",
+        "AI Review Analyst",
+        "LLMOps Monitor",
+    ):
         app.sidebar.radio[0].set_value(page).run()
-        checks[page] = {"exception_count": len(app.exception),
-                        "titles": [item.value for item in app.title]}
+        checks[page] = {
+            "exception_count": len(app.exception),
+            "titles": [item.value for item in app.title],
+        }
     app.sidebar.radio[0].set_value("AI Review Analyst").run()
     app.selectbox[0].set_value("Hanuri - Quán Ăn Hàn Quốc - Nguyễn Đình Chiểu").run()
     app.button[0].click().run()
     rendered = [str(item.value) for item in app.markdown]
-    answer_text = [value for value in rendered if "[R1]" in value
-                   or "Không đủ bằng chứng" in value]
+    answer_text = [value for value in rendered if "[R1]" in value or "Không đủ bằng chứng" in value]
     checks["AI Review Analyst query"] = {
         "exception_count": len(app.exception),
         "warnings": [item.message for item in app.warning],
         "evidence_visible": any("Evidence IDs" in value for value in rendered),
-        "review_metadata_visible": any("predicted sentiment" in str(item.value)
-                                       for item in app.caption),
+        "review_metadata_visible": any(
+            "predicted sentiment" in str(item.value) for item in app.caption
+        ),
         "answer_visible": bool(answer_text),
     }
     path = Path("reports/rag_v2/streamlit_smoke.json")

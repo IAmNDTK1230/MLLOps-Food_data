@@ -8,8 +8,12 @@ import pandas as pd
 from src.foody.schema import ENRICHED, REPORTS, SOURCE, digest, json_default, save_json
 
 COMMANDS = {
-    "foody-prepare", "train-aspect-baseline", "foody-enrich", "foody-build-mart",
-    "foody-prepare-rag", "run-foody-intelligence",
+    "foody-prepare",
+    "train-aspect-baseline",
+    "foody-enrich",
+    "foody-build-mart",
+    "foody-prepare-rag",
+    "run-foody-intelligence",
 }
 
 
@@ -22,9 +26,17 @@ def prepare_rag():
     path = Path("data/foody/rag/documents.jsonl")
     path.parent.mkdir(parents=True, exist_ok=True)
     fields = [
-        "review_id", "restaurant_key", "restaurant_name", "raw_rating",
-        "predicted_sentiment", "predicted_aspects", "detected_issues", "source",
-        "restaurant_identity_type", "sentiment_model_version", "aspect_model_version",
+        "review_id",
+        "restaurant_key",
+        "restaurant_name",
+        "raw_rating",
+        "predicted_sentiment",
+        "predicted_aspects",
+        "detected_issues",
+        "source",
+        "restaurant_identity_type",
+        "sentiment_model_version",
+        "aspect_model_version",
     ]
     with path.open("w", encoding="utf-8") as stream:
         for row in valid.to_dict("records"):
@@ -35,19 +47,26 @@ def prepare_rag():
             metadata["source_rows"] = lineage[row["review_id"]]
             document = {"id": row["review_id"], "text": row["text"], "metadata": metadata}
             stream.write(json.dumps(document, ensure_ascii=False, default=json_default) + "\n")
-    result = {"document_count": len(valid), "sha256": digest(path),
-              "policy": "one valid distinct review_id per document; duplicate CSV rows in metadata",
-              "embeddings_built": False, "vector_database_built": False}
+    result = {
+        "document_count": len(valid),
+        "sha256": digest(path),
+        "policy": "one valid distinct review_id per document; duplicate CSV rows in metadata",
+        "embeddings_built": False,
+        "vector_database_built": False,
+    }
     save_json(REPORTS / "rag.json", result)
     return result
 
 
 def protected_files():
-    files = [SOURCE, Path("models/tfidf_logreg.joblib"),
-             Path("data/food/splits/reviews.parquet")]
+    files = [SOURCE, Path("models/tfidf_logreg.joblib"), Path("data/food/splits/reviews.parquet")]
     for root in (
-        "reports/foody", "reports/foody_v2", "reports/foody_cleaning",
-        "data/foody/audit", "data/foody/audit_v2", "databricks",
+        "reports/foody",
+        "reports/foody_v2",
+        "reports/foody_cleaning",
+        "data/foody/audit",
+        "data/foody/audit_v2",
+        "databricks",
     ):
         files += [p for p in Path(root).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += list(Path("data/foody/source").glob("review*"))
@@ -120,8 +139,14 @@ They are demonstrations of rules, not current operational alerts or causal concl
 
 ## Measured outputs
 """
-    for name, report in {**reports, "aspect_research_benchmark": aspect, "versions": versions}.items():
-        content += f"\n### {name}\n\n```json\n{json.dumps(report, indent=2, ensure_ascii=False)}\n```\n"
+    for name, report in {
+        **reports,
+        "aspect_research_benchmark": aspect,
+        "versions": versions,
+    }.items():
+        content += (
+            f"\n### {name}\n\n```json\n{json.dumps(report, indent=2, ensure_ascii=False)}\n```\n"
+        )
     content += """
 ## Execution
 
@@ -155,7 +180,9 @@ def run_all(minimum_samples=10, rate_increase=0.2, rating_decrease=1.0):
     from src.foody.enrichment import enrich
 
     if not MODEL.exists():
-        raise ValueError("Train aspect baseline explicitly first; run-foody-intelligence never trains")
+        raise ValueError(
+            "Train aspect baseline explicitly first; run-foody-intelligence never trains"
+        )
     before = protected_files()
     prepare()
     enrich()
@@ -170,7 +197,9 @@ def run_all(minimum_samples=10, rate_increase=0.2, rating_decrease=1.0):
 
 def add_commands(commands):
     for name in sorted(COMMANDS):
-        parser = commands.add_parser(name, help="First-party Foody intelligence / research aspect baseline")
+        parser = commands.add_parser(
+            name, help="First-party Foody intelligence / research aspect baseline"
+        )
         if name in {"foody-build-mart", "run-foody-intelligence"}:
             parser.add_argument("--minimum-samples", type=int, default=10)
             parser.add_argument("--rate-increase", type=float, default=0.2)
@@ -184,8 +213,10 @@ def run_command(args):
     from src.foody.enrichment import enrich
 
     actions = {
-        "foody-prepare": prepare, "train-aspect-baseline": train,
-        "foody-enrich": enrich, "foody-prepare-rag": prepare_rag,
+        "foody-prepare": prepare,
+        "train-aspect-baseline": train,
+        "foody-enrich": enrich,
+        "foody-prepare-rag": prepare_rag,
         "foody-build-mart": lambda: build_mart(
             args.minimum_samples, args.rate_increase, args.rating_decrease
         ),

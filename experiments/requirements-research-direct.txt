@@ -1,0 +1,22 @@
+# Direct dependency pins for research/analysis interpreter; not a transitive lock or clean-machine acceptance.
+# Python3.12; compatible NVIDIA driver; install CUDA PyTorch from its official wheel index.
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.9.1+cu126
+transformers==5.20.2
+scikit-learn==1.8.0
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.10.8
+pyarrow==26.0.1
+peft==0.22.0
+bitsandbytes==0.50.2
+accelerate==1.15.0
+datasets==5.2.0
+trl==1.18.2
+fastembed==0.9.0
+onnxruntime==1.32.0
+wandb==0.31.2
+safetensors==0.8.0
+sqlglot==30.34.0
+py_vncorenlp==0.1.4
+pyjnius==1.9.0

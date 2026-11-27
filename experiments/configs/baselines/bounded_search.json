@@ -1,0 +1,82 @@
+{
+  "trials": [
+    {
+      "name": "unigram",
+      "ngram_range": [
+        1,
+        1
+      ],
+      "min_df": 2,
+      "max_df": 1.0,
+      "max_features": 30000,
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    {
+      "name": "bigram_c05",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 1.0,
+      "max_features": 30000,
+      "C": 0.5,
+      "class_weight": "balanced"
+    },
+    {
+      "name": "bigram_c1",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 1.0,
+      "max_features": 30000,
+      "C": 1.0,
+      "class_weight": "balanced"
+    },
+    {
+      "name": "bigram_c2",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 1.0,
+      "max_features": 30000,
+      "C": 2.0,
+      "class_weight": "balanced"
+    },
+    {
+      "name": "unweighted",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "max_df": 1.0,
+      "max_features": 30000,
+      "C": 1.0,
+      "class_weight": null
+    },
+    {
+      "name": "compact_vocab",
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 3,
+      "max_df": 0.98,
+      "max_features": 15000,
+      "C": 1.0,
+      "class_weight": "balanced"
+    }
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "selection": "Clean DEV mentioned pair micro-F1, no test tuning"
+}

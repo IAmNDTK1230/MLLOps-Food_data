@@ -9,6 +9,8 @@ logs
 __pycache__
 .pytest_cache
 test_results.xml
+ci-artifacts
+.pytest_tmp_*
 .ruff_cache
 .lint-tools
 .deps
@@ -38,3 +40,24 @@ tmp
 data
 state
 logs
+
+# Private cloud key material must never enter an image build context.
+*.pem
+*.p8
+experiments
+outputs
+# Keep all local tool environments and release/database assets out of build contexts.
+.venv*
+**/.venv*
+dist
+database
+*.zip
+*.dump
+*.pt
+*.pth
+*.ckpt
+*.joblib
+*.safetensors
+*.onnx
+*.vhdx
+wandb

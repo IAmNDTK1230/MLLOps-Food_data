@@ -1,10 +1,12 @@
+> Online migration is additive and **not cloud-accepted yet**. The accepted local demo remains PostgreSQL-backed. See [architecture audit](docs/ONLINE_ARCHITECTURE_AUDIT.md), [field mapping](docs/schema_mapping.md), [reconciliation gate](docs/SNOWFLAKE_RECONCILIATION.md), [deployment steps](docs/ONLINE_DEPLOYMENT.md), and [PostgreSQL deprecation gates](docs/POSTGRES_DEPRECATION_PLAN.md). FOODY_MODE=local / ANALYTICS_BACKEND=postgres remain defaults; Snowflake selection fails closed until accepted adapters exist. Databricks references below describe legacy paths, not the online Foody target. The .github workflows referenced by historical documentation are absent from this extracted checkout.
+
 # Food Review Intelligence Platform
 
 [![CI](https://github.com/IAmNDTK1230/MLLOps-Food_data/actions/workflows/ci.yml/badge.svg)](https://github.com/IAmNDTK1230/MLLOps-Food_data/actions/workflows/ci.yml)
 
 A local Vietnamese restaurant-review demo and a separate, frozen sentiment research benchmark. VN-MSASar v3 supplies research training, validation, and test data. First-party Foody reviews supply real-world inference, restaurant analytics, and retrieval documents; they are not treated as gold sentiment labels.
 
-The active demo uses text-only TF-IDF sentiment, a separate aspect classifier, Foody marts, Chroma and BM25 retrieval, RAG V3 evidence checks, a local Qwen 2.5 3B model, Streamlit, and SQLite LLMOps telemetry. [The final architecture](reports/final/FINAL_ARCHITECTURE.md) describes the data and answer path. Local model weights, review data, indexes, and operational state are intentionally excluded from Git and container images.
+The active demo uses PhoBERT ABSA for product Review classification, a deterministic overall sentiment rule, Foody marts, Chroma and BM25 retrieval, RAG V3 evidence checks, a local Qwen 2.5 3B model, Streamlit, and SQLite LLMOps telemetry. The frozen TF-IDF classifiers remain as research baselines. A three-restaurant Ordering Web now feeds the same PostgreSQL Sales and Review facts. [The final architecture](reports/final/FINAL_ARCHITECTURE.md) describes the earlier data and answer path; [the live ordering guide](docs/LIVE_ORDERING_DEMO.md) describes this extension. Local model weights, review data, indexes, and operational state are intentionally excluded from Git and container images.
 
 ## Run the accepted local demo
 
@@ -17,6 +19,23 @@ From the project directory on Windows, with the existing `.venv` and frozen loca
 The launcher runs the read-only `python -m src.cli demo-preflight`, starts the pinned local Qwen server if needed, and opens Streamlit at `http://localhost:8501`. It does not crawl, download, train, or rebuild indexes. For a CPU-only fallback, use `.\scripts\start_demo.cmd -CpuOnly`. Active artifact paths and versions are pinned in [`config/demo.yaml`](config/demo.yaml). The [demo acceptance report](reports/final/FINAL_DEMO_ACCEPTANCE.md), [script](reports/final/DEMO_SCRIPT_VI.md), and [backup plan](reports/final/DEMO_BACKUP_PLAN.md) record the verified local presentation path.
 
 Foody predictions have no measured Foody accuracy. RAG V3 answers use cited synthesis, a labeled extractive fallback, or an explicit insufficient-evidence result. The six-query retrieval development set is small and incomplete; see the [RAG V3 acceptance report](reports/final/RAG_V3_ACCEPTANCE_REPORT.md) for measured limits.
+
+### PhoBERT ABSA product review analysis
+
+Business Intelligence → Reviews → Analyze Customer Review uses the bundled PhoBERT ABSA checkpoint. Install the declared demo and PhoBERT dependencies into the **project virtual environment**, then launch Streamlit with that same Python:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-demo.txt -r requirements-phobert-absa.txt
+.\.venv\Scripts\python.exe -m streamlit run app/app.py
+```
+
+The `streamlit` command on `PATH` may use a different Python without Transformers. The accepted `scripts/start_demo.cmd` launcher also uses the project `.venv`. Place the supplied bundle at `models/phobert_absa/`. The PhoBERT ABSA model runs on CPU and predicts native aspect-level sentiment. A shared deterministic rule derives the displayed overall label: all mentioned aspects positive means POSITIVE; all negative means NEGATIVE; mixed, neutral, or no mentioned aspect means NEUTRAL. Model scores are uncalibrated. Its binary relevance artifact has weak labels without a documented class mapping, so its raw class scores are shown only in Technical Details and never gate inference. The original training forward pass and word segmentation were not supplied; this adapter uses the bundled PhoBERT tokenizer and CLS token with the saved heads.
+
+The Docker image installs CPU PyTorch, Transformers, and SentencePiece; Compose mounts `./models` read-only. The checkpoint remains outside Git.
+
+### Full local Ordering demo
+
+The full portable package contains its own PostgreSQL dump, three-restaurant menu seed, active models, and Review indexes. From the extracted package run `./setup_demo.ps1`, then open Ordering Web at `http://localhost:8502` and Business Intelligence at `http://localhost:8501`. The setup applies additive migrations and is safe to rerun. The customer app supports checkout, status advancement, cancellation, and one review after delivery. Only Delivered orders add revenue. Live-demo `hôm nay` questions use explicit `source=live_web` SQL scope; the existing Qwen monthly Text-to-SQL route remains available for wider Sales analysis. Without Snowflake credentials the local flow remains functional and displays `NOT_CONFIGURED`. See [the demo script](docs/LIVE_ORDERING_DEMO.md).
 
 ## Research and data
 
@@ -50,7 +69,9 @@ The final preflight requires the local data, models, indexes, and state files. C
 
 `Dockerfile.rag` builds the application image. Docker Compose mounts local `data/`, `models/`, `state/`, and `reports/` at runtime; these assets are not baked into the image. `docker compose config --quiet` validates its configuration. The accepted presentation path is the local launcher above.
 
-For the additive Review-2 DevOps demo, install Docker Desktop and Terraform, keep the existing frozen local artifacts, then run `.\scripts\devops\start_review2.ps1`. This provisions one Docker network and four named volumes, starts the warehouse/Kafka/Prometheus/Grafana stack, and leaves the normal demo path available. Replay 20 canonical review events with `python -m src.cli kafka-produce --limit 20`; stop only DevOps services with `.\scripts\devops\stop_review2.ps1`. See the [measured Vietnamese Review-2 report](reports/devops/REVIEW2_DEVOPS_REPORT.md) and [acceptance JSON](reports/devops/DEVOPS_ACCEPTANCE.json). No remote production deployment is claimed.
+For the local batch and observability demo, install Docker Desktop, keep the existing frozen local artifacts, then run `.\scripts\devops\start_review2.ps1`. Compose reuses or creates the named PostgreSQL, Prometheus, and Grafana volumes and starts the database, Qwen, backend, Streamlit, and monitoring services. Stop monitoring and PostgreSQL with `.\scripts\devops\stop_review2.ps1`. The older [Review-2 report](reports/devops/REVIEW2_DEVOPS_REPORT.md) and [acceptance JSON](reports/devops/DEVOPS_ACCEPTANCE.json) are retained as historical evidence of the retired streaming demo; they do not describe the current stack. No remote production deployment is claimed.
+
+The current data path is scheduled batch source → validation → PostgreSQL local demo or S3 and Snowflake cloud → dbt → Airflow → AI/LLMOps → Streamlit. Real-time streaming was removed because it is outside the proposal scope. Terraform was removed because infrastructure as code was not a proposal requirement. Cloud setup remains documented through AWS/Snowflake configuration, IAM guidance, and the SQL in `sql/snowflake/`.
 
 ## Optional sales extension
 

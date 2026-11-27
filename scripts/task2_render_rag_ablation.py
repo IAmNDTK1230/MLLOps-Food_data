@@ -47,10 +47,24 @@ def main() -> None:
     for index, value in enumerate(mean_ms):
         axes[1].text(value + 5, index, f"{value:.0f}", va="center", fontsize=9)
 
-    labels = ["Supported\ncomplete", "Supported\nincomplete", "Correct\ninsufficient", "Fallback", "Unsupported\naccepted"]
-    keys = ["Supported complete", "Supported incomplete", "Correct insufficient", "Fallback count", "Unsupported accepted"]
+    labels = [
+        "Supported\ncomplete",
+        "Supported\nincomplete",
+        "Correct\ninsufficient",
+        "Fallback",
+        "Unsupported\naccepted",
+    ]
+    keys = [
+        "Supported complete",
+        "Supported incomplete",
+        "Correct insufficient",
+        "Fallback count",
+        "Unsupported accepted",
+    ]
     values = [int(final[key]) for key in keys]
-    axes[2].bar(range(len(labels)), values, color=["#38875b", "#90b859", "#38875b", "#d8782d", "#b74d4d"])
+    axes[2].bar(
+        range(len(labels)), values, color=["#38875b", "#90b859", "#38875b", "#d8782d", "#b74d4d"]
+    )
     axes[2].set_xticks(range(len(labels)), labels=labels, rotation=30, ha="right", fontsize=8)
     axes[2].set_ylim(0, 3.7)
     axes[2].set_ylabel("Observed case/event count")
@@ -59,8 +73,14 @@ def main() -> None:
         axes[2].text(index, value + 0.08, str(value), ha="center", fontsize=9)
 
     fig.suptitle("RAG Review-2 component evidence — descriptive, not causal", fontsize=15)
-    fig.text(0.5, 0.01, "Known positives are incomplete; safety counts share six cases and are not additive.",
-             ha="center", fontsize=9, color="#4b5563")
+    fig.text(
+        0.5,
+        0.01,
+        "Known positives are incomplete; safety counts share six cases and are not additive.",
+        ha="center",
+        fontsize=9,
+        color="#4b5563",
+    )
     fig.tight_layout(rect=(0, 0.05, 1, 0.95))
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(TARGET, dpi=170, bbox_inches="tight")

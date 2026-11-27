@@ -50,27 +50,52 @@ class Retriever:
         start = perf_counter()
         vector, _ = self.embedder.queries([request.query])
         where = where_filter(request)
-        args = {"query_embeddings": vector.tolist(), "n_results": request.top_k,
-                "include": ["metadatas", "documents", "distances"]}
+        args = {
+            "query_embeddings": vector.tolist(),
+            "n_results": request.top_k,
+            "include": ["metadatas", "documents", "distances"],
+        }
         if where:
             args["where"] = where
         found = self.collection.query(**args)
         hits = []
         for review_id, text, meta, distance in zip(
-            found["ids"][0], found["documents"][0], found["metadatas"][0],
-            found["distances"][0], strict=True,
+            found["ids"][0],
+            found["documents"][0],
+            found["metadatas"][0],
+            found["distances"][0],
+            strict=True,
         ):
-            if (request.restaurant_id and meta.get("restaurant_id") != str(request.restaurant_id)) or (
-                request.restaurant_key and meta.get("restaurant_key") != request.restaurant_key) or (
-                request.sentiment and meta["predicted_sentiment"] != request.sentiment
-            ) or (request.aspect and request.aspect not in json.loads(meta["predicted_aspects"])):
+            if (
+                (request.restaurant_id and meta.get("restaurant_id") != str(request.restaurant_id))
+                or (request.restaurant_key and meta.get("restaurant_key") != request.restaurant_key)
+                or (request.sentiment and meta["predicted_sentiment"] != request.sentiment)
+                or (request.aspect and request.aspect not in json.loads(meta["predicted_aspects"]))
+            ):
                 raise ValueError("Chroma returned a document outside requested filters")
-            hits.append(ReviewHit(review_id=review_id, restaurant_name=meta["restaurant_name"],
-                                  text=text, score=1 - float(distance), metadata=meta))
+            hits.append(
+                ReviewHit(
+                    review_id=review_id,
+                    restaurant_name=meta["restaurant_name"],
+                    text=text,
+                    score=1 - float(distance),
+                    metadata=meta,
+                )
+            )
         latency_ms = (perf_counter() - start) * 1000
         if self.monitor:
             filters = request.model_dump(exclude={"query", "top_k"}, exclude_none=True)
-            filters = {k: v.isoformat() if hasattr(v, "isoformat") else v for k, v in filters.items()}
-            record("retrieval", self.metadata["model_name"], self.metadata["model_hash"], None,
-                   latency_ms, "ok", top_k=request.top_k, filters=filters)
+            filters = {
+                k: v.isoformat() if hasattr(v, "isoformat") else v for k, v in filters.items()
+            }
+            record(
+                "retrieval",
+                self.metadata["model_name"],
+                self.metadata["model_hash"],
+                None,
+                latency_ms,
+                "ok",
+                top_k=request.top_k,
+                filters=filters,
+            )
         return hits, latency_ms

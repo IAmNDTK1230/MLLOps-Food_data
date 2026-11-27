@@ -48,8 +48,6 @@ def main() -> int:
     sales_query = commands.add_parser("sales-query", help="Ask a bounded SQL/cross sales question")
     sales_query.add_argument("--restaurant-id", required=True)
     sales_query.add_argument("--question", required=True)
-    replay = commands.add_parser("kafka-produce", help="Replay a bounded Foody event sample")
-    replay.add_argument("--limit", type=int, default=20)
     commands.add_parser("serve", help="Serve the configurable Prefect deployment")
     from src.ml.cli import add_commands, run_command
 
@@ -81,10 +79,6 @@ def main() -> int:
         from src.warehouse.loader import main as warehouse_main
 
         return warehouse_main()
-    if args.command == "kafka-produce":
-        from src.streaming.producer import main as producer_main
-
-        return producer_main(args.limit)
     if args.command == "demo-preflight":
         from src.demo import demo_preflight, print_preflight
 

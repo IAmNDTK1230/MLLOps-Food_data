@@ -10,44 +10,77 @@ from src.rag_v2.lexical import BM25Retriever, build_index
 from src.rag_v2.service import answer_question_v2, support_gate, validate_claim
 
 
-def hit(review_id, text, sentiment="negative", aspects=("service",), key="r1",
-        date="2024-01-15T10:00:00"):
+def hit(
+    review_id,
+    text,
+    sentiment="negative",
+    aspects=("service",),
+    key="r1",
+    date="2024-01-15T10:00:00",
+):
     from src.rag.vector_store import epoch
 
-    return ReviewHit(review_id=review_id, restaurant_name="Quán A", text=text, score=.7,
-                     metadata={"review_id": review_id, "restaurant_key": key,
-                               "restaurant_name": "Quán A", "predicted_sentiment": sentiment,
-                               "predicted_aspects": json.dumps(aspects),
-                               "review_timestamp": date, "timestamp_epoch": epoch(date),
-                               "raw_rating": "3"})
+    return ReviewHit(
+        review_id=review_id,
+        restaurant_name="Quán A",
+        text=text,
+        score=0.7,
+        metadata={
+            "review_id": review_id,
+            "restaurant_key": key,
+            "restaurant_name": "Quán A",
+            "predicted_sentiment": sentiment,
+            "predicted_aspects": json.dumps(aspects),
+            "review_timestamp": date,
+            "timestamp_epoch": epoch(date),
+            "raw_rating": "3",
+        },
+    )
 
 
 def test_bm25_index_and_metadata_filters(tmp_path):
     docs = tmp_path / "documents.jsonl"
-    rows = [hit("a", "nhân viên phục vụ chậm", "negative", ("service",)),
-            hit("b", "nhân viên phục vụ tốt", "positive", ("service",)),
-            hit("c", "món ăn không ngon", "negative", ("food",), key="r2")]
+    rows = [
+        hit("a", "nhân viên phục vụ chậm", "negative", ("service",)),
+        hit("b", "nhân viên phục vụ tốt", "positive", ("service",)),
+        hit("c", "món ăn không ngon", "negative", ("food",), key="r2"),
+    ]
     with docs.open("w", encoding="utf-8") as stream:
         for row in rows:
-            stream.write(json.dumps({"id": row.review_id, "text": row.text,
-                                     "metadata": {"review_id": row.review_id,
-                                                  "restaurant_key": row.metadata["restaurant_key"],
-                                                  "restaurant_name": row.restaurant_name,
-                                                  "review_timestamp": row.metadata["review_timestamp"],
-                                                  "raw_rating": "3",
-                                                  "predicted_sentiment": row.metadata["predicted_sentiment"],
-                                                  "predicted_aspects": json.loads(
-                                                      row.metadata["predicted_aspects"]),
-                                                  "detected_issues": [], "source": "foody"}})
-                         + "\n")
+            stream.write(
+                json.dumps(
+                    {
+                        "id": row.review_id,
+                        "text": row.text,
+                        "metadata": {
+                            "review_id": row.review_id,
+                            "restaurant_key": row.metadata["restaurant_key"],
+                            "restaurant_name": row.restaurant_name,
+                            "review_timestamp": row.metadata["review_timestamp"],
+                            "raw_rating": "3",
+                            "predicted_sentiment": row.metadata["predicted_sentiment"],
+                            "predicted_aspects": json.loads(row.metadata["predicted_aspects"]),
+                            "detected_issues": [],
+                            "source": "foody",
+                        },
+                    }
+                )
+                + "\n"
+            )
     db, manifest = tmp_path / "fts.sqlite", tmp_path / "manifest.json"
     assert build_index(docs, db, manifest)["document_count"] == 3
     assert build_index(docs, db, manifest)["document_count"] == 3
     lexical = BM25Retriever(db, manifest, docs)
-    matches, _ = lexical.search(RetrievalRequest(
-        query="nhân viên phục vụ", restaurant_key="r1", sentiment="negative",
-        aspect="service", date_from="2024-01-01", date_to="2024-01-31",
-    ))
+    matches, _ = lexical.search(
+        RetrievalRequest(
+            query="nhân viên phục vụ",
+            restaurant_key="r1",
+            sentiment="negative",
+            aspect="service",
+            date_from="2024-01-01",
+            date_to="2024-01-31",
+        )
+    )
     assert [item.review_id for item in matches] == ["a"]
     assert lexical.search(RetrievalRequest(query="món ăn", restaurant_key="r1"))[0] == []
 
@@ -78,20 +111,38 @@ def test_intent_detection_and_positive_service_rejection():
 def test_claim_membership_topic_and_mixed_evidence():
     negative = hit("n", "Món ăn không ngon", "negative", ("food",))
     positive = hit("p", "Món ăn rất ngon", "positive", ("food",))
-    draft = DraftAnswer(answer="Món ăn được nhận xét trái chiều: có người chê [R1], "
-                               "có người khen [R2].", evidence_refs=["R1", "R2", "R3"])
-    evidence, repaired = validate_claim(draft, [negative, positive], "general", "food",
-                                        "Khách nói gì về món ăn?")
+    draft = DraftAnswer(
+        answer="Món ăn được nhận xét trái chiều: có người chê [R1], có người khen [R2].",
+        evidence_refs=["R1", "R2", "R3"],
+    )
+    evidence, repaired = validate_claim(
+        draft, [negative, positive], "general", "food", "Khách nói gì về món ăn?"
+    )
     assert [item.review_id for item in evidence] == ["n", "p"] and repaired
     with pytest.raises(ValueError, match="Mixed evidence"):
-        validate_claim(DraftAnswer(answer="Món ăn ngon [R2].", evidence_refs=["R2"]),
-                       [negative, positive], "general", "food", "Món ăn thế nào?")
+        validate_claim(
+            DraftAnswer(answer="Món ăn ngon [R2].", evidence_refs=["R2"]),
+            [negative, positive],
+            "general",
+            "food",
+            "Món ăn thế nào?",
+        )
     with pytest.raises(ValueError, match="requested aspect"):
-        validate_claim(DraftAnswer(answer="Phục vụ chậm [R1].", evidence_refs=["R1"]),
-                       [negative], "general", "food", "Món ăn thế nào?")
+        validate_claim(
+            DraftAnswer(answer="Phục vụ chậm [R1].", evidence_refs=["R1"]),
+            [negative],
+            "general",
+            "food",
+            "Món ăn thế nào?",
+        )
     with pytest.raises(ValueError, match="unknown"):
-        validate_claim(DraftAnswer(answer="Món ăn ngon [R9].", evidence_refs=["R9"]),
-                       [positive], "general", "food", "Món ăn thế nào?")
+        validate_claim(
+            DraftAnswer(answer="Món ăn ngon [R9].", evidence_refs=["R9"]),
+            [positive],
+            "general",
+            "food",
+            "Món ăn thế nào?",
+        )
 
 
 class FakeDense:
@@ -123,14 +174,14 @@ class FakeGateway:
 def test_hybrid_filter_and_insufficient_evidence():
     positive = hit("p", "Nhân viên nhiệt tình, phục vụ tốt", "positive")
     negative = hit("n", "Nhân viên phục vụ chậm", "negative")
-    retriever = HybridRetriever(FakeDense([positive, negative]), FakeLexical([positive]),
-                                HYBRID_EVIDENCE)
+    retriever = HybridRetriever(
+        FakeDense([positive, negative]), FakeLexical([positive]), HYBRID_EVIDENCE
+    )
     request = RetrievalRequest(query="Nhân viên phục vụ có vấn đề gì không?", top_k=5)
     # Fake backends do not apply filters, so the hybrid validator must fail closed.
     with pytest.raises(ValueError, match="metadata filters"):
         retriever.search_debug(request)
-    valid = HybridRetriever(FakeDense([negative]), FakeLexical([negative]),
-                            HYBRID_EVIDENCE)
+    valid = HybridRetriever(FakeDense([negative]), FakeLexical([negative]), HYBRID_EVIDENCE)
     hits, _, debug = valid.search_debug(request)
     assert [item.review_id for item in hits] == ["n"]
     assert debug["effective_filters"] == {"sentiment": "negative", "aspect": "service"}
@@ -142,12 +193,21 @@ def test_insufficient_no_generation(monkeypatch):
         metadata = {"model_name": "mini"}
 
         def search_debug(self, request):
-            return [], 1.0, {"candidate_count": 0, "effective_filters": {},
-                             "retrieval_method": HYBRID_EVIDENCE.name}
+            return (
+                [],
+                1.0,
+                {
+                    "candidate_count": 0,
+                    "effective_filters": {},
+                    "retrieval_method": HYBRID_EVIDENCE.name,
+                },
+            )
 
     monkeypatch.setattr("src.rag_v2.service.record", lambda *args, **kwargs: None)
     answer, _, telemetry, _ = answer_question_v2(
-        EmptyRetriever(), FakeGateway(), RetrievalRequest(query="phục vụ chậm"),
+        EmptyRetriever(),
+        FakeGateway(),
+        RetrievalRequest(query="phục vụ chậm"),
     )
     assert answer.answer == INSUFFICIENT and answer.claims == []
     assert telemetry["status"] == "insufficient_evidence"

@@ -41,14 +41,19 @@ def main():
             telemetry = case["telemetry"]
             response = case["response"]
             audits = case["generation_audit"]
-            attempts.extend({"case": name, "attempt": attempt["attempt"],
-                             "category": failure_class(attempt.get("failure")),
-                             "failure": attempt.get("failure"),
-                             "raw_retained": bool(attempt["gateway"])}
-                            for attempt in audits if attempt.get("failure"))
+            attempts.extend(
+                {
+                    "case": name,
+                    "attempt": attempt["attempt"],
+                    "category": failure_class(attempt.get("failure")),
+                    "failure": attempt.get("failure"),
+                    "raw_retained": bool(attempt["gateway"]),
+                }
+                for attempt in audits
+                if attempt.get("failure")
+            )
             valid_attempts = sum(
-                1 for attempt in audits
-                if _schema_valid(attempt.get("parsed_output"))
+                1 for attempt in audits if _schema_valid(attempt.get("parsed_output"))
             )
             supported = response["generation_mode"] in ("qwen", "extractive_fallback")
             case_results[name] = {
@@ -62,33 +67,52 @@ def main():
                 and response["generation_mode"] == "none",
                 "extractive_fallback": response["generation_mode"] == "extractive_fallback",
                 "citation_valid": supported and bool(response["evidence"]),
-                "clause_support_valid": telemetry["clause_support_status"] in
-                ("passed", "extractive_verified"),
+                "clause_support_valid": telemetry["clause_support_status"]
+                in ("passed", "extractive_verified"),
                 "input_tokens": telemetry["input_tokens"],
                 "output_tokens": telemetry["output_tokens"],
                 "LLM_latency_ms": telemetry["llm_latency_ms"],
                 "end_to_end_latency_ms": telemetry["end_to_end_latency_ms"],
             }
-        counts = {key: sum(value[key] for value in case_results.values())
-                  for key in ("valid_generation", "supported", "supported_but_incomplete",
-                              "unsupported", "correct_insufficient", "incorrect_insufficient",
-                              "extractive_fallback", "citation_valid",
-                              "clause_support_valid")}
-        active = [value["LLM_latency_ms"] for value in case_results.values()
-                  if value["LLM_latency_ms"] is not None]
-        summary[model] = {"counts": counts, "cases": case_results,
-                          "total_input_tokens": sum(value["input_tokens"] or 0
-                                                    for value in case_results.values()),
-                          "total_output_tokens": sum(value["output_tokens"] or 0
-                                                     for value in case_results.values()),
-                          "mean_active_LLM_latency_ms": mean(active) if active else None,
-                          "mean_end_to_end_latency_ms": mean(
-                              value["end_to_end_latency_ms"]
-                              for value in case_results.values()),
-                          "resources": result["resources"]}
-        failures[model] = {"rejected_attempt_count": len(attempts),
-                           "categories": dict(Counter(item["category"] for item in attempts)),
-                           "attempts": attempts}
+        counts = {
+            key: sum(value[key] for value in case_results.values())
+            for key in (
+                "valid_generation",
+                "supported",
+                "supported_but_incomplete",
+                "unsupported",
+                "correct_insufficient",
+                "incorrect_insufficient",
+                "extractive_fallback",
+                "citation_valid",
+                "clause_support_valid",
+            )
+        }
+        active = [
+            value["LLM_latency_ms"]
+            for value in case_results.values()
+            if value["LLM_latency_ms"] is not None
+        ]
+        summary[model] = {
+            "counts": counts,
+            "cases": case_results,
+            "total_input_tokens": sum(
+                value["input_tokens"] or 0 for value in case_results.values()
+            ),
+            "total_output_tokens": sum(
+                value["output_tokens"] or 0 for value in case_results.values()
+            ),
+            "mean_active_LLM_latency_ms": mean(active) if active else None,
+            "mean_end_to_end_latency_ms": mean(
+                value["end_to_end_latency_ms"] for value in case_results.values()
+            ),
+            "resources": result["resources"],
+        }
+        failures[model] = {
+            "rejected_attempt_count": len(attempts),
+            "categories": dict(Counter(item["category"] for item in attempts)),
+            "attempts": attempts,
+        }
     save_json(root / "generation_metrics.json", summary)
     prior = json.loads((root / "generation_failure_analysis.json").read_text(encoding="utf-8"))
     prior["v3_raw_generation_artifact"] = "reports/rag_v3/generator_comparison.json"

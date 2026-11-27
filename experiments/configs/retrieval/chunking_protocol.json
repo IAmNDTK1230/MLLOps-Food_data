@@ -1,0 +1,329 @@
+{
+  "campaign": "defense_20261124_v1",
+  "scope": "Readable post-run inventory, not a retrospective pre-registration; actual initial manifests are authoritative",
+  "runs": [
+    {
+      "run_id": "retrieval-chunking_258d39bc33f66418",
+      "config": {
+        "scheme": [
+          "256_0",
+          256,
+          0
+        ],
+        "mode": "bm25",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_258d39bc33f66418\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_331da6104ee6184e",
+      "config": {
+        "scheme": [
+          "256_32",
+          256,
+          32
+        ],
+        "mode": "bm25",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_331da6104ee6184e\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_3faf600d649ca356",
+      "config": {
+        "scheme": [
+          "256_32",
+          256,
+          32
+        ],
+        "mode": "hybrid",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_3faf600d649ca356\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_455b43ced1281cf4",
+      "config": {
+        "scheme": [
+          "128_32",
+          128,
+          32
+        ],
+        "mode": "dense",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_455b43ced1281cf4\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_4a70373b88eaec7d",
+      "config": {
+        "scheme": [
+          "256_32",
+          256,
+          32
+        ],
+        "mode": "dense",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_4a70373b88eaec7d\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_57f6efddb1bfe9d0",
+      "config": {
+        "scheme": [
+          "128_0",
+          128,
+          0
+        ],
+        "mode": "dense",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_57f6efddb1bfe9d0\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_649525bd2ae7a57f",
+      "config": {
+        "scheme": [
+          "512_64",
+          512,
+          64
+        ],
+        "mode": "hybrid",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_649525bd2ae7a57f\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_64dd7fe826f0e145",
+      "config": {
+        "scheme": [
+          "review",
+          0,
+          0
+        ],
+        "mode": "bm25",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_64dd7fe826f0e145\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_7acfc66274d73129",
+      "config": {
+        "scheme": [
+          "512_0",
+          512,
+          0
+        ],
+        "mode": "hybrid",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_7acfc66274d73129\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_821c9cd59c920694",
+      "config": {
+        "scheme": [
+          "128_0",
+          128,
+          0
+        ],
+        "mode": "hybrid",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_821c9cd59c920694\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_a4c774b0cc60e7f6",
+      "config": {
+        "scheme": [
+          "256_0",
+          256,
+          0
+        ],
+        "mode": "hybrid",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_a4c774b0cc60e7f6\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_b123230a92a188bd",
+      "config": {
+        "scheme": [
+          "512_64",
+          512,
+          64
+        ],
+        "mode": "bm25",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_b123230a92a188bd\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_b1c1e5f4d8d10c7e",
+      "config": {
+        "scheme": [
+          "review",
+          0,
+          0
+        ],
+        "mode": "dense",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_b1c1e5f4d8d10c7e\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_b3f56eddf380e755",
+      "config": {
+        "scheme": [
+          "128_32",
+          128,
+          32
+        ],
+        "mode": "bm25",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_b3f56eddf380e755\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_b93a42c0381a4b45",
+      "config": {
+        "scheme": [
+          "128_32",
+          128,
+          32
+        ],
+        "mode": "hybrid",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_b93a42c0381a4b45\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_ba95d63f1a018b2f",
+      "config": {
+        "scheme": [
+          "512_0",
+          512,
+          0
+        ],
+        "mode": "bm25",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_ba95d63f1a018b2f\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_bfab8cb351dc90f6",
+      "config": {
+        "scheme": [
+          "128_0",
+          128,
+          0
+        ],
+        "mode": "bm25",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_bfab8cb351dc90f6\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_d1496ed4c2297362",
+      "config": {
+        "scheme": [
+          "review",
+          0,
+          0
+        ],
+        "mode": "hybrid",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_d1496ed4c2297362\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_da75958a98e7b552",
+      "config": {
+        "scheme": [
+          "512_64",
+          512,
+          64
+        ],
+        "mode": "dense",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_da75958a98e7b552\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_e6493ceaceb9c1a1",
+      "config": {
+        "scheme": [
+          "256_0",
+          256,
+          0
+        ],
+        "mode": "dense",
+        "rrf_k": 100,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_e6493ceaceb9c1a1\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "retrieval-chunking_e78d76b4e7294e5c",
+      "config": {
+        "scheme": [
+          "512_0",
+          512,
+          0
+        ],
+        "mode": "dense",
+        "rrf_k": 60,
+        "bm25_weight": 0.5
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\retrieval-chunking_e78d76b4e7294e5c\\initial_manifest.json",
+      "completed": true
+    }
+  ],
+  "window_unit": "Content subword tokens; encoder128 includes2special tokens, so128-content windows may lose2tokens",
+  "judgments": "36 aspect/polarity-derived template queries; same templates DEV/TEST, different review pools; not independent human QA",
+  "engines": [
+    "SQLite FTS5 unicode61",
+    "exact normalized dense cosine",
+    "weighted RRF selected on DEV"
+  ],
+  "production_indexes_modified": false
+}

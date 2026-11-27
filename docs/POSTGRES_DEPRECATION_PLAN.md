@@ -1,0 +1,11 @@
+# PostgreSQL deprecation plan
+
+Decision: DO NOT REMOVE PostgreSQL. No online transactional replacement has been accepted.
+
+1. Current stage: PostgreSQL remains authoritative for menu, priced variants, transactional order/item writes, row-locked status transitions, one-review-per-delivered-order, raw/enriched reviews, status history and immediate local analytics. Outbox migration is additive and can be disabled at publication; do not drop operational tables.
+2. Before analytics cutover: configure existing S3/Snowflake, ingest immutable historical files, validate canonical review IDs and historical PhoBERT/aspect coverage, run existing dbt, reconcile every critical metric and validate Snowflake SQL semantics/security. Dashboard and Qwen require explicit accepted adapters. Mode guards currently refuse Snowflake analytics instead of silently returning PostgreSQL data.
+3. Operational alternatives: evaluate a managed PostgreSQL service first as a low-change way to remove laptop hosting, or an event/transaction store with proven multirow atomicity, idempotency, state-machine enforcement and low-latency reads. Snowflake analytical tables are not assumed to supply OLTP semantics. Any account-specific transactional capability needs a separate proof and concurrency benchmark. No vendor service is purchased/provisioned by this work.
+4. Gate: run create/advance/cancel/review/duplicate/concurrency/rollback, durable event retry, cloud ingestion, BI, Qwen and RAG E2E tests against the proposed online store. Measure write and read latency under concurrent users. Verify backup/restore, immutable event retention, secrets, and failure recovery.
+5. Only after operational and analytical gates PASS: stage a reversible cutover, retain a recovery backup and documented rollback window, confirm all DSNs/code paths/observability consumers have moved, then evaluate removal of local infrastructure. Do not delete the database volume as part of ordinary rollout.
+
+Rollback: FOODY_MODE=local, ANALYTICS_BACKEND=postgres, FOODY_LIVE_EVENT_SYNC_ENABLED=false. Preserve event rows and existing S3 objects; resume publication later. Do not change restaurant names or star flags and do not rebuild model/index assets.

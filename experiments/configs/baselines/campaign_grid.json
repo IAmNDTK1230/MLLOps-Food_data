@@ -1,0 +1,366 @@
+{
+  "campaign": "defense_20261124_v1",
+  "scope": "Readable post-run inventory, not a retrospective pre-registration; actual initial manifests are authoritative",
+  "runs": [
+    {
+      "run_id": "baseline-retraining_10a60ee8d68c5620",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "locked-test",
+        "name": "bigram_c1",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_10a60ee8d68c5620\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_1ab306f32c0ee423",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c05",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 0.5,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_1ab306f32c0ee423\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_1ef7ac93317d6809",
+      "config": {
+        "kind": "lr",
+        "seed": 123,
+        "phase": "locked-test",
+        "name": "bigram_c2",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_1ef7ac93317d6809\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_1fb757cd396ad8de",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "unigram",
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_1fb757cd396ad8de\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_256f9b623669aa9c",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "unigram",
+        "ngram_range": [
+          1,
+          1
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_256f9b623669aa9c\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_2ba8741b7b3e6388",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c2",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_2ba8741b7b3e6388\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_36bf26948f9b3f65",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "unweighted",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": null
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_36bf26948f9b3f65\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_4893c4c2d18f710d",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c1",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_4893c4c2d18f710d\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_562e82107a6f16f2",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "unweighted",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": null
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_562e82107a6f16f2\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_75ded5c47c1dea6d",
+      "config": {
+        "kind": "svm",
+        "seed": 2026,
+        "phase": "locked-test",
+        "name": "bigram_c1",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_75ded5c47c1dea6d\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_860eb576031ad5a2",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "compact_vocab",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 3,
+        "max_df": 0.98,
+        "max_features": 15000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_860eb576031ad5a2\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_a06aaae4471d595c",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c1",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_a06aaae4471d595c\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_b5f4e1ebc256b105",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "compact_vocab",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 3,
+        "max_df": 0.98,
+        "max_features": 15000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_b5f4e1ebc256b105\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_ba2a5bfcff265ea6",
+      "config": {
+        "kind": "svm",
+        "seed": 123,
+        "phase": "locked-test",
+        "name": "bigram_c1",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 1.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_ba2a5bfcff265ea6\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_c6a735158fa8496c",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c2",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_c6a735158fa8496c\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_d6a8fa0911ac4961",
+      "config": {
+        "kind": "lr",
+        "seed": 2026,
+        "phase": "locked-test",
+        "name": "bigram_c2",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_d6a8fa0911ac4961\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_fdad689de1142a4e",
+      "config": {
+        "kind": "lr",
+        "seed": 42,
+        "phase": "locked-test",
+        "name": "bigram_c2",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 2.0,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_fdad689de1142a4e\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "baseline-retraining_fe3865c8e6d76a5f",
+      "config": {
+        "kind": "svm",
+        "seed": 42,
+        "phase": "validation",
+        "name": "bigram_c05",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "min_df": 2,
+        "max_df": 1.0,
+        "max_features": 30000,
+        "C": 0.5,
+        "class_weight": "balanced"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\baseline-retraining_fe3865c8e6d76a5f\\initial_manifest.json",
+      "completed": true
+    }
+  ]
+}

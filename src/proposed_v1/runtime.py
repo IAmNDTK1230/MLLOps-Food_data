@@ -47,7 +47,8 @@ class LocalQwen:
     def __enter__(self):
         Path("logs").mkdir(exist_ok=True)
         self.log = Path(self.config.get("server_log_path", "logs/qwen_v1_server.log")).open(
-            "a", encoding="utf-8",
+            "a",
+            encoding="utf-8",
         )
         model = (Path(self.config["model_dir"]) / self.config["model_file"]).resolve()
         command = [
@@ -117,9 +118,11 @@ class LocalQwen:
                     [float(x.strip()) for x in output.splitlines()[0].split(",")]
                 )
                 # Keep telemetry even if downstream report assembly fails.
-                with Path("logs/qwen_v1_resource_samples.jsonl").open(
-                    "a", encoding="utf-8"
-                ) as stream:
+                sample_path = Path(
+                    self.config.get("resource_samples_path", "logs/qwen_v1_resource_samples.jsonl")
+                )
+                sample_path.parent.mkdir(parents=True, exist_ok=True)
+                with sample_path.open("a", encoding="utf-8") as stream:
                     stream.write(
                         json.dumps(
                             {

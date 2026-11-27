@@ -35,12 +35,14 @@ def write_csv(path, rows):
 def summary(lengths):
     data = np.asarray(lengths, dtype=np.int32)
     return {
-        "document_count": len(data), "total_tokens": int(data.sum()),
+        "document_count": len(data),
+        "total_tokens": int(data.sum()),
         "mean_tokens_per_document": float(data.mean()),
         "median_tokens_per_document": float(np.median(data)),
         "p90": float(np.percentile(data, 90)),
         "p95": float(np.percentile(data, 95)),
-        "p99": float(np.percentile(data, 99)), "max": int(data.max()),
+        "p99": float(np.percentile(data, 99)),
+        "max": int(data.max()),
     }
 
 
@@ -72,9 +74,11 @@ def main():
         raise ValueError("Foody documents changed from the accepted vector-index source")
     if not QWEN.is_file():
         raise FileNotFoundError("Pinned Qwen2.5-3B tokenizer is absent")
-    embed_candidates = list(Path("models/embeddings").glob(
-        "models--Qdrant--paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/snapshots/*/tokenizer.json"
-    ))
+    embed_candidates = list(
+        Path("models/embeddings").glob(
+            "models--Qdrant--paraphrase-multilingual-MiniLM-L12-v2-onnx-Q/snapshots/*/tokenizer.json"
+        )
+    )
     embed_candidates = [p for p in embed_candidates if manifest["model_revision"] in p.parts]
     if len(embed_candidates) != 1:
         raise FileNotFoundError("Pinned MiniLM tokenizer snapshot not found uniquely")
@@ -91,24 +95,35 @@ def main():
         tokenizer.no_truncation()
         lengths = []
         for offset in range(0, len(texts), 512):
-            lengths.extend(len(item.ids) for item in tokenizer.encode_batch(
-                texts[offset:offset + 512], add_special_tokens=False
-            ))
-        results[name] = {**summary(lengths), "tokenizer_file": str(path),
-                         "tokenizer_sha256": sha256(path.read_bytes()).hexdigest(),
-                         "special_tokens_included": False, "truncation": "disabled"}
+            lengths.extend(
+                len(item.ids)
+                for item in tokenizer.encode_batch(
+                    texts[offset : offset + 512], add_special_tokens=False
+                )
+            )
+        results[name] = {
+            **summary(lengths),
+            "tokenizer_file": str(path),
+            "tokenizer_sha256": sha256(path.read_bytes()).hexdigest(),
+            "special_tokens_included": False,
+            "truncation": "disabled",
+        }
         histograms[name] = lengths
-    results["corpus"] = {"document_count": len(docs), "sha256": actual_hash,
-                         "embedding_model_revision": manifest["model_revision"],
-                         "qwen_tokenizer_revision": QWEN_REVISION}
+    results["corpus"] = {
+        "document_count": len(docs),
+        "sha256": actual_hash,
+        "embedding_model_revision": manifest["model_revision"],
+        "qwen_tokenizer_revision": QWEN_REVISION,
+    }
     (OUT / "rag_token_statistics.json").write_text(
         json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     distribution = []
     for name, lengths in histograms.items():
         for length, count in sorted(Counter(lengths).items()):
-            distribution.append({"tokenizer": name, "tokens_per_review": length,
-                                 "review_count": count})
+            distribution.append(
+                {"tokenizer": name, "tokens_per_review": length, "review_count": count}
+            )
     write_csv(OUT / "rag_token_distribution.csv", distribution)
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.5), constrained_layout=True)
     for axis, (name, lengths) in zip(axes, histograms.items(), strict=True):
@@ -130,21 +145,35 @@ def main():
     for limit, overlap in POLICIES:
         count, split, duplicate = policy_measure(lengths, limit, overlap)
         label = "one_review_one_document" if limit is None else f"max_{limit}_overlap_{overlap}"
-        chunks.append({"policy": label, "max_tokens": "" if limit is None else limit,
-                       "overlap_tokens": overlap, "review_count": len(lengths),
-                       "chunk_count": count, "reviews_requiring_split": split,
-                       "pct_reviews_requiring_split": split / len(lengths) * 100,
-                       "mean_chunks_per_review": count / len(lengths),
-                       "duplicated_tokens_from_overlap": duplicate,
-                       "estimated_embedding_seconds": count / throughput,
-                       "metadata_implication": "one review_id per vector" if limit is None else
-                       "inherit review/restaurant metadata; add deterministic chunk_id"})
-        workload.append({"policy": label, "chunk_count": count,
-                         "reference_documents_per_second": throughput,
-                         "reference_actual_seconds": actual_seconds if limit is None else "",
-                         "estimated_seconds_at_reference_throughput": count / throughput,
-                         "estimate_note": "reference measured build" if limit is None else
-                         "estimate only; no alternate index built"})
+        chunks.append(
+            {
+                "policy": label,
+                "max_tokens": "" if limit is None else limit,
+                "overlap_tokens": overlap,
+                "review_count": len(lengths),
+                "chunk_count": count,
+                "reviews_requiring_split": split,
+                "pct_reviews_requiring_split": split / len(lengths) * 100,
+                "mean_chunks_per_review": count / len(lengths),
+                "duplicated_tokens_from_overlap": duplicate,
+                "estimated_embedding_seconds": count / throughput,
+                "metadata_implication": "one review_id per vector"
+                if limit is None
+                else "inherit review/restaurant metadata; add deterministic chunk_id",
+            }
+        )
+        workload.append(
+            {
+                "policy": label,
+                "chunk_count": count,
+                "reference_documents_per_second": throughput,
+                "reference_actual_seconds": actual_seconds if limit is None else "",
+                "estimated_seconds_at_reference_throughput": count / throughput,
+                "estimate_note": "reference measured build"
+                if limit is None
+                else "estimate only; no alternate index built",
+            }
+        )
     write_csv(OUT / "chunking_comparison.csv", chunks)
     write_csv(OUT / "embedding_workload.csv", workload)
     (OUT / "CHUNKING_DECISION.md").write_text(
@@ -171,7 +200,8 @@ def main():
         "documents/s on CPU ONNX. Alternate-policy times in `embedding_workload.csv` "
         "are proportional estimates using that observed throughput; they exclude index "
         "updates and any retrieval-quality changes. Token counts exclude special tokens "
-        "and do not apply model input truncation.\n", encoding="utf-8"
+        "and do not apply model input truncation.\n",
+        encoding="utf-8",
     )
     (OUT / "RAG_METADATA_SCHEMA.md").write_text(
         "# Foody RAG metadata schema\n\n"
@@ -185,10 +215,13 @@ def main():
         "support filters and evidence checks. Ratings are source attributes, never gold "
         "sentiment labels. The restaurant key is derived from its name, not an official ID. "
         "Chunk simulations preserve all metadata but would require a separate chunk ID.\n",
-        encoding="utf-8"
+        encoding="utf-8",
     )
-    print(json.dumps({name: row["total_tokens"] for name, row in results.items()
-                      if "total_tokens" in row}))
+    print(
+        json.dumps(
+            {name: row["total_tokens"] for name, row in results.items() if "total_tokens" in row}
+        )
+    )
 
 
 if __name__ == "__main__":

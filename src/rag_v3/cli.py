@@ -10,16 +10,19 @@ from src.rag.schemas import RetrievalRequest
 from src.rag.service import resolve_restaurant
 from src.rag_v3.retriever import RoutedRetriever
 
-COMMANDS = {"rag-v3-evaluate-retrieval", "rag-v3-evaluate-generation",
-            "rag-v3-query", "rag-v3-health-report"}
+COMMANDS = {
+    "rag-v3-evaluate-retrieval",
+    "rag-v3-evaluate-generation",
+    "rag-v3-query",
+    "rag-v3-health-report",
+}
 
 
 def selected_v3_gateway():
     config = demo_config()
     if config["rag_version"] != "RAG_V3":
         raise ValueError("Active demo configuration must use RAG_V3")
-    return LLMGateway(config_path=config["qwen_config"],
-                      provenance_path=config["qwen_provenance"])
+    return LLMGateway(config_path=config["qwen_config"], provenance_path=config["qwen_provenance"])
 
 
 def add_commands(commands):
@@ -50,25 +53,39 @@ def execute(args):
             from src.foody.review_runtime import new_corpus_active, review_identity
             from src.rag_v3.service import answer_question_v3
 
-            key = review_identity(args.restaurant)[0] if new_corpus_active() else \
-                resolve_restaurant(args.restaurant)[0]
+            key = (
+                review_identity(args.restaurant)[0]
+                if new_corpus_active()
+                else resolve_restaurant(args.restaurant)[0]
+            )
             result, hits, telemetry, debug, packet = answer_question_v3(
-                retriever, gateway, RetrievalRequest(
-                    query=args.question, top_k=args.top_k,
-                    **({"restaurant_id": key} if new_corpus_active() else
-                       {"restaurant_key": key}),
+                retriever,
+                gateway,
+                RetrievalRequest(
+                    query=args.question,
+                    top_k=args.top_k,
+                    **({"restaurant_id": key} if new_corpus_active() else {"restaurant_key": key}),
                 ),
             )
-            output = {"response": result.model_dump(), "telemetry": telemetry,
-                      "retrieved_reviews": [hit.model_dump() for hit in hits],
-                      "retrieval_debug": debug, "evidence_packet": asdict(packet)}
+            output = {
+                "response": result.model_dump(),
+                "telemetry": telemetry,
+                "retrieved_reviews": [hit.model_dump() for hit in hits],
+                "retrieval_debug": debug,
+                "evidence_packet": asdict(packet),
+            }
         else:
             from src.rag_v3.health import health_report_v3
 
             report, telemetry, verification = health_report_v3(
-                retriever, gateway, args.restaurant,
+                retriever,
+                gateway,
+                args.restaurant,
             )
-            output = {"report": report.model_dump(), "telemetry": telemetry,
-                      "verification": verification}
+            output = {
+                "report": report.model_dump(),
+                "telemetry": telemetry,
+                "verification": verification,
+            }
     print(json.dumps(output, ensure_ascii=False, indent=2, default=json_default))
     return 0

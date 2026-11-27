@@ -31,13 +31,21 @@ def main():
             request = RetrievalRequest(query=question, restaurant_key=key, top_k=5)
             old, old_hits, old_telemetry = answer_question(v1, gateway, request)
             new, new_hits, new_telemetry, debug = answer_question_v2(v2, gateway, request)
-            result = {"restaurant": RESTAURANT, "question": question,
-                      "v1": {"response": old.model_dump(),
-                             "retrieved_reviews": [hit.model_dump() for hit in old_hits],
-                             "telemetry": old_telemetry},
-                      "v2": {"response": new.model_dump(),
-                             "retrieved_reviews": [hit.model_dump() for hit in new_hits],
-                             "telemetry": new_telemetry, "retrieval_debug": debug}}
+            result = {
+                "restaurant": RESTAURANT,
+                "question": question,
+                "v1": {
+                    "response": old.model_dump(),
+                    "retrieved_reviews": [hit.model_dump() for hit in old_hits],
+                    "telemetry": old_telemetry,
+                },
+                "v2": {
+                    "response": new.model_dump(),
+                    "retrieved_reviews": [hit.model_dump() for hit in new_hits],
+                    "telemetry": new_telemetry,
+                    "retrieval_debug": debug,
+                },
+            }
             save_json(root / f"{name}_comparison.json", result)
             print(name, "V1", old_telemetry["status"], "V2", new_telemetry["status"])
 

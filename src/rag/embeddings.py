@@ -17,10 +17,14 @@ class EmbeddingSpec:
 
 
 CANDIDATES = (
-    EmbeddingSpec("minishlab/potion-multilingual-128M",
-                  "minishlab/potion-multilingual-128m-onnx", 256),
-    EmbeddingSpec("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
-                  "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q", 384),
+    EmbeddingSpec(
+        "minishlab/potion-multilingual-128M", "minishlab/potion-multilingual-128m-onnx", 256
+    ),
+    EmbeddingSpec(
+        "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        384,
+    ),
 )
 
 
@@ -31,15 +35,17 @@ class LocalEmbeddings:
         self.spec = spec
         self.cache_dir = Path(cache_dir)
         self.cache_dir.mkdir(parents=True, exist_ok=True)
-        self.model = TextEmbedding(model_name=spec.name, cache_dir=str(self.cache_dir),
-                                   local_files_only=local_files_only)
+        self.model = TextEmbedding(
+            model_name=spec.name, cache_dir=str(self.cache_dir), local_files_only=local_files_only
+        )
         self.device = "CPU/ONNX Runtime"
 
     def _embed(self, values, prefix, batch_size=32):
         started = perf_counter()
-        vectors = np.asarray(list(self.model.embed(
-            (prefix + value for value in values), batch_size=batch_size
-        )), dtype=np.float32)
+        vectors = np.asarray(
+            list(self.model.embed((prefix + value for value in values), batch_size=batch_size)),
+            dtype=np.float32,
+        )
         if vectors.ndim != 2 or vectors.shape[1] != self.spec.dimension:
             raise ValueError("Embedding dimension differs from frozen configuration")
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)

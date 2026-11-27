@@ -1,0 +1,28 @@
+ARG AIRFLOW_BASE_IMAGE=apache/airflow:2.11.1-python3.12
+FROM ${AIRFLOW_BASE_IMAGE}
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+USER airflow
+
+ARG FOODY_AIRFLOW_SOURCE_HASH=unknown
+LABEL foody.demo.source-hash=${FOODY_AIRFLOW_SOURCE_HASH}
+WORKDIR /app
+COPY requirements-airflow.txt ./
+RUN pip install --no-cache-dir -r requirements-airflow.txt
+COPY src ./src
+COPY scripts ./scripts
+COPY dags ./dags
+COPY sql ./sql
+COPY config ./config
+COPY prompts ./prompts
+COPY qwen_v1.yaml qwen_v3_3b.yaml ./
+COPY tests/fixtures/airflow ./tests/fixtures/airflow
+ENV PYTHONPATH=/app \
+    AIRFLOW__CORE__DAGS_FOLDER=/app/dags \
+    AIRFLOW__CORE__LOAD_EXAMPLES=False \
+    AIRFLOW__CORE__EXECUTOR=SequentialExecutor \
+    AIRFLOW__CORE__DEFAULT_TIMEZONE=Asia/Ho_Chi_Minh

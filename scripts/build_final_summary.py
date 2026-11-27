@@ -22,8 +22,12 @@ def row_by(path, key, value):
 def test_count(path):
     root = ET.parse(path).getroot()
     suite = root.find("testsuite") if root.tag == "testsuites" else root
-    return int(suite.attrib["tests"]), int(suite.attrib.get("failures", 0)), int(
-        suite.attrib.get("errors", 0),
+    return (
+        int(suite.attrib["tests"]),
+        int(suite.attrib.get("failures", 0)),
+        int(
+            suite.attrib.get("errors", 0),
+        ),
     )
 
 
@@ -47,12 +51,15 @@ def build():
         "qwen_3b_provenance": "models/qwen_v3/provenance.json",
         "tests": str(ROOT / "test_results.xml"),
     }
-    data = {key: read(path) for key, path in sources.items()
-            if Path(path).suffix == ".json"}
-    rows = {name: row_by(sources["rag_retrieval"], "policy", policy) for name, policy in (
-        ("v1", "RAG_V1_DENSE"), ("v2", "RAG_V2_EVIDENCE_RERANK"),
-        ("v3", "RAG_V3_ROUTED"),
-    )}
+    data = {key: read(path) for key, path in sources.items() if Path(path).suffix == ".json"}
+    rows = {
+        name: row_by(sources["rag_retrieval"], "policy", policy)
+        for name, policy in (
+            ("v1", "RAG_V1_DENSE"),
+            ("v2", "RAG_V2_EVIDENCE_RERANK"),
+            ("v3", "RAG_V3_ROUTED"),
+        )
+    }
     tests, failures, errors = test_count(sources["tests"])
     from pyarrow.parquet import read_metadata
 
@@ -79,65 +86,130 @@ def build():
             "vector_count_manifest": data["chroma"]["document_count"],
             "bm25_count_manifest": data["bm25"]["document_count"],
             "collection": data["chroma"]["collection"],
-            "retrieval": {name: {"known_positive_hit_at_5": float(row["known_hit_at_5"]),
-                                 "known_positive_hit_at_10": float(row["known_hit_at_10"]),
-                                 "known_positive_mrr": float(row["known_mrr"]),
-                                 "mean_latency_ms": float(row["mean_latency_ms"])}
-                          for name, row in rows.items()},
-            "v3_generator_counts": {name: item["counts"] for name, item in
-                                    data["rag_generation"].items()},
+            "retrieval": {
+                name: {
+                    "known_positive_hit_at_5": float(row["known_hit_at_5"]),
+                    "known_positive_hit_at_10": float(row["known_hit_at_10"]),
+                    "known_positive_mrr": float(row["known_mrr"]),
+                    "mean_latency_ms": float(row["mean_latency_ms"]),
+                }
+                for name, row in rows.items()
+            },
+            "v3_generator_counts": {
+                name: item["counts"] for name, item in data["rag_generation"].items()
+            },
         },
         "models": {
-            "qwen_1_5b": {key: data["qwen_1_5b_provenance"].get(key) for key in
-                          ("model", "revision", "model_sha256", "model_size_bytes",
-                           "runtime", "runtime_tag")},
-            "qwen_3b": {key: data["qwen_3b_provenance"].get(key) for key in
-                        ("model", "revision", "model_sha256", "model_size_bytes",
-                         "runtime", "runtime_tag", "quantization")},
+            "qwen_1_5b": {
+                key: data["qwen_1_5b_provenance"].get(key)
+                for key in (
+                    "model",
+                    "revision",
+                    "model_sha256",
+                    "model_size_bytes",
+                    "runtime",
+                    "runtime_tag",
+                )
+            },
+            "qwen_3b": {
+                key: data["qwen_3b_provenance"].get(key)
+                for key in (
+                    "model",
+                    "revision",
+                    "model_sha256",
+                    "model_size_bytes",
+                    "runtime",
+                    "runtime_tag",
+                    "quantization",
+                )
+            },
         },
         "verification": {"tests": tests, "failures": failures, "errors": errors},
         "sources": sources,
-        "caveats": ["RAG known-positive labels are incomplete for six queries.",
-                    "Foody predictions have no trusted gold-label accuracy.",
-                    "Qwen V2-A reused the viewed test split and is exploratory."],
+        "caveats": [
+            "RAG known-positive labels are incomplete for six queries.",
+            "Foody predictions have no trusted gold-label accuracy.",
+            "Qwen V2-A reused the viewed test split and is exploratory.",
+        ],
     }
     save_json(ROOT / "KEY_NUMBERS.json", numbers)
 
-    fields = ("task", "model", "dataset", "input", "accuracy", "macro_f1", "micro_f1",
-              "neutral_f1", "retrieval_hit5", "retrieval_hit10", "MRR", "latency_ms",
-              "status", "notes")
+    fields = (
+        "task",
+        "model",
+        "dataset",
+        "input",
+        "accuracy",
+        "macro_f1",
+        "micro_f1",
+        "neutral_f1",
+        "retrieval_hit5",
+        "retrieval_hit10",
+        "MRR",
+        "latency_ms",
+        "status",
+        "notes",
+    )
     records = []
     neutral_reports = {
         "rule": "reports/baselines/rule_based_classification_report.csv",
         "tfidf": "reports/baselines/tfidf_classification_report.csv",
     }
-    for key, name in (("rule", "Rule-Based Sentiment"),
-                      ("tfidf", "TF-IDF Sentiment"),
-                      ("qwen_v1", "Qwen V1"), ("qwen_v2a", "Qwen V2-A")):
+    for key, name in (
+        ("rule", "Rule-Based Sentiment"),
+        ("tfidf", "TF-IDF Sentiment"),
+        ("qwen_v1", "Qwen V1"),
+        ("qwen_v2a", "Qwen V2-A"),
+    ):
         metric = data[key]
-        neutral = (float(row_by(neutral_reports[key], "label", "neutral")["f1-score"])
-                   if key in neutral_reports else metric.get("neutral_f1"))
-        records.append({"task": "sentiment", "model": name, "dataset": "VN-MSASar v3 test",
-                        "input": "text", "accuracy": metric.get("accuracy"),
-                        "macro_f1": metric.get("macro_f1"), "neutral_f1": neutral,
-                        "latency_ms": metric.get("mean_latency_ms"),
-                        "status": "exploratory" if key == "qwen_v2a" else "frozen_test",
-                        "notes": "Viewed test reused; requires external confirmation" if
-                        key == "qwen_v2a" else ""})
-    records.append({"task": "aspect", "model": "Aspect TF-IDF",
-                    "dataset": "VN-MSASar v3 aspect test", "input": "text",
-                    "macro_f1": data["aspect"]["macro_f1"],
-                    "micro_f1": data["aspect"]["micro_f1"], "status": "frozen_test"})
+        neutral = (
+            float(row_by(neutral_reports[key], "label", "neutral")["f1-score"])
+            if key in neutral_reports
+            else metric.get("neutral_f1")
+        )
+        records.append(
+            {
+                "task": "sentiment",
+                "model": name,
+                "dataset": "VN-MSASar v3 test",
+                "input": "text",
+                "accuracy": metric.get("accuracy"),
+                "macro_f1": metric.get("macro_f1"),
+                "neutral_f1": neutral,
+                "latency_ms": metric.get("mean_latency_ms"),
+                "status": "exploratory" if key == "qwen_v2a" else "frozen_test",
+                "notes": "Viewed test reused; requires external confirmation"
+                if key == "qwen_v2a"
+                else "",
+            }
+        )
+    records.append(
+        {
+            "task": "aspect",
+            "model": "Aspect TF-IDF",
+            "dataset": "VN-MSASar v3 aspect test",
+            "input": "text",
+            "macro_f1": data["aspect"]["macro_f1"],
+            "micro_f1": data["aspect"]["micro_f1"],
+            "status": "frozen_test",
+        }
+    )
     for key, label in (("v1", "RAG V1"), ("v2", "RAG V2"), ("v3", "RAG V3")):
         metric = numbers["rag"]["retrieval"][key]
-        records.append({"task": "retrieval", "model": label,
-                        "dataset": "Foody six-query known-positive set", "input": "question + reviews",
-                        "retrieval_hit5": metric["known_positive_hit_at_5"],
-                        "retrieval_hit10": metric["known_positive_hit_at_10"],
-                        "MRR": metric["known_positive_mrr"],
-                        "latency_ms": metric["mean_latency_ms"],
-                        "status": "accepted_demo" if key == "v3" else "research_baseline",
-                        "notes": "Incomplete known positives; latency from one shared policy run"})
+        records.append(
+            {
+                "task": "retrieval",
+                "model": label,
+                "dataset": "Foody six-query known-positive set",
+                "input": "question + reviews",
+                "retrieval_hit5": metric["known_positive_hit_at_5"],
+                "retrieval_hit10": metric["known_positive_hit_at_10"],
+                "MRR": metric["known_positive_mrr"],
+                "latency_ms": metric["mean_latency_ms"],
+                "status": "accepted_demo" if key == "v3" else "research_baseline",
+                "notes": "Incomplete known positives; latency from one shared policy run",
+            }
+        )
     with (ROOT / "MODEL_COMPARISON.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()

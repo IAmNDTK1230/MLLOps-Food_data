@@ -1,0 +1,3 @@
+# CI-only constraint: referencing 0.37+ currently breaks TypeVar(default=...) on Python 3.12.
+-r requirements-dbt.txt
+referencing==0.36.2

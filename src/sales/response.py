@@ -35,14 +35,19 @@ class SalesAnalysisResult:
             return value
 
         return {
-            "intent": self.intent, "response_mode": self.response_mode,
-            "metric": self.metric, "periods": self.periods,
+            "intent": self.intent,
+            "response_mode": self.response_mode,
+            "metric": self.metric,
+            "periods": self.periods,
             "values": [float(value) for value in self.values],
             "difference": float(self.difference) if self.difference is not None else None,
-            "percent_change": (float(self.percent_change)
-                               if self.percent_change is not None else None),
-            "aggregation": self.aggregation, "observations": self.observations,
-            "limitations": self.limitations, "evidence_source": self.evidence_source,
+            "percent_change": (
+                float(self.percent_change) if self.percent_change is not None else None
+            ),
+            "aggregation": self.aggregation,
+            "observations": self.observations,
+            "limitations": self.limitations,
+            "evidence_source": self.evidence_source,
             "period_selection": self.period_selection,
             "details": serializable(self.details),
         }
@@ -50,7 +55,9 @@ class SalesAnalysisResult:
 
 def response_mode(plan, question=""):
     lowered = question.casefold()
-    if any(phrase in lowered for phrase in ("tại sao", "vì sao", "tai sao", "vi sao", "lý do", "why ")):
+    if any(
+        phrase in lowered for phrase in ("tại sao", "vì sao", "tai sao", "vi sao", "lý do", "why ")
+    ):
         return "EXPLANATION"
     if plan.kind == "COMPARE_PERIODS":
         return "COMPARISON"
@@ -85,8 +92,11 @@ def _metric_value(value, metric):
 
 
 def _metric_name(metric):
-    return {"delivered_sales": "Doanh thu Delivered", "aov": "AOV Delivered",
-            "cancellation_rate": "Tỷ lệ hủy đơn"}[metric]
+    return {
+        "delivered_sales": "Doanh thu Delivered",
+        "aov": "AOV Delivered",
+        "cancellation_rate": "Tỷ lệ hủy đơn",
+    }[metric]
 
 
 def render(result, restaurant_name):
@@ -96,26 +106,37 @@ def render(result, restaurant_name):
     if result.response_mode in {"COMPARISON", "EXPLANATION"}:
         first, second = values
         first_month, second_month = map(month_label, periods)
-        first_value, second_value = (_metric_value(value, result.metric)
-                                     for value in values)
+        first_value, second_value = (_metric_value(value, result.metric) for value in values)
         if result.difference > 0:
             direction = "cao hơn"
         elif result.difference < 0:
             direction = "thấp hơn"
         else:
             direction = "gần như không thay đổi so với"
-        magnitude = (f"{number(abs(result.difference) * 100, 2)} điểm phần trăm"
-                     if result.metric == "cancellation_rate" else money(abs(result.difference)))
+        magnitude = (
+            f"{number(abs(result.difference) * 100, 2)} điểm phần trăm"
+            if result.metric == "cancellation_rate"
+            else money(abs(result.difference))
+        )
         if result.difference == 0:
-            comparison = (f"{metric} tháng {first_month} đạt {first_value}, "
-                          f"gần như không thay đổi so với tháng {second_month} ({second_value}).")
+            comparison = (
+                f"{metric} tháng {first_month} đạt {first_value}, "
+                f"gần như không thay đổi so với tháng {second_month} ({second_value})."
+            )
         else:
-            comparison = (f"{metric} tháng {first_month} đạt {first_value}, {direction} "
-                          f"tháng {second_month} ({second_value}) {magnitude}.")
-        if (result.percent_change is not None and result.metric != "cancellation_rate"
-                and result.difference != 0):
-            comparison += (f" Tương ứng, kỳ đầu {'cao' if result.difference > 0 else 'thấp'} "
-                           f"hơn {percentage(abs(result.percent_change))} so với kỳ đối chiếu.")
+            comparison = (
+                f"{metric} tháng {first_month} đạt {first_value}, {direction} "
+                f"tháng {second_month} ({second_value}) {magnitude}."
+            )
+        if (
+            result.percent_change is not None
+            and result.metric != "cancellation_rate"
+            and result.difference != 0
+        ):
+            comparison += (
+                f" Tương ứng, kỳ đầu {'cao' if result.difference > 0 else 'thấp'} "
+                f"hơn {percentage(abs(result.percent_change))} so với kỳ đối chiếu."
+            )
         elif result.percent_change is None and result.metric != "cancellation_rate":
             comparison += " Không tính tỷ lệ thay đổi vì kỳ đối chiếu bằng 0."
         if result.response_mode == "EXPLANATION":
@@ -125,16 +146,22 @@ def render(result, restaurant_name):
     if result.response_mode == "AGGREGATE":
         total = result.details["aggregate_value"]
         if result.aggregation == "monthly_average":
-            return (f"{metric} trung bình mỗi tháng trong {month_label(periods[0])}–"
-                    f"{month_label(periods[-1])} là {money(total)}, tính từ "
-                    f"{len(periods)} tháng có dữ liệu đầy đủ.")
+            return (
+                f"{metric} trung bình mỗi tháng trong {month_label(periods[0])}–"
+                f"{month_label(periods[-1])} là {money(total)}, tính từ "
+                f"{len(periods)} tháng có dữ liệu đầy đủ."
+            )
         if result.period_selection == "EXPLICIT_SET":
             labels = " và ".join(month_label(period) for period in periods)
-            parts = "; ".join(f"tháng {month_label(period)}: {money(value)}"
-                              for period, value in zip(periods, values, strict=True))
+            parts = "; ".join(
+                f"tháng {month_label(period)}: {money(value)}"
+                for period, value in zip(periods, values, strict=True)
+            )
             return f"Tổng {metric.lower()} của tháng {labels} là {money(total)}. Trong đó {parts}."
-        return (f"Tổng {metric.lower()} từ {month_label(periods[0])} đến "
-                f"{month_label(periods[-1])} là {money(total)} trên {len(periods)} tháng.")
+        return (
+            f"Tổng {metric.lower()} từ {month_label(periods[0])} đến "
+            f"{month_label(periods[-1])} là {money(total)} trên {len(periods)} tháng."
+        )
 
     if result.response_mode == "TREND":
         high = max(range(len(values)), key=values.__getitem__)
@@ -149,36 +176,48 @@ def render(result, restaurant_name):
             direction = "kết thúc ở cùng mức với đầu kỳ"
         if mixed:
             direction = "biến động qua các tháng và " + direction
-        return (f"Trong {len(periods)} tháng từ {month_label(periods[0])} đến "
-                f"{month_label(periods[-1])}, {metric.lower()} {direction}. "
-                f"Cao nhất là tháng {month_label(periods[high])} ({money(values[high])}); "
-                f"thấp nhất là tháng {month_label(periods[low])} ({money(values[low])}).")
+        return (
+            f"Trong {len(periods)} tháng từ {month_label(periods[0])} đến "
+            f"{month_label(periods[-1])}, {metric.lower()} {direction}. "
+            f"Cao nhất là tháng {month_label(periods[high])} ({money(values[high])}); "
+            f"thấp nhất là tháng {month_label(periods[low])} ({money(values[low])})."
+        )
 
     if result.response_mode == "EXTREME":
         if result.aggregation == "largest_mom_decline":
             if not result.details.get("selected_period"):
-                return "Trong khoảng được hỏi, không có tháng nào giảm doanh thu so với tháng trước."
+                return (
+                    "Trong khoảng được hỏi, không có tháng nào giảm doanh thu so với tháng trước."
+                )
             current = month_label(result.details["selected_period"])
             prior = month_label(result.details["previous_period"])
-            return (f"Mức giảm doanh thu mạnh nhất xảy ra vào tháng {current}. "
-                    f"Doanh thu giảm từ {money(result.details['previous_value'])} "
-                    f"trong tháng {prior} xuống {money(result.details['current_value'])}, "
-                    f"tương đương giảm {percentage(abs(result.percent_change)) if result.percent_change is not None else 'không tính được tỷ lệ'}.")
+            return (
+                f"Mức giảm doanh thu mạnh nhất xảy ra vào tháng {current}. "
+                f"Doanh thu giảm từ {money(result.details['previous_value'])} "
+                f"trong tháng {prior} xuống {money(result.details['current_value'])}, "
+                f"tương đương giảm {percentage(abs(result.percent_change)) if result.percent_change is not None else 'không tính được tỷ lệ'}."
+            )
         if result.aggregation == "max_min_spread":
             high = result.details["high_period"]
             low = result.details["low_period"]
-            return (f"Trong kỳ được hỏi, doanh thu cao nhất ở tháng {month_label(high)} "
-                    f"với {money(result.details['high_value'])}; thấp nhất ở tháng "
-                    f"{month_label(low)} với {money(result.details['low_value'])}. "
-                    f"Khoảng cách giữa hai tháng là {money(result.difference)}.")
+            return (
+                f"Trong kỳ được hỏi, doanh thu cao nhất ở tháng {month_label(high)} "
+                f"với {money(result.details['high_value'])}; thấp nhất ở tháng "
+                f"{month_label(low)} với {money(result.details['low_value'])}. "
+                f"Khoảng cách giữa hai tháng là {money(result.difference)}."
+            )
         selected = result.details["selected_period"]
         direction = "cao nhất" if result.aggregation == "max" else "thấp nhất"
-        return (f"Trong khoảng {month_label(periods[0])}–{month_label(periods[-1])}, "
-                f"tháng {month_label(selected)} có doanh thu {direction} với "
-                f"{money(result.details['selected_value'])}.")
+        return (
+            f"Trong khoảng {month_label(periods[0])}–{month_label(periods[-1])}, "
+            f"tháng {month_label(selected)} có doanh thu {direction} với "
+            f"{money(result.details['selected_value'])}."
+        )
 
-    answer = (f"Trong tháng {month_label(periods[0])}, {restaurant_name} ghi nhận "
-              f"{metric.lower()} {_metric_value(values[0], result.metric)}")
+    answer = (
+        f"Trong tháng {month_label(periods[0])}, {restaurant_name} ghi nhận "
+        f"{metric.lower()} {_metric_value(values[0], result.metric)}"
+    )
     if result.details.get("order_count") is not None:
         answer += f" từ {result.details['order_count']} đơn đã quan sát"
     answer += "."
@@ -194,13 +233,15 @@ def render(result, restaurant_name):
 def _parse_number(token):
     token = token.removesuffix("%").lstrip("+")
     if "," in token and "." in token:
-        token = (token.replace(".", "").replace(",", ".") if token.rfind(",") > token.rfind(".")
-                 else token.replace(",", ""))
+        token = (
+            token.replace(".", "").replace(",", ".")
+            if token.rfind(",") > token.rfind(".")
+            else token.replace(",", "")
+        )
     elif "," in token or "." in token:
         separator = "," if "," in token else "."
         pieces = token.split(separator)
-        token = ("".join(pieces) if len(pieces[-1]) == 3 else
-                 "".join(pieces[:-1]) + "." + pieces[-1])
+        token = "".join(pieces) if len(pieces[-1]) == 3 else "".join(pieces[:-1]) + "." + pieces[-1]
     return Decimal(token)
 
 
@@ -233,10 +274,15 @@ def render_with_optional_naturalizer(result, restaurant_name, naturalizer=None):
         return fallback, False, "not_used"
     try:
         candidate = naturalizer(result.as_dict())
-        if (isinstance(candidate, str) and candidate.strip() and
-                fact_lock_valid(candidate, result) and
-                not re.search(r"\b(?:do|vì|nhờ|gây ra|khiến|bởi vì|review|đánh giá|phàn nàn)\b",
-                              candidate.casefold())):
+        if (
+            isinstance(candidate, str)
+            and candidate.strip()
+            and fact_lock_valid(candidate, result)
+            and not re.search(
+                r"\b(?:do|vì|nhờ|gây ra|khiến|bởi vì|review|đánh giá|phàn nàn)\b",
+                candidate.casefold(),
+            )
+        ):
             return candidate.strip(), True, "pass"
     except (RuntimeError, ValueError, TypeError):
         pass

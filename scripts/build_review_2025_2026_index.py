@@ -21,12 +21,19 @@ def main():
     spec = next(item for item in CANDIDATES if item.name == selection["model"])
     if spec.dimension != 384:
         raise ValueError("Review migration requires the selected 384-dimensional model")
-    lexical = build_lexical(DOCUMENTS, LEXICAL_STORE / "reviews.sqlite",
-                            LEXICAL_STORE / "index_manifest.json")
+    lexical = build_lexical(
+        DOCUMENTS, LEXICAL_STORE / "reviews.sqlite", LEXICAL_STORE / "index_manifest.json"
+    )
     embedder = LocalEmbeddings(spec, local_files_only=True)
-    vector = build_index(embedder, selection["model_hash"], selection["revision"],
-                         selection["model_size_mb"], documents=DOCUMENTS,
-                         store=VECTOR_STORE, manifest=VECTOR_STORE / "index_manifest.json")
+    vector = build_index(
+        embedder,
+        selection["model_hash"],
+        selection["revision"],
+        selection["model_size_mb"],
+        documents=DOCUMENTS,
+        store=VECTOR_STORE,
+        manifest=VECTOR_STORE / "index_manifest.json",
+    )
     if lexical["document_count"] != vector["document_count"]:
         raise ValueError("Lexical and dense index counts differ")
     print(json.dumps({"vector": vector, "lexical": lexical}, ensure_ascii=True))

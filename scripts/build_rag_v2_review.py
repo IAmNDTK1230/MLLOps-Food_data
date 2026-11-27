@@ -18,12 +18,18 @@ REVIEWER_NOTES = {
 
 
 def describe(hits):
-    return [{"rank": rank, "review_id": hit.review_id, "text": hit.text,
-             "score": hit.score,
-             "predicted_sentiment": hit.metadata["predicted_sentiment"],
-             "predicted_aspects": hit.metadata["predicted_aspects"],
-             "restaurant_name": hit.restaurant_name}
-            for rank, hit in enumerate(hits, 1)]
+    return [
+        {
+            "rank": rank,
+            "review_id": hit.review_id,
+            "text": hit.text,
+            "score": hit.score,
+            "predicted_sentiment": hit.metadata["predicted_sentiment"],
+            "predicted_aspects": hit.metadata["predicted_aspects"],
+            "restaurant_name": hit.restaurant_name,
+        }
+        for rank, hit in enumerate(hits, 1)
+    ]
 
 
 def main():
@@ -35,16 +41,24 @@ def main():
         request = RetrievalRequest(query=case["query"], top_k=10)
         baseline, _ = dense.search(request)
         selected, _, debug = hybrid.search_debug(request)
-        rows.append({"query": case["query"],
-                     "known_relevant_review_ids": case["known_relevant_review_ids"],
-                     "manual_observation": REVIEWER_NOTES[case["query"]],
-                     "retrieval_debug": debug,
-                     "v1_dense_top_10": describe(baseline),
-                     "v2_hybrid_top_10": describe(selected)})
-    save_json("reports/rag_v2/manual_retrieval_review.json", {
-        "scope": "Six frozen manually known-relevant queries; labels incomplete; text included for human review",
-        "selected_candidate": HYBRID_EVIDENCE.name, "cases": rows,
-    })
+        rows.append(
+            {
+                "query": case["query"],
+                "known_relevant_review_ids": case["known_relevant_review_ids"],
+                "manual_observation": REVIEWER_NOTES[case["query"]],
+                "retrieval_debug": debug,
+                "v1_dense_top_10": describe(baseline),
+                "v2_hybrid_top_10": describe(selected),
+            }
+        )
+    save_json(
+        "reports/rag_v2/manual_retrieval_review.json",
+        {
+            "scope": "Six frozen manually known-relevant queries; labels incomplete; text included for human review",
+            "selected_candidate": HYBRID_EVIDENCE.name,
+            "cases": rows,
+        },
+    )
     print("Saved six V1/V2 top-10 review lists for manual semantic inspection")
 
 

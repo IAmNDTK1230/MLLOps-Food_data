@@ -20,8 +20,11 @@ def read_documents(path=DOCUMENTS):
             review_id = doc["id"]
             if review_id in seen or review_id != metadata["review_id"]:
                 raise ValueError("Duplicate or inconsistent RAG review ID")
-            if (not doc["text"].strip() or "\ufffd" in doc["text"]
-                    or metadata["source"] not in {"foody", "foody_review_2025_2026"}):
+            if (
+                not doc["text"].strip()
+                or "\ufffd" in doc["text"]
+                or metadata["source"] not in {"foody", "foody_review_2025_2026", "live_web"}
+            ):
                 raise ValueError("Invalid document in first-party RAG source")
             seen.add(review_id)
             yield doc
@@ -80,44 +83,68 @@ def open_collection(index_manifest=MANIFEST, store=STORE):
     return collection, metadata
 
 
-def build_index(embedder, model_hash, model_revision, model_size_mb,
-                documents=DOCUMENTS, store=STORE, manifest=MANIFEST, batch_size=128):
+def build_index(
+    embedder,
+    model_hash,
+    model_revision,
+    model_size_mb,
+    documents=DOCUMENTS,
+    store=STORE,
+    manifest=MANIFEST,
+    batch_size=128,
+):
     documents, store, manifest = Path(documents), Path(store), Path(manifest)
     source_sha = digest(documents)
     docs = list(read_documents(documents))
     name = collection_name(embedder.spec.name, model_hash)
     if manifest.exists():
         saved = json.loads(manifest.read_text(encoding="utf-8"))
-        if (saved["documents_sha256"] != source_sha or saved["model_hash"] != model_hash
-                or saved["collection"] != name or saved["document_count"] != len(docs)):
+        if (
+            saved["documents_sha256"] != source_sha
+            or saved["model_hash"] != model_hash
+            or saved["collection"] != name
+            or saved["document_count"] != len(docs)
+        ):
             raise ValueError("Existing index manifest differs; use a new index directory/version")
         stored = client(store).get_collection(name)
         if stored.count() != len(docs):
             raise ValueError("Incomplete existing index")
         return saved
     store.mkdir(parents=True, exist_ok=True)
-    collection = client(store).get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"})
+    collection = client(store).get_or_create_collection(
+        name=name, metadata={"hnsw:space": "cosine"}
+    )
     if collection.count() > len(docs):
         raise ValueError("Existing partial index has excess records")
     elapsed = 0.0
     for offset in range(0, len(docs), batch_size):
-        batch = docs[offset:offset + batch_size]
+        batch = docs[offset : offset + batch_size]
         vectors, seconds = embedder.documents([d["text"] for d in batch])
         elapsed += seconds
-        collection.upsert(ids=[d["id"] for d in batch], embeddings=vectors.tolist(),
-                          documents=[d["text"] for d in batch],
-                          metadatas=[chroma_metadata(d) for d in batch])
+        collection.upsert(
+            ids=[d["id"] for d in batch],
+            embeddings=vectors.tolist(),
+            documents=[d["text"] for d in batch],
+            metadatas=[chroma_metadata(d) for d in batch],
+        )
     if collection.count() != len(docs):
         raise ValueError("Index count did not reconcile")
     result = {
-        "collection": name, "document_count": len(docs),
-        "documents_sha256": source_sha, "model_name": embedder.spec.name,
-        "model_revision": model_revision, "onnx_source_repo": embedder.spec.repo,
+        "collection": name,
+        "document_count": len(docs),
+        "documents_sha256": source_sha,
+        "model_name": embedder.spec.name,
+        "model_revision": model_revision,
+        "onnx_source_repo": embedder.spec.repo,
         "model_hash": model_hash,
-        "model_size_mb": model_size_mb, "device": embedder.device,
-        "dimension": embedder.spec.dimension, "embedding_seconds": elapsed,
-        "documents_per_second": len(docs) / elapsed, "mean_embedding_ms": elapsed * 1000 / len(docs),
-        "backend": "ChromaDB persistent cosine HNSW", "timestamp": datetime.now(UTC).isoformat(),
+        "model_size_mb": model_size_mb,
+        "device": embedder.device,
+        "dimension": embedder.spec.dimension,
+        "embedding_seconds": elapsed,
+        "documents_per_second": len(docs) / elapsed,
+        "mean_embedding_ms": elapsed * 1000 / len(docs),
+        "backend": "ChromaDB persistent cosine HNSW",
+        "timestamp": datetime.now(UTC).isoformat(),
     }
     save_json(manifest, result)
     return result

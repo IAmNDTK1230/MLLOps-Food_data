@@ -61,7 +61,8 @@ def save_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(value, ensure_ascii=False, indent=2, default=json_default, allow_nan=False)
-        + "\n", encoding="utf-8"
+        + "\n",
+        encoding="utf-8",
     )
 
 

@@ -1,6 +1,8 @@
 # Runtime for the artifact-mounted Streamlit / FastAPI RAG image.
 # Model weights, review data, and Chroma files are runtime mounts.
 pandas==2.3.3
+joblib==1.6.0
+scikit-learn==1.7.2
 pyarrow==23.0.1
 pydantic==2.14.1
 streamlit==1.66.0
@@ -13,5 +15,5 @@ psutil==7.2.2
 requests==2.34.2
 PyYAML==6.0.3
 psycopg[binary]==3.2.12
-kafka-python==2.2.15
 prometheus-client==0.23.1
+sqlglot==27.29.0

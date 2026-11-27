@@ -10,21 +10,34 @@ ASPECT_TERMS = {
     "ambiance": ("không gian", "chỗ ngồi", "ồn", "đông", "bàn ghế"),
     "cleanliness": ("sạch", "bẩn", "vệ sinh"),
 }
-NEGATIVE = ("phàn nàn", "vấn đề", "kém", "tệ", "chậm", "đắt", "mắc", "dở",
-            "không ngon", "không tốt", "ồn", "bẩn", "thất vọng", "khó chịu",
-            "giá cao", "giá quá cao")
+NEGATIVE = (
+    "phàn nàn",
+    "vấn đề",
+    "kém",
+    "tệ",
+    "chậm",
+    "đắt",
+    "mắc",
+    "dở",
+    "không ngon",
+    "không tốt",
+    "ồn",
+    "bẩn",
+    "thất vọng",
+    "khó chịu",
+    "giá cao",
+    "giá quá cao",
+)
 POSITIVE = ("khen", "ngon", "tốt", "nhiệt tình", "hài lòng", "rẻ", "sạch")
 EXPANSIONS = {
-    "service": {"complaint": ("nhân viên", "thái độ", "chậm", "chờ"),
-                "general": ("nhân viên", "dịch vụ")},
-    "food": {"complaint": ("món", "dở", "vị"),
-             "general": ("món", "thức ăn", "hương vị")},
-    "price": {"complaint": ("giá", "mắc", "đắt"),
-              "general": ("giá", "tiền")},
-    "ambiance": {"complaint": ("ồn", "chật", "chỗ ngồi"),
-                 "general": ("không gian", "chỗ ngồi")},
-    "cleanliness": {"complaint": ("bẩn", "vệ sinh"),
-                    "general": ("sạch", "vệ sinh")},
+    "service": {
+        "complaint": ("nhân viên", "thái độ", "chậm", "chờ"),
+        "general": ("nhân viên", "dịch vụ"),
+    },
+    "food": {"complaint": ("món", "dở", "vị"), "general": ("món", "thức ăn", "hương vị")},
+    "price": {"complaint": ("giá", "mắc", "đắt"), "general": ("giá", "tiền")},
+    "ambiance": {"complaint": ("ồn", "chật", "chỗ ngồi"), "general": ("không gian", "chỗ ngồi")},
+    "cleanliness": {"complaint": ("bẩn", "vệ sinh"), "general": ("sạch", "vệ sinh")},
 }
 ISSUE_TERMS = (
     (("chậm", "chờ", "đợi"), ("chậm", "lâu", "chờ", "đợi")),
@@ -51,8 +64,7 @@ class QueryIntent:
 
 def detect(query):
     text = re.sub(r"\s+", " ", query.casefold()).strip()
-    scores = {aspect: sum(term in text for term in terms)
-              for aspect, terms in ASPECT_TERMS.items()}
+    scores = {aspect: sum(term in text for term in terms) for aspect, terms in ASPECT_TERMS.items()}
     best = max(scores.values())
     winners = [aspect for aspect, score in scores.items() if score == best and score > 0]
     aspect = winners[0] if len(winners) == 1 else None
@@ -65,8 +77,9 @@ def detect(query):
     else:
         intent = "general"
     category = "complaint" if intent == "complaint" else "general"
-    expanded = tuple(term for term in EXPANSIONS.get(aspect, {}).get(category, ())
-                     if term not in text)[:4]
+    expanded = tuple(
+        term for term in EXPANSIONS.get(aspect, {}).get(category, ()) if term not in text
+    )[:4]
     return QueryIntent(aspect, intent, query, expanded)
 
 
@@ -89,8 +102,9 @@ def evidence_compatible(hit, intent, aspect=None):
     if intent == "complaint":
         if aspect == "price" and not PRICE_COMPLAINT.search(text):
             return False
-        return negative_text and (hit.metadata.get("predicted_sentiment") == "negative"
-                                  or not positive_text)
+        return negative_text and (
+            hit.metadata.get("predicted_sentiment") == "negative" or not positive_text
+        )
     if intent == "praise":
         return positive_text and hit.metadata.get("predicted_sentiment") != "negative"
     return True
@@ -98,8 +112,9 @@ def evidence_compatible(hit, intent, aspect=None):
 
 def issue_matches(text, query):
     query, text = query.casefold(), text.casefold()
-    selected = [terms for triggers, terms in ISSUE_TERMS
-                if any(trigger in query for trigger in triggers)]
+    selected = [
+        terms for triggers, terms in ISSUE_TERMS if any(trigger in query for trigger in triggers)
+    ]
     if not selected:
         return None
     return all(any(term in text for term in terms) for terms in selected)

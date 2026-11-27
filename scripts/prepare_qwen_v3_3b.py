@@ -17,17 +17,23 @@ DESTINATION = Path("models/qwen_v3")
 def main():
     info = HfApi().model_info(REPO, revision=REVISION, files_metadata=True)
     sibling = next(item for item in info.siblings if item.rfilename == FILENAME)
-    path = Path(hf_hub_download(REPO, filename=FILENAME, revision=REVISION,
-                                local_dir=DESTINATION))
-    existing = json.loads(Path("models/qwen_v1/provenance.json").read_text(
-        encoding="utf-8",
-    ))
+    path = Path(hf_hub_download(REPO, filename=FILENAME, revision=REVISION, local_dir=DESTINATION))
+    existing = json.loads(
+        Path("models/qwen_v1/provenance.json").read_text(
+            encoding="utf-8",
+        )
+    )
     provenance = {
-        "model": REPO, "revision": info.sha, "model_file": FILENAME,
-        "model_sha256": digest(path), "model_size_bytes": path.stat().st_size,
-        "quantization": "Q4_K_M", "parameter_count": 3090000000,
+        "model": REPO,
+        "revision": info.sha,
+        "model_file": FILENAME,
+        "model_sha256": digest(path),
+        "model_size_bytes": path.stat().st_size,
+        "quantization": "Q4_K_M",
+        "parameter_count": 3090000000,
         "license": info.card_data.get("license") if info.card_data else None,
-        "runtime": "llama.cpp", "runtime_tag": existing["runtime_tag"],
+        "runtime": "llama.cpp",
+        "runtime_tag": existing["runtime_tag"],
         "runtime_commit": existing["runtime_commit"],
         "server_executable": existing["server_executable"],
         "server_sha256": existing["server_sha256"],

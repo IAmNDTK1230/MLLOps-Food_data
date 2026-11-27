@@ -17,11 +17,15 @@ include = ["src*"]
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-extend-exclude = [".deps", ".lint-tools", ".pytest-tools", ".verify-tools", ".flow-tools", "data", "state", "logs"]
+extend-exclude = [".deps", ".lint-tools", ".pytest-tools", ".verify-tools", ".flow-tools", ".pytest_tmp_*", ".tmp_*", "data", "state", "logs"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "app", "scripts", "experiments"]
+known-third-party = ["wandb", "wandb_workspaces"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

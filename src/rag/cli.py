@@ -19,9 +19,13 @@ def portable_artifact_path(value):
 
 
 def add_commands(commands):
-    commands.add_parser("rag-build-index", help="Compare embeddings, then persist Foody Chroma index")
+    commands.add_parser(
+        "rag-build-index", help="Compare embeddings, then persist Foody Chroma index"
+    )
     commands.add_parser("rag-evaluate", help="Evaluate known-positive retrieval on full index")
-    query = commands.add_parser("rag-query", help="Grounded Qwen answer from retrieved Foody reviews")
+    query = commands.add_parser(
+        "rag-query", help="Grounded Qwen answer from retrieved Foody reviews"
+    )
     query.add_argument("--restaurant", help="Exact RestaurantName or derived restaurant_key")
     query.add_argument("--question", required=True)
     query.add_argument("--top-k", type=int, default=5)
@@ -54,8 +58,9 @@ def execute(args):
         selection = compare_candidates()
         spec = next(item for item in CANDIDATES if item.name == selection["model"])
         embedder = LocalEmbeddings(spec, local_files_only=True)
-        result = build_index(embedder, selection["model_hash"], selection["revision"],
-                             selection["model_size_mb"])
+        result = build_index(
+            embedder, selection["model_hash"], selection["revision"], selection["model_size_mb"]
+        )
     elif args.command == "rag-evaluate":
         result = evaluate_index()
     elif args.command == "rag-query":
@@ -63,20 +68,32 @@ def execute(args):
         from src.rag.service import answer_question, resolve_restaurant
 
         key = resolve_restaurant(args.restaurant)[0] if args.restaurant else None
-        request = RetrievalRequest(query=args.question, restaurant_key=key, top_k=args.top_k,
-                                   sentiment=args.sentiment, aspect=args.aspect,
-                                   date_from=args.date_from, date_to=args.date_to)
+        request = RetrievalRequest(
+            query=args.question,
+            restaurant_key=key,
+            top_k=args.top_k,
+            sentiment=args.sentiment,
+            aspect=args.aspect,
+            date_from=args.date_from,
+            date_to=args.date_to,
+        )
         with LLMGateway() as gateway:
             answer, hits, telemetry = answer_question(selected_retriever(), gateway, request)
-        result = {"response": answer.model_dump(), "retrieved_reviews": [
-            hit.model_dump() for hit in hits], "telemetry": telemetry}
+        result = {
+            "response": answer.model_dump(),
+            "retrieved_reviews": [hit.model_dump() for hit in hits],
+            "telemetry": telemetry,
+        }
     else:
         from src.llm.gateway import LLMGateway
         from src.rag.service import health_report
 
         with LLMGateway() as gateway:
             report, hits, telemetry = health_report(selected_retriever(), gateway, args.restaurant)
-        result = {"report": report.model_dump(), "retrieved_review_ids": [
-            hit.review_id for hit in hits], "telemetry": telemetry}
+        result = {
+            "report": report.model_dump(),
+            "retrieved_review_ids": [hit.review_id for hit in hits],
+            "telemetry": telemetry,
+        }
     print(json.dumps(result, ensure_ascii=False, indent=2, default=json_default))
     return 0

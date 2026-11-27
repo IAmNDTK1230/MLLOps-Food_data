@@ -1,0 +1,5 @@
+# Dashboard cleanup tools only; no model or training dependency install required.
+wandb==0.31.2
+wandb-workspaces==0.4.13
+matplotlib==3.10.8
+numpy==2.5.5

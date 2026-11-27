@@ -35,7 +35,8 @@ def create():
             selected.append(matches[0]["id"])
         cases.append({"query": query, "known_relevant_review_ids": selected})
     result = {
-        "source_sha256": source_sha, "cases": cases,
+        "source_sha256": source_sha,
+        "cases": cases,
         "judgment_method": "Single-reviewer manual reading of explicit Vietnamese review passages; no model predictions used as relevance labels",
         "completeness": "Incomplete positives only; unlabeled documents may also be relevant. Known-positive hit rates are not full-corpus recall or retrieval accuracy.",
         "selection": "Frozen before embedding candidate comparison; six fixed Vietnamese product questions",

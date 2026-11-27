@@ -28,8 +28,10 @@ def main():
         "collection_path": str(STORE.resolve()),
     }
     result["pass"] = (
-        result["source_sha256_matches"] and result["ids_exactly_match_source"]
-        and result["onnx_sha256_matches"] and result["model_name_matches_selection"]
+        result["source_sha256_matches"]
+        and result["ids_exactly_match_source"]
+        and result["onnx_sha256_matches"]
+        and result["model_name_matches_selection"]
         and result["model_revision_matches_selection"]
         and result["collection_count"] == manifest["document_count"] == len(source_ids)
         and result["vector_dimension"] == manifest["dimension"]

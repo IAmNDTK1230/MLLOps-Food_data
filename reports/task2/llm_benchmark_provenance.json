@@ -6,7 +6,7 @@
   "seed": 42,
   "max_new_tokens": 128,
   "runtime": "llama.cpp b11429",
-  "runtime_executable": "C:\\Users\\ASUS\\hoc code\\vsc (python)\\MLOP_soopi\\shopee-data-mlops-platform\\.qwen-runtime\\b11429\\llama-server.exe",
+  "runtime_executable": "<LOCAL_ARTIFACT>/llama-server.exe",
   "gpu_layers_requested": 99,
   "threads": 8,
   "context_size": 2048,

@@ -42,9 +42,8 @@ def main():
         table = pd.read_parquet(f"data/foody/mart/restaurant_{period}_metrics.parquet")
         assert table.review_count.sum() == business.review_timestamp.notna().sum()
     documents = [
-        json.loads(line) for line in Path("data/foody/rag/documents.jsonl").read_text(
-            encoding="utf-8"
-        ).splitlines()
+        json.loads(line)
+        for line in Path("data/foody/rag/documents.jsonl").read_text(encoding="utf-8").splitlines()
     ]
     assert {doc["id"] for doc in documents} == set(valid.review_id)
     assert len(documents) == len(valid)
@@ -62,13 +61,20 @@ def main():
     versions = json.loads((REPORTS / "versions.json").read_text("utf-8"))
     assert versions["enriched_sha256"] == digest(ENRICHED)
     assert versions["processed_sha256"] == digest(PROCESSED)
-    print(json.dumps({
-        "status": "PASS", "source_rows": len(raw),
-        "valid_source_rows": int(enriched.valid_for_ai.sum()),
-        "distinct_valid_reviews_and_rag_documents": len(valid),
-        "restaurants": len(summary), "baseline_model_unchanged": True,
-        "historical_evidence_unchanged": True,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "PASS",
+                "source_rows": len(raw),
+                "valid_source_rows": int(enriched.valid_for_ai.sum()),
+                "distinct_valid_reviews_and_rag_documents": len(valid),
+                "restaurants": len(summary),
+                "baseline_model_unchanged": True,
+                "historical_evidence_unchanged": True,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

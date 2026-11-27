@@ -43,8 +43,14 @@ def bar(labels, values, title, ylabel, name, color="#2667a5"):
     plt.ylabel(ylabel, fontsize=12)
     plt.xticks(rotation=15, ha="right")
     for item, value in zip(bars, values, strict=True):
-        plt.text(item.get_x() + item.get_width() / 2, value, f"{value:.3f}",
-                 ha="center", va="bottom", fontsize=10)
+        plt.text(
+            item.get_x() + item.get_width() / 2,
+            value,
+            f"{value:.3f}",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+        )
     plt.ylim(0, max(values) * 1.18 if values else 1)
     save(name)
 
@@ -60,18 +66,31 @@ def main():
     labels = ("negative", "neutral", "positive")
     counts = food["sentiment_counts"]
     ratio = food["imbalance_before"]["majority_minority_ratio"]
-    write_csv(OUT / "dataset_sources.csv", [
-        {"source": "VN-MSASar v3", "origin": food["source_url"],
-         "access": "public offline pinned revision", "raw_rows": food["raw_rows"],
-         "filtered_rows": food["valid_rows"], "format": "Parquet",
-         "important_fields": "review_id; sentence; aspect; sentiment; place_type; language",
-         "role": "research benchmark; provided labels"},
-        {"source": "First-party Foody crawl", "origin": "data/foody/source/foody_reviews.csv",
-         "access": "first-party local export; no public URL documented",
-         "raw_rows": foody["raw_rows"], "filtered_rows": foody["valid_ai_rows"],
-         "format": "CSV", "important_fields": "restaurant; review; rating; review time",
-         "role": "real-world demo/RAG; no trusted gold sentiment/aspect labels"},
-    ])
+    write_csv(
+        OUT / "dataset_sources.csv",
+        [
+            {
+                "source": "VN-MSASar v3",
+                "origin": food["source_url"],
+                "access": "public offline pinned revision",
+                "raw_rows": food["raw_rows"],
+                "filtered_rows": food["valid_rows"],
+                "format": "Parquet",
+                "important_fields": "review_id; sentence; aspect; sentiment; place_type; language",
+                "role": "research benchmark; provided labels",
+            },
+            {
+                "source": "First-party Foody crawl",
+                "origin": "data/foody/source/foody_reviews.csv",
+                "access": "first-party local export; no public URL documented",
+                "raw_rows": foody["raw_rows"],
+                "filtered_rows": foody["valid_ai_rows"],
+                "format": "CSV",
+                "important_fields": "restaurant; review; rating; review time",
+                "role": "real-world demo/RAG; no trusted gold sentiment/aspect labels",
+            },
+        ],
+    )
     (OUT / "DATASET_SUMMARY.md").write_text(
         "# Dataset sources and frozen split\n\n"
         f"VN-MSASar v3 has {food['raw_rows']:,} source rows, filtered to {food['valid_rows']:,} "
@@ -90,45 +109,73 @@ def main():
         "See `dataset_sources.csv` and upstream source manifests.\n",
         encoding="utf-8",
     )
-    distribution = [{"class": label, "count": counts[label],
-                     "percent": food["sentiment_percentages"][label],
-                     "majority_minority_ratio": ratio} for label in labels]
+    distribution = [
+        {
+            "class": label,
+            "count": counts[label],
+            "percent": food["sentiment_percentages"][label],
+            "majority_minority_ratio": ratio,
+        }
+        for label in labels
+    ]
     write_csv(OUT / "class_distribution.csv", distribution)
-    bar(labels, [counts[x] for x in labels],
+    bar(
+        labels,
+        [counts[x] for x in labels],
         f"VN-MSASar sentiment classes (majority/minority {ratio:.2f}:1)",
-        "Sentence/aspect rows", "dataset_class_distribution.png")
+        "Sentence/aspect rows",
+        "dataset_class_distribution.png",
+    )
     plt.figure(figsize=(9, 5))
     plt.bar(labels, [counts[x] for x in labels], color="#2667a5")
     plt.title("Frozen VN-MSASar class distribution", fontsize=15)
     plt.ylabel("Rows", fontsize=12)
     for i, label in enumerate(labels):
-        plt.text(i, counts[label], f"{counts[label]:,}\n({food['sentiment_percentages'][label]:.1f}%)",
-                 ha="center", va="bottom")
+        plt.text(
+            i,
+            counts[label],
+            f"{counts[label]:,}\n({food['sentiment_percentages'][label]:.1f}%)",
+            ha="center",
+            va="bottom",
+        )
     plt.ylim(0, max(counts.values()) * 1.2)
     save("class_distribution.png")
-    weights = {label: 4140 / (3 * food["splits"]["class_distributions"]["train"][label])
-               for label in labels}
-    old = [row for row in read_csv("reports/baselines/class_weight_comparison.csv")
-           if row["evaluation_split"] == "validation"]
+    weights = {
+        label: 4140 / (3 * food["splits"]["class_distributions"]["train"][label])
+        for label in labels
+    }
+    old = [
+        row
+        for row in read_csv("reports/baselines/class_weight_comparison.csv")
+        if row["evaluation_split"] == "validation"
+    ]
     imbalance = []
     for row in old:
-        imbalance.append({"strategy": row["class_weight"], "class": row["label"],
-                          "train_rows": food["splits"]["class_distributions"]["train"][row["label"]],
-                          "effective_weight": 1 if row["class_weight"] == "None"
-                          else weights[row["label"]],
-                          "validation_precision": row["precision"],
-                          "validation_recall": row["recall"],
-                          "validation_f1": row["f1-score"],
-                          "validation_support": row["support"]})
+        imbalance.append(
+            {
+                "strategy": row["class_weight"],
+                "class": row["label"],
+                "train_rows": food["splits"]["class_distributions"]["train"][row["label"]],
+                "effective_weight": 1 if row["class_weight"] == "None" else weights[row["label"]],
+                "validation_precision": row["precision"],
+                "validation_recall": row["recall"],
+                "validation_f1": row["f1-score"],
+                "validation_support": row["support"],
+            }
+        )
     write_csv(OUT / "imbalance_comparison.csv", imbalance)
     x = np.arange(len(labels))
-    none = {row["class"]: float(row["validation_f1"]) for row in imbalance
-            if row["strategy"] == "None"}
-    balanced = {row["class"]: float(row["validation_f1"]) for row in imbalance
-                if row["strategy"] == "balanced"}
+    none = {
+        row["class"]: float(row["validation_f1"]) for row in imbalance if row["strategy"] == "None"
+    }
+    balanced = {
+        row["class"]: float(row["validation_f1"])
+        for row in imbalance
+        if row["strategy"] == "balanced"
+    }
     plt.figure(figsize=(9, 5))
-    plt.bar(x - .18, [none[v] for v in labels], .36, label="Unweighted")
-    plt.bar(x + .18, [balanced[v] for v in labels], .36, label="Balanced weights")
+    plt.bar(x - 0.18, [none[v] for v in labels], 0.36, label="Unweighted")
+    plt.bar(x + 0.18, [balanced[v] for v in labels], 0.36, label="Balanced weights")
     plt.xticks(x, labels)
     plt.ylim(0, 1)
     plt.ylabel("Validation F1", fontsize=12)
@@ -136,49 +183,94 @@ def main():
     plt.legend()
     save("imbalance_effect.png")
     comparison = read_csv(OUT / "classical_model_comparison.csv")
-    bar([row["model"] for row in comparison], [float(row["macro_f1"]) for row in comparison],
-        "Text-only classical test macro F1", "Macro F1", "baseline_comparison.png")
+    bar(
+        [row["model"] for row in comparison],
+        [float(row["macro_f1"]) for row in comparison],
+        "Text-only classical test macro F1",
+        "Macro F1",
+        "baseline_comparison.png",
+    )
     sentiment = [row for row in accepted if row["task"] == "sentiment"]
-    bar([row["model"] for row in sentiment], [float(row["macro_f1"]) for row in sentiment],
-        "Frozen test sentiment and exploratory V2-A", "Macro F1",
-        "v1_v2_sentiment_comparison.png")
-    aspects = [row for row in read_csv("reports/aspect_classifier/test_per_aspect.csv")
-               if int(row["support"]) > 0]
-    bar([row["aspect"] for row in aspects], [float(row["f1"]) for row in aspects],
-        "Aspect classifier F1 (supported test classes)", "F1", "aspect_per_class_f1.png")
+    bar(
+        [row["model"] for row in sentiment],
+        [float(row["macro_f1"]) for row in sentiment],
+        "Frozen test sentiment and exploratory V2-A",
+        "Macro F1",
+        "v1_v2_sentiment_comparison.png",
+    )
+    aspects = [
+        row
+        for row in read_csv("reports/aspect_classifier/test_per_aspect.csv")
+        if int(row["support"]) > 0
+    ]
+    bar(
+        [row["aspect"] for row in aspects],
+        [float(row["f1"]) for row in aspects],
+        "Aspect classifier F1 (supported test classes)",
+        "F1",
+        "aspect_per_class_f1.png",
+    )
     retrieval = read_csv("reports/rag_v3/retrieval_policies.csv")
-    bar([row["policy"].replace("RAG_V2_", "").replace("RAG_V3_", "")
-         for row in retrieval], [float(row["known_mrr"]) for row in retrieval],
-        "RAG known-positive MRR (six queries; incomplete judgments)", "Known-positive MRR",
-        "rag_retrieval_ablation.png")
+    bar(
+        [row["policy"].replace("RAG_V2_", "").replace("RAG_V3_", "") for row in retrieval],
+        [float(row["known_mrr"]) for row in retrieval],
+        "RAG known-positive MRR (six queries; incomplete judgments)",
+        "Known-positive MRR",
+        "rag_retrieval_ablation.png",
+    )
     rows = []
-    for policy, short in (("RAG_V1_DENSE", "Dense only"),
-                          ("RAG_V2_BM25", "BM25 only"), ("RAG_V2_RRF", "RRF"),
-                          ("RAG_V2_RRF_EXPANDED", "RRF + expansion"),
-                          ("RAG_V2_EVIDENCE_RERANK", "Evidence rerank"),
-                          ("RAG_V3_ROUTED", "V3 routed retrieval")):
-        source = retrieval if policy == "RAG_V3_ROUTED" else read_csv(
-            "reports/rag_v2/retrieval_candidates.csv")
-        metric = next(item for item in source if item.get("candidate", item.get("policy")) == policy)
-        rows.append({"ablation": short,
-                     "hit_at_5": metric.get("known_positive_hit_at_5", metric.get("known_hit_at_5")),
-                     "hit_at_10": metric.get("known_positive_hit_at_10", metric.get("known_hit_at_10")),
-                     "mrr": metric.get("known_positive_mrr", metric.get("known_mrr")),
-                     "retrieval_latency_ms": metric["mean_latency_ms"],
-                     "supported_answers": "", "unsupported_accepted": "", "fallback_rate": "",
-                     "scope": "six queries; incomplete known positives"})
+    for policy, short in (
+        ("RAG_V1_DENSE", "Dense only"),
+        ("RAG_V2_BM25", "BM25 only"),
+        ("RAG_V2_RRF", "RRF"),
+        ("RAG_V2_RRF_EXPANDED", "RRF + expansion"),
+        ("RAG_V2_EVIDENCE_RERANK", "Evidence rerank"),
+        ("RAG_V3_ROUTED", "V3 routed retrieval"),
+    ):
+        source = (
+            retrieval
+            if policy == "RAG_V3_ROUTED"
+            else read_csv("reports/rag_v2/retrieval_candidates.csv")
+        )
+        metric = next(
+            item for item in source if item.get("candidate", item.get("policy")) == policy
+        )
+        rows.append(
+            {
+                "ablation": short,
+                "hit_at_5": metric.get("known_positive_hit_at_5", metric.get("known_hit_at_5")),
+                "hit_at_10": metric.get("known_positive_hit_at_10", metric.get("known_hit_at_10")),
+                "mrr": metric.get("known_positive_mrr", metric.get("known_mrr")),
+                "retrieval_latency_ms": metric["mean_latency_ms"],
+                "supported_answers": "",
+                "unsupported_accepted": "",
+                "fallback_rate": "",
+                "scope": "six queries; incomplete known positives",
+            }
+        )
     generation = read_json("reports/rag_v3/generation_metrics.json")["qwen_3b"]["counts"]
     for stage in ("V3 + clause validation", "V3 + fallback"):
-        rows.append({"ablation": stage, "hit_at_5": "", "hit_at_10": "", "mrr": "",
-                     "retrieval_latency_ms": "", "supported_answers": generation["supported"],
-                     "unsupported_accepted": generation["unsupported"],
-                     "fallback_rate": generation["extractive_fallback"] / 6,
-                     "scope": "same accepted end-to-end V3 outcome; stages not separately isolated"})
+        rows.append(
+            {
+                "ablation": stage,
+                "hit_at_5": "",
+                "hit_at_10": "",
+                "mrr": "",
+                "retrieval_latency_ms": "",
+                "supported_answers": generation["supported"],
+                "unsupported_accepted": generation["unsupported"],
+                "fallback_rate": generation["extractive_fallback"] / 6,
+                "scope": "same accepted end-to-end V3 outcome; stages not separately isolated",
+            }
+        )
     write_csv(OUT / "RAG_ABLATION.csv", rows)
-    bar([row["ablation"] for row in rows[:6]],
+    bar(
+        [row["ablation"] for row in rows[:6]],
         [float(row["mrr"]) for row in rows[:6]],
         "Known-positive MRR by retrieval policy (six incomplete judgments)",
-        "Known-positive MRR", "rag_retrieval_ablation.png")
+        "Known-positive MRR",
+        "rag_retrieval_ablation.png",
+    )
     (OUT / "RAG_ABLATION.md").write_text(
         "# RAG ablation evidence\n\nRetrieval figures reuse saved six-query known-positive "
         "judgments. Known positives are incomplete; the values are not full relevance accuracy. "
@@ -217,26 +309,35 @@ def main():
     )
     baseline_refs = (
         ("Rule-based sentiment", "src/baselines/rule_based.py; no cited paper", 0.4312787685745347),
-        ("TF-IDF + Logistic Regression",
-         "src/baselines/tfidf_logreg.py; scikit-learn TF-IDF and LogisticRegression docs",
-         final["research"]["sentiment_tfidf_test_macro_f1"]),
-        ("TF-IDF + LinearSVC",
-         "scripts/task2_classical_comparison.py; scikit-learn LinearSVC docs",
-         0.6672098350839368),
+        (
+            "TF-IDF + Logistic Regression",
+            "src/baselines/tfidf_logreg.py; scikit-learn TF-IDF and LogisticRegression docs",
+            final["research"]["sentiment_tfidf_test_macro_f1"],
+        ),
+        (
+            "TF-IDF + LinearSVC",
+            "scripts/task2_classical_comparison.py; scikit-learn LinearSVC docs",
+            0.6672098350839368,
+        ),
     )
     paper = []
     for baseline, reference, score in baseline_refs:
-        paper.append({
-            "Baseline": baseline, "Reference": reference,
-            "Paper Dataset": "N/A — no reconstructed classifier paper",
-            "Paper Task": "N/A — no published matching protocol",
-            "Paper Metric": "N/A", "Paper Result": "NOT AVAILABLE",
-            "Group Dataset": "VN-MSASar v3; filtered Vietnamese restaurant text-only test (887)",
-            "Group Result": f"macro F1 = {score:.6f}", "Absolute Gap": "",
-            "Comparability": "NOT DIRECTLY COMPARABLE",
-            "Reason": "Dataset, label/task, preprocessing and metric alignment cannot be verified "
-                      "without a cited matching paper experiment",
-        })
+        paper.append(
+            {
+                "Baseline": baseline,
+                "Reference": reference,
+                "Paper Dataset": "N/A — no reconstructed classifier paper",
+                "Paper Task": "N/A — no published matching protocol",
+                "Paper Metric": "N/A",
+                "Paper Result": "NOT AVAILABLE",
+                "Group Dataset": "VN-MSASar v3; filtered Vietnamese restaurant text-only test (887)",
+                "Group Result": f"macro F1 = {score:.6f}",
+                "Absolute Gap": "",
+                "Comparability": "NOT DIRECTLY COMPARABLE",
+                "Reason": "Dataset, label/task, preprocessing and metric alignment cannot be verified "
+                "without a cited matching paper experiment",
+            }
+        )
     write_csv(OUT / "paper_vs_group.csv", paper)
     (OUT / "PAPER_VS_GROUP.md").write_text(
         "# Paper vs Group — source audit\n\nThe three local baselines were **not reconstructed "
@@ -244,7 +345,8 @@ def main():
         "`src/baselines/rule_based.py`; the two linear models were implemented with "
         "scikit-learn. Their scores are original group measurements, not replications "
         "of published scores. The [VN-MSASar v3 dataset card]("
-        + food["source_url"] + ") is the dataset source, not a paper reporting these "
+        + food["source_url"]
+        + ") is the dataset source, not a paper reporting these "
         "three baselines on the group's filtered split. The project README, experiment "
         "notes, reports and source contain no citation to a matching baseline paper "
         "or verified paper macro F1.\n\n"
@@ -299,23 +401,40 @@ def main():
     failure_rows = []
     for model in ("rule", "tfidf"):
         for item in failures["models"][model]["confusions"]:
-            failure_rows.append({"source": model, "category":
-                                 f"{item['true_label']} → {item['prediction']}",
-                                 "count": item["count"], "denominator": 887,
-                                 "percent": 100 * item["count"] / 887,
-                                 "measurement": "exact test confusion"})
+            failure_rows.append(
+                {
+                    "source": model,
+                    "category": f"{item['true_label']} → {item['prediction']}",
+                    "count": item["count"],
+                    "denominator": 887,
+                    "percent": 100 * item["count"] / 887,
+                    "measurement": "exact test confusion",
+                }
+            )
     for item in read_json("reports/proposed_v1/failure_analysis.json")["patterns"]:
-        failure_rows.append({"source": "Qwen V1", "category": item["pattern"],
-                             "count": item["errors"], "denominator": item["samples"],
-                             "percent": 100 * item["error_rate"],
-                             "measurement": "pattern subset; lexical proxies where named"})
+        failure_rows.append(
+            {
+                "source": "Qwen V1",
+                "category": item["pattern"],
+                "count": item["errors"],
+                "denominator": item["samples"],
+                "percent": 100 * item["error_rate"],
+                "measurement": "pattern subset; lexical proxies where named",
+            }
+        )
     rag_failures = read_json("reports/rag_v3/generation_failure_analysis.json")
     for model, content in rag_failures["v3_rejected_attempts"].items():
         for category, count in content["categories"].items():
-            failure_rows.append({"source": f"RAG V3 {model}", "category": category,
-                                 "count": count, "denominator": content["rejected_attempt_count"],
-                                 "percent": 100 * count / content["rejected_attempt_count"],
-                                 "measurement": "rejected attempts; may repeat per question"})
+            failure_rows.append(
+                {
+                    "source": f"RAG V3 {model}",
+                    "category": category,
+                    "count": count,
+                    "denominator": content["rejected_attempt_count"],
+                    "percent": 100 * count / content["rejected_attempt_count"],
+                    "measurement": "rejected attempts; may repeat per question",
+                }
+            )
     write_csv(OUT / "failure_counts.csv", failure_rows)
     (OUT / "FAILURE_TAXONOMY.md").write_text(
         "# Failure taxonomy\n\n`failure_counts.csv` contains all saved baseline confusion "

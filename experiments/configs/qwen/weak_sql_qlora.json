@@ -1,0 +1,156 @@
+{
+  "campaign": "defense_20261124_v1",
+  "scope": "Readable post-run inventory, not a retrospective pre-registration; actual initial manifests are authoritative",
+  "runs": [
+    {
+      "run_id": "qwen-qlora-sweep_60237f22c3229347",
+      "config": {
+        "phase": "pilot",
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0,
+        "learning_rate": 0.0002,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_60237f22c3229347\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-sweep_8086b4afc8d0cfe9",
+      "config": {
+        "phase": "pilot",
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "learning_rate": 5e-05,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_8086b4afc8d0cfe9\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-sweep_bf1089a55d3c0280",
+      "config": {
+        "phase": "pilot",
+        "rank": 32,
+        "alpha": 64,
+        "dropout": 0.05,
+        "learning_rate": 0.0002,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_bf1089a55d3c0280\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-sweep_d8848b3203a6c9e9",
+      "config": {
+        "phase": "pilot",
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "learning_rate": 0.0002,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_d8848b3203a6c9e9\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-sweep_e32d3ba9b8efbb41",
+      "config": {
+        "phase": "pilot",
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "learning_rate": 0.0002,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_e32d3ba9b8efbb41\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-sweep_f33cf8dd0aa5be96",
+      "config": {
+        "phase": "pilot",
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "learning_rate": 0.0001,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 1,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-sweep_f33cf8dd0aa5be96\\initial_manifest.json",
+      "completed": true
+    },
+    {
+      "run_id": "qwen-qlora-final_068f10ed6f488c62",
+      "config": {
+        "phase": "final",
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.05,
+        "learning_rate": 0.0002,
+        "micro_batch_size": 1,
+        "gradient_accumulation": 8,
+        "effective_batch_size": 8,
+        "epochs": 2,
+        "seed": 42,
+        "sequence_length": 256,
+        "max_grad_norm": 1.0,
+        "warmup_ratio": 0.1,
+        "loss_mask": "assistant only"
+      },
+      "source_manifest": "experiments\\runs\\defense_20261124_v1\\qwen-qlora-final_068f10ed6f488c62\\initial_manifest.json",
+      "completed": true
+    }
+  ],
+  "training_supervision": "WEAK_SYNTHETIC_VERIFIED_SQL_NOT_HUMAN_QA",
+  "gpu_processes_sequential": true,
+  "no_deployment": true
+}

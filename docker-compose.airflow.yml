@@ -1,0 +1,69 @@
+# Optional local Airflow acceptance stack; existing services are unchanged.
+services:
+  rag-backend:
+    environment:
+      FOODY_AIRFLOW_MONITOR_ENABLED: "true"
+  streamlit:
+    environment:
+      FOODY_AIRFLOW_MONITOR_ENABLED: "true"
+  airflow:
+    profiles: [airflow]
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    image: foody-airflow:2.11.1-local
+    # A stopped/restarted container keeps its writable layer, including stale PIDs.
+    command: ["bash", "-c", "rm -f /opt/airflow/airflow-webserver.pid; exec airflow standalone"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json, urllib.request; h=json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)); assert all(h[k]['status']=='healthy' for k in ('metadatabase','scheduler','triggerer'))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/state/airflow.db
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Ho_Chi_Minh
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      FOODY_DATABASE_URL: postgresql://foody:${FOODY_DB_PASSWORD:-foody_local_demo}@postgres:5432/foody
+      FOODY_CLOUD_DBT_ENABLED: "true"
+      FOODY_CLOUD_INCREMENTAL_ENABLED: ${FOODY_CLOUD_INCREMENTAL_ENABLED:-true}
+      FOODY_LIVE_EVENT_SYNC_ENABLED: "true"
+
+      AWS_REGION: ap-southeast-2
+      AWS_DEFAULT_REGION: ap-southeast-2
+      FOODY_S3_BUCKET: foody-intelligence-aip491-cloud-2026
+      FOODY_S3_PREFIX: ${FOODY_S3_PREFIX:-foody}
+
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER:-}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD:-}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_DBT_ROLE:-FOODY_DBT}
+      SNOWFLAKE_PIPELINE_ROLE: ${SNOWFLAKE_PIPELINE_ROLE:-FOODY_PIPELINE}
+      SNOWFLAKE_DBT_ROLE: ${SNOWFLAKE_DBT_ROLE:-FOODY_DBT}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE:-FOODY_WH}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-FOODY}
+      SNOWFLAKE_RAW_SCHEMA: ${SNOWFLAKE_RAW_SCHEMA:-RAW}
+      SNOWFLAKE_STAGING_SCHEMA: ${SNOWFLAKE_STAGING_SCHEMA:-STAGING}
+      SNOWFLAKE_MART_SCHEMA: ${SNOWFLAKE_MART_SCHEMA:-MART}
+      SNOWFLAKE_STORAGE_INTEGRATION: ${SNOWFLAKE_STORAGE_INTEGRATION:-FOODY_S3_INT}
+      GIT_SHA: ${GIT_SHA:-unknown}
+    ports:
+      - "127.0.0.1:${FOODY_AIRFLOW_PORT:-8088}:8080"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+      - ./reports:/app/reports
+      - ./outputs/airflow:/app/outputs/airflow
+      - ./state/airflow:/opt/airflow/state
+      - ./logs/airflow:/opt/airflow/logs
+      - ./dbt_foody/foody_analytics:/app/dbt_foody/foody_analytics
+    depends_on:
+      postgres:
+        condition: service_healthy

@@ -28,8 +28,9 @@ V1_DENSE = RetrievalConfig("RAG_V1_DENSE", use_lexical=False, auto_filter=False)
 BM25_ONLY = RetrievalConfig("RAG_V2_BM25", use_dense=False)
 HYBRID_RRF = RetrievalConfig("RAG_V2_RRF")
 HYBRID_EXPANDED = RetrievalConfig("RAG_V2_RRF_EXPANDED", expand=True, auto_filter=True)
-HYBRID_EVIDENCE = RetrievalConfig("RAG_V2_EVIDENCE_RERANK", expand=True,
-                                  auto_filter=True, evidence_rerank=True)
+HYBRID_EVIDENCE = RetrievalConfig(
+    "RAG_V2_EVIDENCE_RERANK", expand=True, auto_filter=True, evidence_rerank=True
+)
 CANDIDATES = (V1_DENSE, BM25_ONLY, HYBRID_RRF, HYBRID_EXPANDED, HYBRID_EVIDENCE)
 
 
@@ -79,8 +80,10 @@ def rrf_fuse(rankings, constant=60):
         for position, hit in enumerate(ranking, 1):
             scores[hit.review_id] = scores.get(hit.review_id, 0.0) + 1 / (constant + position)
             hits.setdefault(hit.review_id, hit)
-    return [(hits[key], score) for key, score in
-            sorted(scores.items(), key=lambda item: (-item[1], item[0]))]
+    return [
+        (hits[key], score)
+        for key, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+    ]
 
 
 class HybridRetriever:
@@ -101,8 +104,11 @@ class HybridRetriever:
         started = perf_counter()
         query_intent = detect(request.query)
         effective = effective_request(request, query_intent, self.config.auto_filter)
-        expanded = " ".join([request.query, *query_intent.expanded_query_terms]) \
-            if self.config.expand else request.query
+        expanded = (
+            " ".join([request.query, *query_intent.expanded_query_terms])
+            if self.config.expand
+            else request.query
+        )
         rankings, timings = [], {}
         if self.config.use_dense:
             dense_request = effective.model_copy(update={"top_k": self.config.dense_top_n})
@@ -110,8 +116,9 @@ class HybridRetriever:
             rankings.append(dense_hits)
             timings["dense_ms"] = dense_ms
         if self.config.use_lexical:
-            lexical_hits, lexical_ms = self.lexical.search(effective, query=expanded,
-                                                          top_n=self.config.lexical_top_n)
+            lexical_hits, lexical_ms = self.lexical.search(
+                effective, query=expanded, top_n=self.config.lexical_top_n
+            )
             rankings.append(lexical_hits)
             timings["lexical_ms"] = lexical_ms
         if len(rankings) == 1:
@@ -129,29 +136,39 @@ class HybridRetriever:
                 ):
                     score += 0.004
                 if query_intent.intent in ("complaint", "praise"):
-                    score += 0.006 if evidence_compatible(
-                        hit, query_intent.intent, query_intent.aspect
-                    ) else -0.012
+                    score += (
+                        0.006
+                        if evidence_compatible(hit, query_intent.intent, query_intent.aspect)
+                        else -0.012
+                    )
                 issue = issue_matches(hit.text, request.query)
                 if issue is not None:
                     score += 0.006 if issue else -0.006
             candidates.append((hit, score))
         candidates.sort(key=lambda item: (-item[1], item[0].review_id))
-        hits = [hit.model_copy(update={"score": score})
-                for hit, score in candidates[:request.top_k]]
+        hits = [
+            hit.model_copy(update={"score": score}) for hit, score in candidates[: request.top_k]
+        ]
         elapsed_ms = (perf_counter() - started) * 1000
-        debug = {"retrieval_version": "RAG_V2", "retrieval_method": self.config.name,
-                 "original_query": request.query,
-                 "expanded_query_terms": list(query_intent.expanded_query_terms)
-                 if self.config.expand else [],
-                 "detected_intent": query_intent.intent,
-                 "detected_aspect": query_intent.aspect,
-                 "effective_filters": effective.model_dump(exclude={"query", "top_k"},
-                                                          exclude_none=True, mode="json"),
-                 "dense_top_n": self.config.dense_top_n if self.config.use_dense else 0,
-                 "lexical_top_n": self.config.lexical_top_n if self.config.use_lexical else 0,
-                 "rrf_constant": self.config.rrf_constant if len(rankings) == 2 else None,
-                 "candidate_count": len(candidates), "final_top_k": request.top_k,
-                 "timings": timings, "latency_ms": elapsed_ms}
+        debug = {
+            "retrieval_version": "RAG_V2",
+            "retrieval_method": self.config.name,
+            "original_query": request.query,
+            "expanded_query_terms": list(query_intent.expanded_query_terms)
+            if self.config.expand
+            else [],
+            "detected_intent": query_intent.intent,
+            "detected_aspect": query_intent.aspect,
+            "effective_filters": effective.model_dump(
+                exclude={"query", "top_k"}, exclude_none=True, mode="json"
+            ),
+            "dense_top_n": self.config.dense_top_n if self.config.use_dense else 0,
+            "lexical_top_n": self.config.lexical_top_n if self.config.use_lexical else 0,
+            "rrf_constant": self.config.rrf_constant if len(rankings) == 2 else None,
+            "candidate_count": len(candidates),
+            "final_top_k": request.top_k,
+            "timings": timings,
+            "latency_ms": elapsed_ms,
+        }
         self.last_debug = debug
         return hits, elapsed_ms, debug

@@ -14,6 +14,39 @@ from src.ui.sales_view import sales_result_table
 TODAY = date(2026, 10, 25)
 
 
+@pytest.mark.parametrize(
+    ("question", "kind", "periods"),
+    [
+        ("doanh thu tháng 5 năm 2025", "SINGLE_PERIOD_METRIC", ("2025-05",)),
+        ("tổng doanh thu tháng 5 và 6 năm 2025", "RANGE_AGGREGATE", ("2025-05", "2025-06")),
+        (
+            "doanh thu tháng 5, 6 và 7 năm 2025",
+            "RANGE_AGGREGATE",
+            ("2025-05", "2025-06", "2025-07"),
+        ),
+        (
+            "doanh thu từ tháng 5 đến tháng 7 năm 2025",
+            "RANGE_AGGREGATE",
+            ("2025-05", "2025-06", "2025-07"),
+        ),
+        ("doanh thu quý 2 năm 2025", "RANGE_AGGREGATE", ("2025-04", "2025-05", "2025-06")),
+        (
+            "doanh thu năm 2025",
+            "YEAR_AGGREGATE",
+            tuple(f"2025-{month:02d}" for month in range(1, 13)),
+        ),
+        ("doanh thu tháng 05 năm 2025", "SINGLE_PERIOD_METRIC", ("2025-05",)),
+        ("doanh thu T5 năm 2025", "SINGLE_PERIOD_METRIC", ("2025-05",)),
+        ("doanh thu tháng 5/2025", "SINGLE_PERIOD_METRIC", ("2025-05",)),
+        ("doanh thu 5/2025 và 6/2025", "RANGE_AGGREGATE", ("2025-05", "2025-06")),
+    ],
+)
+def test_month_scope_precedence(question, kind, periods):
+    plan = build_sales_plan(question, today=TODAY)
+    assert plan.kind == kind
+    assert plan.periods == periods
+
+
 def _ask(monkeypatch, question, amounts, *, mapped=False, naturalizer=None):
     seen = []
 
@@ -23,11 +56,16 @@ def _ask(monkeypatch, question, amounts, *, mapped=False, naturalizer=None):
         return {"delivered_sales": Decimal(str(amount))} if amount is not None else None
 
     monkeypatch.setattr(comparisons.queries, "monthly_sales", monthly_sales)
-    monkeypatch.setattr(service.queries, "restaurant", lambda *_: {
-        "restaurant_name": "Nhà hàng A", "restaurant_key": "verified" if mapped else None})
+    monkeypatch.setattr(
+        service.queries,
+        "restaurant",
+        lambda *_: {
+            "restaurant_name": "Nhà hàng A",
+            "restaurant_key": "verified" if mapped else None,
+        },
+    )
     monkeypatch.setattr(service, "_record", lambda *args, **kwargs: None)
-    result = service.answer_question(None, "R1", question, today=TODAY,
-                                     naturalizer=naturalizer)
+    result = service.answer_question(None, "R1", question, today=TODAY, naturalizer=naturalizer)
     return result, seen
 
 
@@ -57,14 +95,16 @@ def test_three_named_months_and_range_have_different_period_selection(monkeypatc
     assert len(ranged.periods) == 6
 
 
-@pytest.mark.parametrize(("amounts", "word"), [
-    ({"2026-05": 200, "2026-06": 100}, "cao hơn"),
-    ({"2026-05": 100, "2026-06": 200}, "thấp hơn"),
-    ({"2026-05": 100, "2026-06": 100}, "gần như không thay đổi"),
-])
+@pytest.mark.parametrize(
+    ("amounts", "word"),
+    [
+        ({"2026-05": 200, "2026-06": 100}, "cao hơn"),
+        ({"2026-05": 100, "2026-06": 200}, "thấp hơn"),
+        ({"2026-05": 100, "2026-06": 100}, "gần như không thay đổi"),
+    ],
+)
 def test_natural_comparison_direction_and_unchanged(monkeypatch, amounts, word):
-    result, seen = _ask(monkeypatch,
-                        "so sánh doanh thu tháng 5 và tháng 6 năm 2026", amounts)
+    result, seen = _ask(monkeypatch, "so sánh doanh thu tháng 5 và tháng 6 năm 2026", amounts)
     assert seen == ["2026-05", "2026-06"]
     assert result["analysis"]["response_mode"] == "COMPARISON"
     assert word in result["answer"]
@@ -75,9 +115,11 @@ def test_natural_comparison_direction_and_unchanged(monkeypatch, amounts, word):
 
 
 def test_yoy_comparison_keeps_both_named_years(monkeypatch):
-    result, seen = _ask(monkeypatch,
-                        "so sánh doanh thu tháng 5 năm 2026 với tháng 5 năm 2025",
-                        {"2026-05": 200, "2025-05": 100})
+    result, seen = _ask(
+        monkeypatch,
+        "so sánh doanh thu tháng 5 năm 2026 với tháng 5 năm 2025",
+        {"2026-05": 200, "2025-05": 100},
+    )
     assert seen == ["2026-05", "2025-05"]
     assert result["analysis"]["difference"] == 100
     assert result["analysis"]["percent_change"] == 100
@@ -88,8 +130,7 @@ def test_yoy_comparison_keeps_both_named_years(monkeypatch):
 def test_why_question_leads_with_verified_facts_and_cause_limit(monkeypatch, mapped):
     question = "tại sao doanh thu tháng 5/2026 lại tăng so với 5/2025"
     assert route_question(question) == "SALES_SQL"
-    result, seen = _ask(monkeypatch, question,
-                        {"2026-05": 200, "2025-05": 100}, mapped=mapped)
+    result, seen = _ask(monkeypatch, question, {"2026-05": 200, "2025-05": 100}, mapped=mapped)
     assert seen == ["2026-05", "2025-05"]
     assert result["analysis"]["response_mode"] == "EXPLANATION"
     assert "200 ₫" in result["answer"] and "100 ₫" in result["answer"]
@@ -102,9 +143,12 @@ def test_why_question_leads_with_verified_facts_and_cause_limit(monkeypatch, map
 
 def test_fact_lock_rejects_changed_number_and_falls_back(monkeypatch):
     question = "tại sao doanh thu tháng 5/2026 tăng so với 5/2025"
-    result, _ = _ask(monkeypatch, question,
-                     {"2026-05": 1024896, "2025-05": 540464},
-                     naturalizer=lambda _facts: "Tháng 5/2026 đạt 1.024.000 ₫.")
+    result, _ = _ask(
+        monkeypatch,
+        question,
+        {"2026-05": 1024896, "2025-05": 540464},
+        naturalizer=lambda _facts: "Tháng 5/2026 đạt 1.024.000 ₫.",
+    )
     assert "1.024.896 ₫" in result["answer"]
     assert "1.024.000 ₫" not in result["answer"]
     assert result["query_plan"]["fact_validation_status"] == "fallback_fact_lock"
@@ -112,19 +156,25 @@ def test_fact_lock_rejects_changed_number_and_falls_back(monkeypatch):
 
 
 def test_fact_lock_accepts_only_whitelisted_numbers():
-    verified = SalesAnalysisResult("COMPARE_PERIODS", "EXPLANATION", "delivered_sales",
-                                   ["2026-05", "2025-05"],
-                                   [Decimal("1024896"), Decimal("540464")],
-                                   difference=Decimal("484432"),
-                                   percent_change=Decimal("89.6326"))
+    verified = SalesAnalysisResult(
+        "COMPARE_PERIODS",
+        "EXPLANATION",
+        "delivered_sales",
+        ["2026-05", "2025-05"],
+        [Decimal("1024896"), Decimal("540464")],
+        difference=Decimal("484432"),
+        percent_change=Decimal("89.6326"),
+    )
     assert fact_lock_valid("Tháng 5/2026 đạt 1.024.896 ₫.", verified)
     assert not fact_lock_valid("Tháng 5/2026 đạt 1.024.000 ₫.", verified)
 
 
 def test_comparison_table_uses_same_structured_values(monkeypatch):
-    result, _ = _ask(monkeypatch,
-                     "so sánh doanh thu tháng 5 và tháng 6 năm 2026",
-                     {"2026-05": 1200000, "2026-06": 900000})
+    result, _ = _ask(
+        monkeypatch,
+        "so sánh doanh thu tháng 5 và tháng 6 năm 2026",
+        {"2026-05": 1200000, "2026-06": 900000},
+    )
     table = sales_result_table(result)
     assert table.to_dict("records") == [
         {"Period": "05/2026", "Revenue": "1.200.000 ₫"},

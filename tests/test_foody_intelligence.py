@@ -15,18 +15,19 @@ from src.foody.validation import load_source, parse_date, validate_processed
 
 
 def source():
-    return pd.DataFrame([
-        ["An", "1/2/2024 8:30", "8.5", "  Món  ngon 😀! ", " Quán Ăn "],
-        ["Bình", "2/2/2024 08:31:12", "6", "Món ngon 😀!", "quán ăn"],
-        ["An", "bad", "0", "", "Quán khác"],
-        ["An", "", "10", "Bị \ufffd", "Quán khác"],
-    ], columns=["User", "Review Time", "Rating", "Comment", "RestaurantName"])
+    return pd.DataFrame(
+        [
+            ["An", "1/2/2024 8:30", "8.5", "  Món  ngon 😀! ", " Quán Ăn "],
+            ["Bình", "2/2/2024 08:31:12", "6", "Món ngon 😀!", "quán ăn"],
+            ["An", "bad", "0", "", "Quán khác"],
+            ["An", "", "10", "Bị \ufffd", "Quán khác"],
+        ],
+        columns=["User", "Review Time", "Rating", "Comment", "RestaurantName"],
+    )
 
 
 def test_keys_and_review_ids():
-    assert restaurant_key(" Quán  Ăn ") == restaurant_key(
-        unicodedata.normalize("NFD", "QUÁN ĂN")
-    )
+    assert restaurant_key(" Quán  Ăn ") == restaurant_key(unicodedata.normalize("NFD", "QUÁN ĂN"))
     assert restaurant_key("Quán ăn 2") != restaurant_key("Quán ăn")
     assert restaurant_key(" ") is None
     key = restaurant_key("Quán")
@@ -54,11 +55,16 @@ def test_cleaning_preserves_rows_and_semantics():
     assert not any("classification" in c.casefold() for c in frame.columns)
 
 
-@pytest.mark.parametrize("text,expected", [
-    ("1/2/2024 8:30", "2024-02-01 08:30:00"),
-    ("31/03/2022 03:04:12", "2022-03-31 03:04:12"),
-    ("2024-02-01", None), ("31/2/2024 08:00", None), ("", None),
-])
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("1/2/2024 8:30", "2024-02-01 08:30:00"),
+        ("31/03/2022 03:04:12", "2022-03-31 03:04:12"),
+        ("2024-02-01", None),
+        ("31/2/2024 08:00", None),
+        ("", None),
+    ],
+)
 def test_dates(text, expected):
     if expected is None:
         assert pd.isna(parse_date(text))
@@ -154,33 +160,47 @@ def test_mart_counts_actual_reviews_not_inference_groups():
 
 
 def monthly_row(period, n, rate, rating=8):
-    return {"restaurant_key": "key", "period": period, "ai_review_count": n,
-            "rating_count": n, "predicted_negative_rate": rate,
-            "predicted_service_complaint_rate": rate,
-            "predicted_price_complaint_rate": 0.0, "predicted_food_complaint_rate": 0.0,
-            "average_rating": rating}
+    return {
+        "restaurant_key": "key",
+        "period": period,
+        "ai_review_count": n,
+        "rating_count": n,
+        "predicted_negative_rate": rate,
+        "predicted_service_complaint_rate": rate,
+        "predicted_price_complaint_rate": 0.0,
+        "predicted_food_complaint_rate": 0.0,
+        "average_rating": rating,
+    }
 
 
 def test_alert_sample_rules_and_calendar_comparability():
-    assert alerts(pd.DataFrame([
-        monthly_row("2024-01", 9, 0.0), monthly_row("2024-02", 20, 0.9)
-    ]), minimum_samples=10).empty
-    assert alerts(pd.DataFrame([
-        monthly_row("2024-01", 20, 0.0), monthly_row("2024-03", 20, 0.9)
-    ])).empty
-    found = alerts(pd.DataFrame([
-        monthly_row("2024-01", 10, 0.1), monthly_row("2024-02", 10, 0.5, 6)
-    ]))
+    assert alerts(
+        pd.DataFrame([monthly_row("2024-01", 9, 0.0), monthly_row("2024-02", 20, 0.9)]),
+        minimum_samples=10,
+    ).empty
+    assert alerts(
+        pd.DataFrame([monthly_row("2024-01", 20, 0.0), monthly_row("2024-03", 20, 0.9)])
+    ).empty
+    found = alerts(
+        pd.DataFrame([monthly_row("2024-01", 10, 0.1), monthly_row("2024-02", 10, 0.5, 6)])
+    )
     assert set(found.metric) == {
-        "predicted_negative_rate", "predicted_service_complaint_rate", "average_rating"
+        "predicted_negative_rate",
+        "predicted_service_complaint_rate",
+        "average_rating",
     }
     assert found.historical_only.all()
 
 
 def test_aspect_grouping_and_leakage_guard():
-    frame = pd.DataFrame({"text": ["Món ngon", " Món  ngon ", "Giá cao"],
-                          "aspect": ["food", "service", "price"],
-                          "split": ["train", "train", "test"], "review_id": ["a", "b", "c"]})
+    frame = pd.DataFrame(
+        {
+            "text": ["Món ngon", " Món  ngon ", "Giá cao"],
+            "aspect": ["food", "service", "price"],
+            "split": ["train", "train", "test"],
+            "review_id": ["a", "b", "c"],
+        }
+    )
     groups = grouped_targets(frame)
     assert groups.loc[groups.split == "train", "aspects"].iloc[0] == ["food", "service"]
     frame.loc[1, "split"] = "validation"
@@ -200,9 +220,12 @@ def test_rag_metadata_and_invalid_exclusion(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "ENRICHED", path)
     result = pipeline.prepare_rag()
     assert result["document_count"] == 2
-    rows = [json.loads(line) for line in (tmp_path / "data/foody/rag/documents.jsonl").read_text(
-        encoding="utf-8"
-    ).splitlines()]
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "data/foody/rag/documents.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
     assert rows[0]["text"] == "Món ngon 😀!"
     assert rows[0]["metadata"]["source_rows"] == [1, 5]
     assert rows[0]["metadata"]["raw_rating"] == "8.5"

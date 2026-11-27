@@ -52,12 +52,22 @@ services:
     command: python -m streamlit run app/app.py --server.address 0.0.0.0
     environment:
       QWEN_BASE_URL: http://qwen:8193
-    ports: ["8501:8501"]
+    ports: ["${FOODY_BI_PORT:-8501}:8501"]
     volumes:
       - ./data:/app/data
+      - ./outputs/experiments/llm_benchmark:/app/outputs/experiments/llm_benchmark:ro
       - ./models:/app/models:ro
       - ./state:/app/state
       - ./reports:/app/reports:ro
+  ordering-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.rag
+    image: foody-ordering:local
+    command: python -m streamlit run app/ordering.py --server.address 0.0.0.0 --server.port 8502
+    environment:
+      FOODY_ORDERING_API_URL: http://rag-backend:8000
+    ports: ["${FOODY_ORDERING_PORT:-8502}:8502"]
   rag-backend:
     build:
       context: .
@@ -65,7 +75,8 @@ services:
     command: uvicorn app.api:api --host 0.0.0.0 --port 8000
     environment:
       QWEN_BASE_URL: http://qwen:8193
-    ports: ["8000:8000"]
+      FOODY_ORDERING_OPERATOR_TOKEN: ${FOODY_ORDERING_OPERATOR_TOKEN:-}
+    ports: ["${FOODY_API_PORT:-8000}:8000"]
     volumes:
       - ./data:/app/data
       - ./models:/app/models:ro
@@ -82,7 +93,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 120s
-    ports: ["8193:8193"]
+    ports: ["${FOODY_QWEN_PORT:-8193}:8193"]
     volumes:
       - ./models:/models:ro
 volumes:

@@ -1,0 +1,24 @@
+# Reuse persisted demo volumes; setup must never silently create another database.
+services:
+  rag-backend:
+    hostname: ${COMPOSE_PROJECT_NAME:-foody-full-demo}-rag-backend
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./tests:/app/tests:ro
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      ANONYMIZED_TELEMETRY: "False"
+  streamlit:
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      ANONYMIZED_TELEMETRY: "False"
+volumes:
+  foody_postgres_data: {name: "${FOODY_DEMO_VOLUME_PREFIX}_postgres"}
+  foody_prometheus_data: {name: "${FOODY_DEMO_VOLUME_PREFIX}_prometheus"}
+  foody_grafana_data: {name: "${FOODY_DEMO_VOLUME_PREFIX}_grafana"}

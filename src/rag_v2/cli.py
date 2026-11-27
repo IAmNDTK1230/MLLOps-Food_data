@@ -9,8 +9,7 @@ from src.rag.service import resolve_restaurant
 from src.rag_v2.hybrid import HYBRID_EVIDENCE, HybridRetriever
 from src.rag_v2.lexical import BM25Retriever, build_index
 
-COMMANDS = {"rag-v2-build-lexical", "rag-v2-evaluate", "rag-v2-query",
-            "rag-v2-health-report"}
+COMMANDS = {"rag-v2-build-lexical", "rag-v2-evaluate", "rag-v2-query", "rag-v2-health-report"}
 
 
 def add_commands(commands):
@@ -48,26 +47,42 @@ def execute(args):
         from src.rag_v2.service import answer_question_v2
 
         key = resolve_restaurant(args.restaurant)[0] if args.restaurant else None
-        request = RetrievalRequest(query=args.question, restaurant_key=key, top_k=args.top_k,
-                                   sentiment=args.sentiment, aspect=args.aspect,
-                                   date_from=args.date_from, date_to=args.date_to)
+        request = RetrievalRequest(
+            query=args.question,
+            restaurant_key=key,
+            top_k=args.top_k,
+            sentiment=args.sentiment,
+            aspect=args.aspect,
+            date_from=args.date_from,
+            date_to=args.date_to,
+        )
         with LLMGateway() as gateway:
             answer, hits, telemetry, debug = answer_question_v2(
-                selected_v2_retriever(), gateway, request,
+                selected_v2_retriever(),
+                gateway,
+                request,
             )
-        result = {"response": answer.model_dump(),
-                  "retrieved_reviews": [hit.model_dump() for hit in hits],
-                  "telemetry": telemetry, "retrieval_debug": debug}
+        result = {
+            "response": answer.model_dump(),
+            "retrieved_reviews": [hit.model_dump() for hit in hits],
+            "telemetry": telemetry,
+            "retrieval_debug": debug,
+        }
     else:
         from src.llm.gateway import LLMGateway
         from src.rag_v2.health import health_report_v2
 
         with LLMGateway() as gateway:
             report, hits, telemetry, verification = health_report_v2(
-                selected_v2_retriever(), gateway, args.restaurant,
+                selected_v2_retriever(),
+                gateway,
+                args.restaurant,
             )
-        result = {"report": report.model_dump(),
-                  "retrieved_reviews": [hit.model_dump() for hit in hits],
-                  "telemetry": telemetry, "verification": verification}
+        result = {
+            "report": report.model_dump(),
+            "retrieved_reviews": [hit.model_dump() for hit in hits],
+            "telemetry": telemetry,
+            "verification": verification,
+        }
     print(json.dumps(result, ensure_ascii=False, indent=2, default=json_default))
     return 0

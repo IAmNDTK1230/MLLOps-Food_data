@@ -49,7 +49,7 @@ def extract_issues(text, aspects, sentiment):
         for issue, phrases in ISSUE_RULES.get(aspect, {}).items():
             for phrase in phrases:
                 for match in re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", lowered):
-                    prefix = lowered[max(0, match.start() - 18):match.start()]
+                    prefix = lowered[max(0, match.start() - 18) : match.start()]
                     # Avoid obvious "không đắt"/"chẳng bẩn"; negative phrases such as
                     # "không ngon" remain explicit rules. Sarcasm/mixed clauses unresolved.
                     if not re.search(r"(?:không|chẳng|chưa|không hề)\s+$", prefix):
@@ -74,27 +74,37 @@ def predict_observations(frame, sentiment_model, aspect_bundle):
         start = perf_counter()
         ap = aspect_bundle["pipeline"].predict_proba([text])[0]
         aspect_times.append((perf_counter() - start) * 1000)
-        aspect_labels.append([
-            name for name, probability in zip(aspect_bundle["classes"], ap, strict=True)
-            if probability >= aspect_bundle["threshold"]
-        ])
-        aspect_probabilities.append(dict(zip(aspect_bundle["classes"], ap.tolist(), strict=True)))
-    predictions = pd.DataFrame({
-        "observation_id": eligible.observation_id,
-        "predicted_sentiment": sentiments, "sentiment_confidence": confidences,
-        "predicted_aspects": aspect_labels, "aspect_confidences": aspect_probabilities,
-    })
-    predictions["detected_issues"] = [
-        extract_issues(t, a, s) for t, a, s in zip(
-            eligible.text, aspect_labels, sentiments, strict=True
+        aspect_labels.append(
+            [
+                name
+                for name, probability in zip(aspect_bundle["classes"], ap, strict=True)
+                if probability >= aspect_bundle["threshold"]
+            ]
         )
+        aspect_probabilities.append(dict(zip(aspect_bundle["classes"], ap.tolist(), strict=True)))
+    predictions = pd.DataFrame(
+        {
+            "observation_id": eligible.observation_id,
+            "predicted_sentiment": sentiments,
+            "sentiment_confidence": confidences,
+            "predicted_aspects": aspect_labels,
+            "aspect_confidences": aspect_probabilities,
+        }
+    )
+    predictions["detected_issues"] = [
+        extract_issues(t, a, s)
+        for t, a, s in zip(eligible.text, aspect_labels, sentiments, strict=True)
     ]
+
     def timing(values):
-        return {"inference_count": len(values),
-                "mean_latency_ms": float(np.mean(values)) if values else None,
-                "p95_latency_ms": float(np.percentile(values, 95)) if values else None,
-                "total_prediction_seconds": sum(values) / 1000,
-                "measurement": "per-observation predict_proba; batch=1; includes TF-IDF transform"}
+        return {
+            "inference_count": len(values),
+            "mean_latency_ms": float(np.mean(values)) if values else None,
+            "p95_latency_ms": float(np.percentile(values, 95)) if values else None,
+            "total_prediction_seconds": sum(values) / 1000,
+            "measurement": "per-observation predict_proba; batch=1; includes TF-IDF transform",
+        }
+
     return predictions, {"sentiment": timing(sentiment_times), "aspect": timing(aspect_times)}
 
 
@@ -127,17 +137,26 @@ def enrich():
         raise ValueError("Model changed during inference")
     unique = enriched.loc[enriched.valid_for_ai].drop_duplicates("review_id")
     report = {
-        "rows_preserved": len(enriched), "unique_valid_reviews": len(unique),
-        "inference_observations": len(predictions), "latency": timing,
+        "rows_preserved": len(enriched),
+        "unique_valid_reviews": len(unique),
+        "inference_observations": len(predictions),
+        "latency": timing,
         "total_enrichment_seconds": perf_counter() - started,
         "sentiment_distribution_source_rows": enriched.predicted_sentiment.value_counts().to_dict(),
         "sentiment_distribution_unique_reviews": unique.predicted_sentiment.value_counts().to_dict(),
-        "aspect_distribution_unique_reviews": unique.predicted_aspects.explode().value_counts().to_dict(),
-        "issue_distribution_unique_reviews": unique.detected_issues.explode().value_counts().to_dict(),
-        "sentiment_model_sha256": sentiment_sha, "aspect_model_sha256": aspect_sha,
-        "processed_sha256": digest(PROCESSED), "enriched_sha256": digest(ENRICHED),
+        "aspect_distribution_unique_reviews": unique.predicted_aspects.explode()
+        .value_counts()
+        .to_dict(),
+        "issue_distribution_unique_reviews": unique.detected_issues.explode()
+        .value_counts()
+        .to_dict(),
+        "sentiment_model_sha256": sentiment_sha,
+        "aspect_model_sha256": aspect_sha,
+        "processed_sha256": digest(PROCESSED),
+        "enriched_sha256": digest(ENRICHED),
         "confidence": "Uncalibrated predict_proba scores; not measured Foody correctness",
-        "foody_accuracy": None, "issue_method": "heuristic_v1; negative sentiment and predicted aspect gates",
+        "foody_accuracy": None,
+        "issue_method": "heuristic_v1; negative sentiment and predicted aspect gates",
     }
     save_json(REPORTS / "enrichment.json", report)
     save_json(REPORTS / "issue_rules.json", ISSUE_RULES)
