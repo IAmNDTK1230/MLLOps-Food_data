@@ -59,11 +59,33 @@ def _s3_client():
     )
 
 
-def read_events(processed=None):
+def read_events(processed=None, *, event_ids=None):
     processed = processed or {}
     s3 = _s3_client()
 
     events = []
+
+    if event_ids is not None:
+        from uuid import UUID
+
+        selected = tuple(str(UUID(value)) for value in event_ids)
+        if not selected or len(set(selected)) != len(selected) or len(selected) > 1000:
+            raise ValueError("Explicit event selection must be nonempty, unique and bounded")
+        # Recovery never lists/downloads unrelated objects. An audited selected
+        # event is still checked against its actual RAW row, rather than trusted.
+        for identifier in selected:
+            key = S3_PREFIX.rstrip("/") + "/" + identifier + ".json"
+            response = s3.get_object(Bucket=BUCKET, Key=key)
+            etag = response.get("ETag", "").strip('"')
+            if not etag or (key in processed and processed[key] != etag):
+                raise ValueError("Missing or changed immutable selected-object version")
+            event = json.loads(response["Body"].read())
+            validate_event(event)
+            if str(event["event_id"]) != identifier:
+                raise ValueError("Selected event identity does not match its object key")
+            event.update(_s3_key=key, _s3_etag=etag)
+            events.append(event)
+        return sorted(events, key=lambda e: int(e["event_sequence"]))
 
     paginator = s3.get_paginator("list_objects_v2")
 
@@ -116,6 +138,44 @@ def validate_event(event):
     )
     if entity is None or not event.get("payload", {}).get(entity, {}).get(entity + "_id"):
         raise ValueError("Invalid canonical event payload")
+    if entity == "review":
+        review = event["payload"]["review"]
+        if review.get("source_dataset") == "foody_public_ordering_v1":
+            _validate_public_review_event(event, review)
+
+
+def _validate_public_review_event(event, review):
+    # Cloud ingestion intentionally has no dependency on FastAPI/Streamlit.
+    import hashlib
+    from uuid import NAMESPACE_URL, uuid5
+
+    order_id = review.get("order_id")
+    if not isinstance(order_id, str) or not order_id:
+        raise ValueError("Missing public review parent identity")
+    expected_id = "public_review_" + hashlib.sha256(order_id.encode()).hexdigest()
+    expected_event = str(uuid5(NAMESPACE_URL, "foody-public-review-v1:" + expected_id))
+    if (review.get("review_id") != expected_id or event.get("entity_id") != expected_id
+            or str(event.get("event_id")) != expected_event
+            or event.get("restaurant_id") != review.get("restaurant_id")):
+        raise ValueError("Public review event identity/linkage mismatch")
+    rating, comment = review.get("rating"), review.get("review_text", "")
+    aspects = review.get("customer_aspect_ratings", {})
+    names = ("food", "service", "price", "packaging")
+    if ((rating is not None and (type(rating) is not int or not 1 <= rating <= 5)) or not isinstance(comment, str)
+            or (rating is None and not comment.strip())
+            or len(comment) > 1000 or comment != comment.strip()
+            or any(ord(c) < 32 and c not in "\n\r\t" for c in comment)
+            or not isinstance(aspects, dict) or set(aspects) - set(names)):
+        raise ValueError("Invalid customer review payload")
+    normalized = {name: aspects.get(name) for name in names}
+    if any(value is not None and (type(value) is not int or not 1 <= value <= 5)
+           for value in normalized.values()):
+        raise ValueError("Invalid customer aspect rating")
+    body = {"rating": rating, "aspects": normalized, "comment": comment}
+    if hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest() != review.get("source_row_sha256"):
+        raise ValueError("Public review payload checksum mismatch")
+    if any(review.get(key) is not None for key in ("absa_model_version", "overall_sentiment", "predicted_sentiment")):
+        raise ValueError("Customer ratings must not masquerade as AI predictions")
 
 
 def collapse_events(events):
@@ -474,6 +534,7 @@ def sequence_guarded_merge(sql, timestamp):
 
 ORDER_MERGE_SQL = sequence_guarded_merge(ORDER_MERGE_SQL, "UPDATED_AT")
 REVIEW_MERGE_SQL = sequence_guarded_merge(REVIEW_MERGE_SQL, "CREATED_AT")
+PUBLIC_REVIEW_MERGE_SQL = REVIEW_MERGE_SQL[:REVIEW_MERGE_SQL.index("WHEN MATCHED")] + REVIEW_MERGE_SQL[REVIEW_MERGE_SQL.index("WHEN NOT MATCHED"):]
 
 
 def business_date(record):
@@ -546,6 +607,15 @@ def merge_review(cursor, item):
     review_timestamp = review.get("review_timestamp")
 
     review_text = review.get("review_text")
+    is_public = review.get("source_dataset") == "foody_public_ordering_v1"
+    if is_public:
+        validate_event(event)
+        cursor.execute(f"SELECT RESTAURANT_ID,ORDER_STATUS FROM {DATABASE}.{RAW_SCHEMA}.ORDERS WHERE ORDER_ID=%s", (review["order_id"],))
+        parents = cursor.fetchall()
+        if len(parents) != 1 or str(parents[0][0]) != review["restaurant_id"] or parents[0][1] != "DELIVERED":
+            raise ValueError("Public review parent is missing, mismatched or not delivered")
+        if verify_public_raw_review(cursor, review, allow_missing=True):
+            return
 
     params = (
         review.get("review_id"),
@@ -584,10 +654,25 @@ def merge_review(cursor, item):
         event["event_id"],
     )
 
-    cursor.execute(REVIEW_MERGE_SQL, params)
+    cursor.execute(PUBLIC_REVIEW_MERGE_SQL if is_public else REVIEW_MERGE_SQL, params)
+    if is_public:
+        verify_public_raw_review(cursor, review)
 
 
-def load_incremental_events():
+def verify_public_raw_review(cursor, review, *, allow_missing=False):
+    cursor.execute(f"""SELECT RESTAURANT_ID,ORDER_ID,RATING,REVIEW_TEXT,SOURCE_DATASET,SOURCE_ROW_SHA256
+        FROM {DATABASE}.{RAW_SCHEMA}.REVIEWS WHERE REVIEW_ID=%s""", (review["review_id"],))
+    rows = cursor.fetchall()
+    if not rows and allow_missing:
+        return False
+    expected = (review["restaurant_id"], review["order_id"], review["rating"], review["review_text"],
+                review["source_dataset"], review["source_row_sha256"])
+    if len(rows) != 1 or tuple(rows[0]) != expected:
+        raise ValueError("RAW review missing, duplicated or conflicting; audit must not acknowledge it")
+    return True
+
+
+def load_incremental_events(*, event_ids=None):
     conn = snowflake_connection()
 
     try:
@@ -601,7 +686,7 @@ def load_incremental_events():
             raise RuntimeError("Cloud pipeline migration/lock row is missing")
         cursor.execute(f"SELECT S3_KEY, S3_ETAG FROM {DATABASE}.{RAW_SCHEMA}.EVENT_INGEST_AUDIT")
         processed = dict(cursor.fetchall())
-        events = read_events(processed)
+        events = read_events(processed, event_ids=event_ids) if event_ids is not None else read_events(processed)
         latest_orders, reviews = collapse_events(events)
 
         cursor.execute(f"SELECT COUNT(*) FROM {DATABASE}.{RAW_SCHEMA}.ORDERS")

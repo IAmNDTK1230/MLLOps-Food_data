@@ -315,6 +315,11 @@ def dispatch(
     force_validation_failure=False,
 ):
     from src.sales import cross_chat
+    from src.sales.order_questions import answer as answer_order_question
+
+    verified_order = answer_order_question(conn, question, selected_id=selected_id, start=start, end=end, state=state)
+    if verified_order is not None:
+        return verified_order
 
     plan = route_cross(
         question,

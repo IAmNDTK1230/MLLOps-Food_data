@@ -904,6 +904,11 @@ def answer_question(conn, restaurant_id, question, **kwargs):
         if route == "CROSS_ANALYSIS":
             return cross_answer(conn, restaurant_id, question, **kwargs)
         raise ValueError("Review-only questions must use the unchanged RAG V3 path")
+    from src.sales.order_questions import answer as answer_order_question
+
+    verified_order = answer_order_question(conn, question, selected_id=restaurant_id, today=kwargs.get('today'))
+    if verified_order is not None:
+        return verified_order
     from src.sales.cross_repository import catalog
     from src.sales.question_scope import explicit_restaurants
 

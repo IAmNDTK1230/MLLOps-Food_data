@@ -130,7 +130,8 @@ def test_streamlit_cart_retry_and_control_navigation(monkeypatch):
     assert not at.exception
     assert posts[1]["headers"]["Idempotency-Key"] == key
     assert at.session_state["ordering_cart"] == {}
-    assert any("ISOLATED-ORDER" in x.value for x in at.success)
+    assert any("Đơn hàng đã được ghi nhận thành công." == x.value for x in at.success)
+    assert any('FD-' in x.value for x in at.caption)
     at.radio[0].set_value("Order Control").run()
     assert any(x.label == "Mã truy cập người vận hành" for x in at.text_input)
 
@@ -239,3 +240,77 @@ def test_real_api_commit_survives_postcommit_failure(isolated_db, monkeypatch):
         ).status_code
         == 400
     )
+
+
+def test_public_progression_is_scoped_atomic_and_restart_safe(isolated_db):
+    from datetime import timedelta
+
+    from src.ordering.demo_progression import DATASET, run_once
+    from src.ordering.menu import list_menu
+
+    with isolated_db() as conn:
+        variant = list_menu(conn, "145")[0]["variants"][0]["variant_id"]
+        now = conn.execute("SELECT CURRENT_TIMESTAMP").fetchone()[0] - timedelta(seconds=50)
+        lines = [{"variant_id": variant, "quantity": 1}]
+        key = uuid4().hex
+        marked = create_order(conn, "145", lines, now=now, idempotency_key=key, public_demo=True)
+        old = create_order(conn, "145", lines, now=now, idempotency_key=uuid4().hex)
+        cancelled = create_order(conn, "145", lines, now=now, idempotency_key=uuid4().hex, public_demo=True)
+        change_status(conn, cancelled["order_id"], cancel=True)
+        # A retry after switching on public mode must not enroll an old order.
+        old_key = uuid4().hex
+        replay_old = create_order(conn, "145", lines, now=now, idempotency_key=old_key)
+        assert create_order(conn, "145", lines, idempotency_key=old_key, public_demo=True)["idempotent_replay"]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert sum(pool.map(lambda _: run_once(isolated_db), range(4))) == 3
+    assert run_once(isolated_db) == 0
+    with isolated_db() as conn:
+        rows = dict(conn.execute("SELECT order_id,order_status FROM fact_order WHERE order_id=ANY(%s)",
+                                ([marked["order_id"], old["order_id"], cancelled["order_id"], replay_old["order_id"]],)))
+        assert rows[marked["order_id"]] == "DELIVERED"
+        assert rows[old["order_id"]] == rows[replay_old["order_id"]] == "PENDING"
+        assert rows[cancelled["order_id"]] == "CANCELLED"
+        assert conn.execute("SELECT source_dataset FROM fact_order WHERE order_id=%s", (marked["order_id"],)).fetchone()[0] == DATASET
+        for table in ("order_status_history", "online_event_outbox"):
+            column = "order_id" if table == "order_status_history" else "entity_id"
+            assert conn.execute(f"SELECT count(*) FROM {table} WHERE {column}=%s", (marked["order_id"],)).fetchone()[0] == 4
+        assert create_order(conn, "145", lines, idempotency_key=key, public_demo=True)["idempotent_replay"]
+
+
+def test_public_review_api_isolated_storage_and_no_pipeline(isolated_db, monkeypatch, tmp_path):
+    from src.ordering.menu import list_menu
+
+    monkeypatch.setenv("FOODY_PUBLIC_ORDERING_DEMO", "true")
+    monkeypatch.setenv("FOODY_PUBLIC_ORDERING_CODE", "isolated-public-code-not-secret")
+    monkeypatch.setenv("FOODY_PUBLIC_TRACKING_KEY", "isolated-tracking-key-" + "x" * 32)
+    monkeypatch.setenv("FOODY_PUBLIC_REVIEW_DB", str(tmp_path / "demo_reviews.sqlite3"))
+    with isolated_db() as conn:
+        variant = list_menu(conn, "145")[0]["variants"][0]["variant_id"]
+    client = TestClient(backend.api)
+    key = uuid4().hex
+    order = client.post("/ordering/orders", json={"restaurant_id": "145", "lines": [{"variant_id": variant, "quantity": 1}]},
+                        headers={"Idempotency-Key": key, "X-Foody-Demo-Code": "isolated-public-code-not-secret"})
+    assert order.status_code == 201
+    result = order.json()
+    oid = result["order_id"]
+    proof = {"X-Foody-Order-Secret": result["tracking_secret"]}
+    body = {"rating": 5, "aspects": {"food": 4, "service": 5, "price": 3, "packaging": 5}, "comment": "Tốt"}
+    url = f"/ordering/orders/{oid}/public-review"
+    assert client.post(url, json=body).status_code == 403
+    assert client.post(url, json=body, headers={"X-Foody-Order-Secret": "isolated-public-code-not-secret"}).status_code == 403
+    assert client.post(url, json=body, headers=proof).status_code == 409
+    with isolated_db() as conn:
+        for _ in range(3):
+            change_status(conn, oid)
+        before = tuple(conn.execute("SELECT (SELECT count(*) FROM fact_review_v2),(SELECT count(*) FROM fact_review_aspect),(SELECT count(*) FROM online_event_outbox)").fetchone())
+    assert client.post(url, content=b"x" * 8193, headers=proof).status_code == 413
+    first = client.post(url, json=body, headers=proof)
+    assert first.status_code == 200 and first.json()["stored"]
+    assert first.headers["cache-control"] == "no-store"
+    again = client.post(url, json=body, headers=proof)
+    assert again.status_code == 200 and again.json()["idempotent_replay"]
+    assert client.post(url, json={"rating": 1}, headers=proof).status_code == 409
+    assert client.get(url, headers=proof).json()["review"]["rating"] == 5
+    assert client.post(f"/ordering/orders/{oid}/review", json={"rating": 5, "comment": "legacy"}).status_code == 403
+    with isolated_db() as conn:
+        assert tuple(conn.execute("SELECT (SELECT count(*) FROM fact_review_v2),(SELECT count(*) FROM fact_review_aspect),(SELECT count(*) FROM online_event_outbox)").fetchone()) == before

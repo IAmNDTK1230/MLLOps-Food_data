@@ -35,8 +35,10 @@ def _date_key(conn, when):
     return key
 
 
-def create_order(conn, restaurant_id, lines, *, now=None, idempotency_key=None):
+def create_order(conn, restaurant_id, lines, *, now=None, idempotency_key=None, public_demo=False):
     """Read server-side prices, reject unavailable variants, then write one atomic order."""
+    if public_demo and not idempotency_key:
+        raise ValueError("Public ordering requires an idempotency key")
     restaurant_id = str(restaurant_id)
     if restaurant_id not in LIVE_IDS or not lines:
         raise ValueError("Choose a live-demo restaurant and at least one menu item")
@@ -104,12 +106,20 @@ def create_order(conn, restaurant_id, lines, *, now=None, idempotency_key=None):
     now = now or datetime.now(VIETNAM)
     order_id = order_id or f"LIVE-{now:%Y%m%d}-{uuid4().hex[:12].upper()}"
     date_key = _date_key(conn, now)
+    # Reuse the existing provenance column. Never mark a replayed/older order.
+    marker_column = ",source_dataset" if public_demo else ""
+    marker_value = ",%s" if public_demo else ""
+    parameters = (order_id, restaurant_id, date_key, total, total, now, now)
+    if public_demo:
+        from src.ordering.demo_progression import DATASET
+
+        parameters += (DATASET,)
     conn.execute(
-        """INSERT INTO fact_order
+        f"""INSERT INTO fact_order
         (order_id,restaurant_id,date_key,sales_amount,total_amount,order_status,
-         source,created_at,updated_at)
-        VALUES (%s,%s,%s,%s,%s,'PENDING','live_web',%s,%s)""",
-        (order_id, restaurant_id, date_key, total, total, now, now),
+         source,created_at,updated_at{marker_column})
+        VALUES (%s,%s,%s,%s,%s,'PENDING','live_web',%s,%s{marker_value})""",
+        parameters,
     )
     for number, (item, quantity, subtotal) in enumerate(details, 1):
         conn.execute(

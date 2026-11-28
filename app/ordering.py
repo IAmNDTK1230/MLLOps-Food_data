@@ -15,7 +15,8 @@ from zoneinfo import ZoneInfo
 import requests
 import streamlit as st
 
-from src.ui.ordering_redesign import CSS, DARK_CSS
+from src.security.public_ordering import enabled as public_demo
+from src.ui.ordering_redesign import CSS
 from src.ui.ordering_styles import apply_ordering_styles
 
 BASE = os.getenv("FOODY_ORDERING_API_URL", "http://rag-backend:8000").rstrip("/")
@@ -40,7 +41,7 @@ def api_call(method, path, *, payload=None, headers=None):
             ) from None
         if response.status_code >= 400:
             detail = body.get("detail") if isinstance(body, dict) else None
-            raise ValueError(
+            raise APIError(
                 detail
                 if response.status_code < 500 and isinstance(detail, str)
                 else "Chưa thể xử lý yêu cầu. Kiểm tra thông tin hoặc thử lại; giỏ hàng được giữ nguyên.",
@@ -96,7 +97,11 @@ def _finish_pending():
                 "POST",
                 "/ordering/orders",
                 payload=pending["payload"],
-                headers={"Idempotency-Key": pending["key"]},
+                headers={
+                    "Idempotency-Key": pending["key"],
+                    **({"X-Foody-Demo-Code": st.session_state.get("ordering_demo_code", "")}
+                       if public_demo() else {}),
+                },
             )
     except ValueError as error:
         if isinstance(error, APIError) and error.status in {400, 401, 403, 404, 409, 422}:
@@ -112,6 +117,8 @@ def _finish_pending():
     ):
         raise ValueError("Chưa nhận được xác nhận đơn hợp lệ. Hãy thử lại cùng yêu cầu đang chờ.")
     st.session_state["ordering_order_id"] = result["order_id"]
+    if secret := result.pop("tracking_secret", None):
+        st.session_state.setdefault("ordering_order_secrets", {})[result["order_id"]] = secret
     st.session_state["ordering_confirmation"] = result
     st.session_state["ordering_cart"] = {}
     st.session_state.pop("ordering_pending", None)
@@ -130,6 +137,34 @@ def _cart():
     return st.session_state.setdefault("ordering_cart", {})
 
 
+def _open_cart():
+    st.session_state["ordering_cart_open"] = True
+
+
+def _close_cart():
+    st.session_state["ordering_cart_open"] = False
+
+
+def _add_cart_item(restaurant_id, item, variant, *, now=None):
+    from time import monotonic
+
+    now = monotonic() if now is None else now
+    key = variant["variant_id"]
+    recent = st.session_state.setdefault("ordering_cart_clicks", {})
+    if now - recent.get(key, float("-inf")) < 0.5:
+        return False
+    recent[key] = now
+    cart = _cart()
+    st.session_state["ordering_cart_restaurant"] = restaurant_id
+    if key in cart:
+        cart[key]["quantity"] = min(99, cart[key]["quantity"] + 1)
+    else:
+        cart[key] = {"variant_id": key, "item_name": item["item_name"],
+                     "variant_name": variant["variant_name"], "unit_price": variant["unit_price"],
+                     "quantity": 1}
+    return True
+
+
 def _identity(restaurant_id):
     return {
         "2642": ("🍗", "Gà rán · Fast Food"),
@@ -139,26 +174,30 @@ def _identity(restaurant_id):
 
 
 def _restaurant_cards(restaurants):
+    from src.ui.ordering_visual import cover_uri
+    from src.ui.teammate_ordering.carousel import restaurant_carousel
+
     st.title("Đặt món hôm nay")
     st.caption("3 nhà hàng đang hỗ trợ đặt món trực tiếp")
     search = st.text_input("Tìm nhà hàng", placeholder="Bạn muốn ăn gì hôm nay?")
-    columns = st.columns(3)
+    visible = [r for r in restaurants if search.casefold() in r['restaurant_name'].casefold()]
+    if not visible:
+        st.info('Không tìm thấy nhà hàng.')
+        return
+    items = []
+    for r in visible:
+        rid = r['restaurant_id']
+        icon, category = _identity(rid)
+        items.append({'id': rid, 'name': r['restaurant_name'], 'tags': category,
+                      'count': len(api_call('GET', f'/ordering/restaurants/{rid}/menu')),
+                      'img': cover_uri(rid), 'emoji': icon, 'bg': '#dff2e6,#f7f6f2'})
+    restaurant_carousel(items, title='Nhà hàng nổi bật', auto=True, height=620,
+                        dark=st.session_state.get('ordering_dark', False))
     for i, restaurant in enumerate(restaurants):
         if search.casefold() not in restaurant["restaurant_name"].casefold():
             continue
-        with columns[i % 3], st.container(border=True):
-            has_image = _image(restaurant["restaurant_id"])
-            icon, category = _identity(restaurant["restaurant_id"])
-            st.markdown(
-                ('' if has_image else f'<div class="food-art">{icon}</div>') + '<span class="live-pill">LIVE</span>',
-                unsafe_allow_html=True,
-            )
-            st.subheader(restaurant["restaurant_name"])
-            st.caption(category)
-            menu_count = len(
-                api_call("GET", f"/ordering/restaurants/{restaurant['restaurant_id']}/menu")
-            )
-            st.caption(f"{menu_count} món trong thực đơn")
+        with st.container(key='hiddengo' if i == 0 else f'hiddengo_{i}'):
+          with st.container(key='go' + restaurant['restaurant_id']):
             if st.button(
                 "Xem thực đơn →",
                 key="choose_" + restaurant["restaurant_id"],
@@ -207,7 +246,7 @@ def _menu(restaurant_id, restaurant_name):
             with columns[i % 2], st.container(border=True):
                 if not _image(restaurant_id, item["item_name"]):
                     st.markdown(f'<div class="food-art small">{icon}</div>', unsafe_allow_html=True)
-                st.markdown(f"**{item['item_name']}**")
+                st.markdown(f'<div class="rname">{escape(item["item_name"])}</div>', unsafe_allow_html=True)
                 variants = [v for v in item["variants"] if v["variant_available"]]
                 if not item["is_available"] or not variants:
                     st.caption("Tạm hết món")
@@ -220,26 +259,15 @@ def _menu(restaurant_id, restaurant_name):
                     + money(v["unit_price"]),
                     key="variant_" + item["menu_item_id"],
                 )
+                st.markdown(f'<div class="price">{money(variant["unit_price"])}</div>', unsafe_allow_html=True)
                 if st.button(
                     "+ Thêm",
                     key="add_" + variant["variant_id"],
                     use_container_width=True,
                     disabled=bool(st.session_state.get("ordering_pending")),
                 ):
-                    cart = _cart()
-                    st.session_state["ordering_cart_restaurant"] = restaurant_id
-                    key = variant["variant_id"]
-                    if key in cart:
-                        cart[key]["quantity"] = min(99, cart[key]["quantity"] + 1)
-                    else:
-                        cart[key] = {
-                            "variant_id": key,
-                            "item_name": item["item_name"],
-                            "variant_name": variant["variant_name"],
-                            "unit_price": variant["unit_price"],
-                            "quantity": 1,
-                        }
-                    st.rerun()
+                    if _add_cart_item(restaurant_id, item, variant):
+                        st.rerun()
 
 
 def _cart_view(restaurant_id):
@@ -266,16 +294,21 @@ def _cart_view(restaurant_id):
             f"{line['item_name']} · {_variant_label(line['variant_name'])} — "
             f"{line['quantity']} × {money(price)} = {money(subtotal)}"
         )
-        minus, plus, remove = st.columns(3)
-        if minus.button("−", key="minus_" + key, disabled=line["quantity"] <= 1):
-            line["quantity"] -= 1
-            st.rerun()
-        if plus.button("+", key="plus_" + key, disabled=line["quantity"] >= 99):
-            line["quantity"] += 1
-            st.rerun()
-        if remove.button("Xóa", key="remove_" + key):
-            del cart[key]
-            st.rerun()
+        from src.ui.ordering_visual import stepper_html
+
+        with st.container(key='stp_' + key):
+            minus, quantity, plus, remove = st.columns([1, 1.1, 1, 1.4])
+            if minus.button("−", key="minus_" + key, disabled=line["quantity"] <= 1):
+                line["quantity"] -= 1
+                st.rerun()
+            quantity.markdown(stepper_html(escape(key, quote=True), line['quantity']), unsafe_allow_html=True)
+            if plus.button("+", key="plus_" + key, disabled=line["quantity"] >= 99):
+                line["quantity"] += 1
+                st.rerun()
+            if remove.button("Xóa", key="remove_" + key):
+                del cart[key]
+                st.session_state.get("ordering_cart_clicks", {}).pop(key, None)
+                st.rerun()
     st.divider()
     st.metric("Tổng cộng", money(total))
     st.markdown(
@@ -285,14 +318,21 @@ def _cart_view(restaurant_id):
     st.markdown('<div id="checkout"></div>', unsafe_allow_html=True)
     st.subheader("Thông tin giao hàng")
     with st.form("checkout"):
-        name = st.text_input("Họ và tên")
-        phone = st.text_input("Số điện thoại")
-        address = st.text_area("Địa chỉ giao hàng", height=80)
+        name = st.text_input("Họ và tên", max_chars=100)
+        phone = st.text_input("Số điện thoại", max_chars=30)
+        address = st.text_area("Địa chỉ giao hàng", height=80, max_chars=500)
+        if public_demo():
+            st.text_input("Mã mời demo", type="password", key="ordering_demo_code", max_chars=128)
         st.caption(
+            "Thông tin giao hàng chỉ dùng trong phiên này."
+            if public_demo() else
             "Thanh toán khi nhận hàng · Đơn thử nghiệm, không thu tiền. Thông tin giao hàng chỉ dùng trên màn hình này."
         )
         submit = st.form_submit_button("Đặt đơn", type="primary", use_container_width=True)
     if submit:
+        if public_demo() and not st.session_state.get("ordering_demo_code"):
+            st.warning("Vui lòng nhập mã mời do người trình diễn cung cấp.")
+            return
         if error := _validate_customer(name, phone, address):
             st.warning(error)
             return
@@ -314,34 +354,122 @@ def _cart_view(restaurant_id):
         _finish_pending()
 
 
+def _review_headers(order_id):
+    return {"X-Foody-Order-Secret": st.session_state.get("ordering_order_secrets", {}).get(order_id, "")}
+
+
+@st.dialog("Đánh giá trải nghiệm", width="small", on_dismiss="rerun")
+def _public_review_dialog(order_id):
+    st.caption("Chia sẻ trải nghiệm của bạn về đơn hàng vừa hoàn thành.")
+    draft = st.session_state.setdefault("ordering_review_drafts", {}).get(order_id, {})
+    with st.form("public_review_" + order_id):
+        st.write("Đánh giá chung (tùy chọn)")
+        stars = st.feedback("stars", key="review_stars_" + order_id,
+                            default=draft.get("rating", 0) - 1 if draft.get("rating") else None)
+        st.caption("Bạn có thể chỉ gửi nhận xét, không cần chọn sao.")
+        comment = st.text_area("Nhận xét (tùy chọn)", value=draft.get("comment", ""), max_chars=1000,
+                               placeholder="Món ăn, cách phục vụ hoặc đóng gói có phù hợp với bạn?",
+                               key="review_comment_" + order_id)
+        send, later = st.columns(2)
+        with send:
+            submitted = st.form_submit_button("Gửi đánh giá", type="primary", use_container_width=True)
+        with later:
+            skipped = st.form_submit_button("Để sau", use_container_width=True)
+    payload = {"rating": None if stars is None else stars + 1, "comment": comment}
+    st.session_state["ordering_review_drafts"][order_id] = payload
+    if skipped:
+        st.rerun(scope="app")
+    if submitted:
+        if stars is None and not comment.strip():
+            st.warning("Vui lòng nhập nhận xét hoặc chọn từ 1 đến 5 sao.")
+            return
+        try:
+            result = api_call("POST", f"/ordering/orders/{order_id}/public-review",
+                              payload=payload, headers=_review_headers(order_id))
+            if not result.get("stored") or result.get("order_id") != order_id:
+                raise APIError("Chưa nhận được xác nhận lưu đánh giá. Vui lòng thử lại.")
+        except ValueError as error:
+            st.error(str(error))
+            return
+        st.session_state.setdefault("ordering_public_reviews", {})[order_id] = result
+        st.rerun(scope="app")
+
+
+def _public_review_panel(order_id, order):
+    if not order.get("public_review_eligible"):
+        return
+    if not _review_headers(order_id)["X-Foody-Order-Secret"]:
+        st.caption("Để đánh giá, hãy dùng phiên trình duyệt đã đặt đơn hàng này.")
+        return
+    reviews = st.session_state.setdefault("ordering_public_reviews", {})
+    if order_id not in reviews:
+        try:
+            reviews[order_id] = api_call("GET", f"/ordering/orders/{order_id}/public-review",
+                                        headers=_review_headers(order_id))["review"]
+        except ValueError as error:
+            st.error(str(error))
+            return
+    if reviews[order_id]:
+        st.success("Cảm ơn bạn! Đánh giá đã được lưu.")
+        rating = reviews[order_id].get('rating')
+        st.caption(f"Đánh giá của bạn: {rating} / 5 ★" if rating is not None else "Đã lưu nhận xét · Không chấm điểm")
+        return
+    seen = st.session_state.setdefault("ordering_review_prompted", set())
+    reopen = st.button("Đánh giá đơn hàng", key="reopen_review_" + order_id, icon=":material/star:")
+    if order_id not in seen or reopen:
+        seen.add(order_id)
+        _public_review_dialog(order_id)
+
+
 def _track_order(order_id):
-    order = api_call("GET", f"/ordering/orders/{order_id}")
+    from src.ui.order_tracking import display_order_id, progress_html
+
     st.subheader("Theo dõi đơn hàng")
-    st.success(f"Đơn hàng đã được lưu · Mã đơn: {order_id} · Trạng thái: {order['status']}")
-    st.caption(f"Đơn #{order_id} · {money(order['total_amount'])}")
-    st.caption("Thời gian Việt Nam: " + local_time(order.get("created_at")))
     st.button("Làm mới trạng thái", key="refresh_tracking")
-    stages = [
-        ("PENDING", "Đã đặt đơn"),
-        ("PREPARING", "Đang chuẩn bị"),
-        ("DELIVERING", "Đang giao"),
-        ("DELIVERED", "Đã giao"),
-    ]
+    try:
+        order = api_call("GET", f"/ordering/orders/{order_id}")
+    except ValueError as error:
+        st.error(str(error))
+        return
+    terminal = order["status"] in {"DELIVERED", "CANCELLED"}
+    if terminal and st.session_state.get("ordering_terminal_id") != order_id:
+        st.session_state["ordering_terminal_id"] = order_id
+        st.rerun(scope="app")  # stop polling before opening a dialog
+    if order["status"] == "DELIVERED":
+        st.success("Đơn hàng đã hoàn thành!")
+        if order.get("delivered_at"):
+            st.caption("Hoàn thành lúc: " + local_time(order["delivered_at"]))
+    elif order["status"] != "CANCELLED":
+        st.success("Đơn hàng đã được ghi nhận thành công.")
+    st.markdown("**" + escape(order.get("restaurant_name", order.get("restaurant_id", ""))) + "**")
+    st.caption(f"Đơn {display_order_id(order_id)} · {money(order['total_amount'])}")
+    st.caption("Thời gian Việt Nam: " + local_time(order.get("created_at")))
+    if not terminal:
+        st.caption("Trạng thái tự cập nhật mỗi 5 giây.")
     if order["status"] == "CANCELLED":
         st.warning("Đơn hàng đã huỷ")
     else:
-        current = [k for k, _ in stages].index(order["status"])
-        for i, (_, label) in enumerate(stages):
-            st.write(("✓ " if i < current else "● " if i == current else "○ ") + label)
+        st.markdown(progress_html(order["status"]), unsafe_allow_html=True)
+    if _review_headers(order_id)["X-Foody-Order-Secret"] or st.session_state.get("ordering_operator_token"):
+        with st.expander("Chi tiết mã đơn"):
+            st.caption("Mã đầy đủ để đối chiếu với người vận hành")
+            st.code(order_id, language=None)
     reviewed = st.session_state.get("ordering_review_result")
+    if public_demo():
+        if order["status"] == "DELIVERED":
+            _public_review_panel(order_id, order)
+        return
     if order["status"] == "DELIVERED" and not (reviewed and reviewed.get("order_id") == order_id):
         st.success("✓ Giao hàng thành công · Bạn thấy món ăn thế nào?")
         with st.form("order_review"):
-            rating = st.select_slider("Rating", options=[1, 2, 3, 4, 5], value=5)
+            stars = st.feedback("stars", key="legacy_review_stars_" + order_id, default=None)
+            rating = stars + 1 if stars is not None else None
             comment = st.text_area("Your review", height=130)
             submitted = st.form_submit_button("Submit review")
         if submitted:
-            if not comment.strip():
+            if rating is None:
+                st.warning("Vui lòng chọn từ 1 đến 5 sao cho đánh giá này.")
+            elif not comment.strip():
                 st.warning("Please enter your review before submitting.")
             else:
                 result = api_call(
@@ -451,21 +579,37 @@ def _order_control():
 
 def main():
     st.set_page_config(page_title="Foody Live · Đặt món", page_icon="🍽️", layout="wide")
-    apply_ordering_styles()
-    dark = st.toggle("Giao diện tối", value=False)
-    st.markdown(CSS, unsafe_allow_html=True)
+    dark = st.session_state.get("ordering_dark", False)
+    from src.ui.ordering_visual import LAYOUT
+    from src.ui.teammate_ordering.lamp import theme_lamp
+    from src.ui.teammate_ordering.styles import CSS as TEAM_CSS
+    from src.ui.teammate_ordering.styles import DARK_CSS
+
+    st.markdown(TEAM_CSS, unsafe_allow_html=True)
     if dark:
         st.markdown(DARK_CSS, unsafe_allow_html=True)
+    with st.container(key='lampbox'):
+        lamp = theme_lamp(on=not dark)
+    if lamp and lamp.get('n') != st.session_state.get('ordering_lamp_n'):
+        st.session_state['ordering_lamp_n'] = lamp.get('n')
+        if (not lamp['on']) != dark:
+            st.session_state['ordering_dark'] = not lamp['on']
+            st.rerun()
+    st.markdown(CSS, unsafe_allow_html=True)
+    apply_ordering_styles(dark=dark)
+    st.markdown(LAYOUT, unsafe_allow_html=True)
     from src.portable.banner import show
 
-    show()
+    if not public_demo():
+        show()
     count = sum(line["quantity"] for line in _cart().values())
-    st.markdown(
-        f'<div class="brand-bar"><strong>Foody Live<span> / món ngon, mỗi ngày</span></strong><span>Giỏ hàng · {count}</span></div>',
-        unsafe_allow_html=True,
-    )
+    brand, actions = st.columns((3, 1.3), vertical_alignment="center")
+    brand.markdown('<div class="brand-bar"><strong>Foody Live<span> / món ngon, mỗi ngày</span></strong></div>', unsafe_allow_html=True)
+    with actions, st.container(key="cartbtn"):
+        st.button(f"🛒 Giỏ hàng · {count}", key="open_cart", on_click=_open_cart)
     try:
-        page = st.radio("Điều hướng", ["Đặt món", "Order Control"], horizontal=True)
+        pages = ["Đặt món"] if public_demo() else ["Đặt món", "Order Control"]
+        page = st.radio("Điều hướng", pages, horizontal=True)
         if page == "Order Control":
             _order_control()
             return
@@ -479,15 +623,22 @@ def main():
         if not st.session_state.get("ordering_order_id") and st.query_params.get("order"):
             st.session_state["ordering_order_id"] = st.query_params["order"]
         restaurant_id = st.session_state.get("ordering_restaurant")
+        if st.session_state.get("ordering_cart_open"):
+            st.button("← Tiếp tục chọn món", key="close_cart", on_click=_close_cart)
+            with st.container(border=True, key="cart_panel"):
+                _cart_view(st.session_state.get("ordering_cart_restaurant", restaurant_id))
+            return
         if restaurant_id is None:
             _restaurant_cards(restaurants)
         elif restaurant_id in by_id:
             if order_id := st.session_state.get("ordering_order_id"):
-                _track_order(order_id)
-                if st.button("Đặt thêm món"):
-                    st.session_state.pop("ordering_order_id", None)
-                    st.query_params.pop("order", None)
-                    st.rerun()
+                interval = None if st.session_state.get("ordering_terminal_id") == order_id else 5
+                with st.container(key="order_tracking"):
+                    st.fragment(run_every=interval)(_track_order)(order_id)
+                    if st.button("Đặt thêm món"):
+                        st.session_state.pop("ordering_order_id", None)
+                        st.query_params.pop("order", None)
+                        st.rerun()
             else:
                 menu, cart = st.columns((2.2, 1), gap="large")
                 with menu:

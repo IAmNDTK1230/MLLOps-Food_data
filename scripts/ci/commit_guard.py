@@ -18,7 +18,7 @@ PATTERNS = {
         rb"""(?i)\b(?:postgres(?:ql)?|snowflake)://[^:\s'"]+:([^@\s'"]{8,})@"""
     ),
     "credential_assignment": re.compile(
-        rb"""(?i)\b(?:AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|SNOWFLAKE_PASSWORD|WANDB_API_KEY|HF_TOKEN|HUGGINGFACE_HUB_TOKEN|POSTGRES_PASSWORD|DATABASE_PASSWORD|DB_PASSWORD)[ \t]*["']?[ \t]*[:=][ \t]*["']?([A-Za-z0-9/+_.!@#$%=-]{16,})["']?"""
+        rb"""(?i)\b(?:AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|SNOWFLAKE_PASSWORD|WANDB_API_KEY|HF_TOKEN|HUGGINGFACE_HUB_TOKEN|POSTGRES_PASSWORD|DATABASE_PASSWORD|DB_PASSWORD|FOODY_ORDERING_OPERATOR_TOKEN|FOODY_PUBLIC_ORDERING_CODE|FOODY_PUBLIC_TRACKING_KEY)[ \t]*["']?[ \t]*[:=][ \t]*["']?([A-Za-z0-9/+_.!@#$%=-]{16,})["']?"""
     ),
 }
 PRUNED = {
@@ -39,7 +39,7 @@ PRUNED = {
     "target",
     "dbt_packages",
 }
-SECRET_NAMES = re.compile(r"(SECRET|PASSWORD|TOKEN|API_KEY|ACCESS_KEY)", re.I)
+SECRET_NAMES = re.compile(r"(SECRET|PASSWORD|TOKEN|API_KEY|ACCESS_KEY|ORDERING_CODE|TRACKING_KEY)", re.I)
 
 
 def git(*args, check=True):

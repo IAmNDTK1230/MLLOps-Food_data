@@ -3,20 +3,68 @@
 import json
 import os
 import secrets
+import sqlite3
 import subprocess
+from contextlib import asynccontextmanager
 from pathlib import Path
 from time import perf_counter
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 
 from src.monitoring.ai_timing import capture
 from src.monitoring.metrics import API_DURATION, API_REQUESTS, observe_rag, observe_rag_error
+from src.ordering.public_reviews import DemoReview
+from src.security import public_ordering
 from src.security.audit import security_event
 
-api = FastAPI(title="Foody grounded review API")
+
+@asynccontextmanager
+async def lifespan(app):
+    from src.ordering.demo_progression import start_worker
+
+    stop, thread = start_worker()
+    from src.ordering.review_analysis import start_worker as start_analysis
+
+    analysis_stop, analysis_thread = start_analysis()
+    try:
+        yield
+    finally:
+        stop.set()
+        analysis_stop.set()
+        if analysis_thread:
+            analysis_thread.join(timeout=2)
+        if thread:
+            thread.join(timeout=4)
+
+
+api = FastAPI(title="Foody grounded review API", lifespan=lifespan)
+
+
+@api.middleware("http")
+async def public_demo_limits(request, call_next):
+    if public_ordering.enabled() and request.url.path.startswith("/ordering/"):
+        limiter = public_ordering.read_limit if request.method == "GET" else public_ordering.write_limit
+        if not limiter.allow():
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Demo đang bận, vui lòng chờ một phút rồi thử lại."},
+                headers={"Retry-After": "60"},
+            )
+    if request.method == "POST" and request.url.path.endswith("/public-review"):
+        chunks, size = [], 0
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > 8192:
+                return JSONResponse(status_code=413, content={"detail": "Đánh giá vượt kích thước cho phép."})
+            chunks.append(chunk)
+        request._body = b"".join(chunks)
+    response = await call_next(request)
+    if request.url.path.startswith("/ordering/orders"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 class SalesAIRequest(BaseModel):
@@ -48,12 +96,12 @@ def sales_ai(body: SalesAIRequest):
 
 
 class OrderLine(BaseModel):
-    variant_id: str = Field(min_length=1)
+    variant_id: str = Field(min_length=1, max_length=128)
     quantity: int = Field(ge=1, le=99, strict=True)
 
 
 class NewOrder(BaseModel):
-    restaurant_id: str
+    restaurant_id: str = Field(min_length=1, max_length=80)
     lines: list[OrderLine] = Field(min_length=1, max_length=100)
 
 
@@ -84,7 +132,7 @@ def _order_sync(kind, entity_id):
 
 class NewReview(BaseModel):
     rating: int = Field(ge=1, le=5)
-    comment: str = Field(min_length=1)
+    comment: str = Field(min_length=1, max_length=4000)
 
 
 @api.get("/ordering/restaurants")
@@ -109,7 +157,16 @@ def ordering_menu(restaurant_id: str):
 
 
 @api.post("/ordering/orders", status_code=201)
-def ordering_create(body: NewOrder, idempotency_key: str | None = Header(default=None)):
+def ordering_create(
+    body: NewOrder,
+    idempotency_key: str | None = Header(default=None),
+    x_foody_demo_code: str | None = Header(default=None),
+):
+    if public_ordering.enabled():
+        public_ordering.require_invitation(x_foody_demo_code, idempotency_key)
+        from src.ordering.public_reviews import tracking_secret
+
+        tracking_secret("configuration-check")  # fail before committing without a private key
     from src.monitoring.metrics import LIVE_ORDER_CREATED
     from src.ordering.service import create_order
     from src.warehouse.loader import connection
@@ -121,7 +178,14 @@ def ordering_create(body: NewOrder, idempotency_key: str | None = Header(default
                 body.restaurant_id,
                 [line.model_dump() for line in body.lines],
                 idempotency_key=idempotency_key,
+                public_demo=public_ordering.enabled(),
             )
+            if public_ordering.enabled():
+                from src.ordering.demo_progression import DATASET
+
+                marker = conn.execute("SELECT source_dataset FROM fact_order WHERE order_id=%s", (result["order_id"],)).fetchone()
+                if marker and marker[0] == DATASET:
+                    result["tracking_secret"] = tracking_secret(result["order_id"])
         result["sync"] = _order_sync("order", result["order_id"])
         if not result.get("idempotent_replay"):
             LIVE_ORDER_CREATED.inc()
@@ -156,6 +220,14 @@ def ordering_order(order_id: str):
         result = get_order(conn, order_id)
         if result is None or result["source"] != "live_web":
             raise HTTPException(status_code=404, detail="Live order not found")
+        from src.ordering.demo_progression import DATASET
+
+        info = conn.execute(
+            "SELECT o.source_dataset,r.restaurant_name FROM fact_order o "
+            "JOIN dim_sales_restaurant r USING(restaurant_id) WHERE o.order_id=%s", (order_id,)
+        ).fetchone()
+        result["restaurant_name"] = info[1] if info else result["restaurant_id"]
+        result["public_review_eligible"] = bool(info and info[0] == DATASET and result["status"] == "DELIVERED")
         result["items"] = [
             dict(zip(("item_name", "variant_name", "quantity", "subtotal"), row, strict=True))
             for row in conn.execute(
@@ -181,6 +253,34 @@ def ordering_order(order_id: str):
                 "snowflake": "OUTBOX_PENDING" if pending else "CHECK_SCHEDULED_PIPELINE",
             }
         return result
+
+
+@api.get("/ordering/orders/{order_id}/public-review")
+def public_review_read(order_id: str, x_foody_order_secret: str | None = Header(default=None)):
+    from psycopg import Error as PostgresError
+
+    from src.ordering.public_reviews import owned_delivered, read_review
+    from src.warehouse.loader import connection
+
+    owned_delivered(order_id, x_foody_order_secret, connection)
+    try:
+        return {"review": read_review(order_id)}
+    except (OSError, sqlite3.Error, PostgresError):
+        raise HTTPException(503, "Chưa đọc được đánh giá; vui lòng thử lại.") from None
+
+
+@api.post("/ordering/orders/{order_id}/public-review")
+def public_review_submit(order_id: str, body: DemoReview, x_foody_order_secret: str | None = Header(default=None)):
+    from psycopg import Error as PostgresError
+
+    from src.ordering.public_reviews import owned_delivered, save_review
+    from src.warehouse.loader import connection
+
+    owned_delivered(order_id, x_foody_order_secret, connection)
+    try:
+        return save_review(order_id, body)
+    except (OSError, sqlite3.Error, PostgresError):
+        raise HTTPException(503, "Chưa lưu được đánh giá; nội dung được giữ trong phiên để thử lại.") from None
 
 
 @api.post("/ordering/orders/{order_id}/advance", dependencies=[Depends(require_order_operator)])
@@ -228,6 +328,9 @@ def ordering_live_today(restaurant_id: str):
 
 @api.post("/ordering/orders/{order_id}/review", status_code=201)
 def ordering_review(order_id: str, body: NewReview):
+    if public_ordering.enabled():
+        raise HTTPException(403, "Demo public không nhận review và không cập nhật chỉ mục AI.")
+
     import logging
 
     from src.monitoring.metrics import LIVE_REVIEWS, RAG_INDEX_UPDATES

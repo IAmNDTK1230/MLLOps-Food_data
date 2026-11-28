@@ -11,6 +11,10 @@ from src.monitoring.cloud_pipeline import task_failure, task_success
 
 
 def publish_events():
+    if os.getenv("FOODY_PUBLIC_REVIEW_AUTO_SYNC", "false").lower() == "true":
+        from airflow.exceptions import AirflowSkipException
+
+        raise AirflowSkipException("Legacy all-event publisher disabled in review-only mode")
     from src.ordering.event_export import export_pending
     from src.warehouse.loader import connection
 
@@ -28,7 +32,8 @@ with DAG(
     description="Opt-in incremental outbox to S3; no Snowflake acceptance implied",
     start_date=pendulum.datetime(2026, 11, 20, tz="Asia/Ho_Chi_Minh"),
     schedule=timedelta(seconds=interval)
-    if os.getenv("FOODY_LIVE_EVENT_SYNC_ENABLED", "false").lower() == "true"
+    if (os.getenv("FOODY_LIVE_EVENT_SYNC_ENABLED", "false").lower() == "true"
+        and os.getenv("FOODY_PUBLIC_REVIEW_AUTO_SYNC", "false").lower() != "true")
     else None,
     catchup=False,
     is_paused_upon_creation=os.getenv("FOODY_LIVE_EVENT_SYNC_ENABLED", "false").lower() != "true",

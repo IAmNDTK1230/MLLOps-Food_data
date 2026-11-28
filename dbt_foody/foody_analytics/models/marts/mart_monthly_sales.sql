@@ -1,3 +1,4 @@
+{{ config(materialized='incremental', unique_key=['sales_month','restaurant_id','restaurant_name'], incremental_strategy='merge') }}
 select
     date_trunc('month', order_date) as sales_month,
     restaurant_id,
@@ -9,6 +10,12 @@ select
         count_if(upper(order_status)='DELIVERED') as delivered_orders
 
 from {{ ref('stg_orders') }}
+{% if is_incremental() and var('foody_live_sales_groups', []) %}
+where
+{% for group in var('foody_live_sales_groups') %}
+    (date_trunc('month',order_date) = date_trunc('month',to_date('{{ group.date }}')) and restaurant_id = '{{ group.restaurant_id }}'){% if not loop.last %} or{% endif %}
+{% endfor %}
+{% endif %}
 
 group by
     date_trunc('month', order_date),

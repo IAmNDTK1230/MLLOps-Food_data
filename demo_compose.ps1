@@ -23,7 +23,7 @@ foreach ($key in $demoSettings.Keys) {
 # Explicit private environment file, parsed as data rather than evaluated code.
 if (Test-Path -LiteralPath '.env.local' -PathType Leaf) {
     foreach ($line in (Get-Content -LiteralPath '.env.local' -Encoding UTF8)) {
-        if ($line -match '^((?:AWS_|SNOWFLAKE_|FOODY_AI_|FOODY_CROSS_|FOODY_LIVE_|FOODY_ORDERING_|FOODY_S3_|FOODY_CLOUD_)[A-Z0-9_]*)=(.*)$') {
+        if ($line -match '^((?:AWS_|SNOWFLAKE_|FOODY_AI_|FOODY_CROSS_|FOODY_LIVE_|FOODY_ORDERING_|FOODY_PUBLIC_|FOODY_S3_|FOODY_CLOUD_)[A-Z0-9_]*)=(.*)$') {
             $privateKey = $matches[1]
             $privateValue = $matches[2].Trim().Trim('"').Trim("'")
             [Environment]::SetEnvironmentVariable($privateKey, $privateValue, 'Process')

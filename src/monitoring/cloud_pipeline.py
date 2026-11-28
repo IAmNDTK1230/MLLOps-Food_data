@@ -42,6 +42,9 @@ def task_success(context):
         "load_snowflake_incremental": "snowflake_load",
         "dbt_build": "dbt_build",
         "quality_gate": "quality_gate",
+        "publish_sales_events": "outbox_export",
+        "ingest_sales_events": "snowflake_load",
+        "dbt_sales_refresh": "dbt_build",
     }
     task = context["task_instance"]
     result = task.xcom_pull(task_ids=task.task_id) or {}
@@ -72,6 +75,9 @@ def task_failure(context):
         "load_snowflake_incremental": "snowflake_load",
         "dbt_build": "dbt_build",
         "quality_gate": "quality_gate",
+        "publish_sales_events": "outbox_export",
+        "ingest_sales_events": "snowflake_load",
+        "dbt_sales_refresh": "dbt_build",
     }
     record_stage(
         mapping[context["task_instance"].task_id],

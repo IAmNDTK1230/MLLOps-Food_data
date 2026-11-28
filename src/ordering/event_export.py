@@ -42,11 +42,17 @@ def publish_immutable(client, config, event):
     return key
 
 
-def export_pending(conn, *, config=None, client=None, limit=100):
+def export_pending(conn, *, config=None, client=None, limit=100, event_ids=None):
     if os.getenv("FOODY_LIVE_EVENT_SYNC_ENABLED", "false").lower() != "true":
         return {"status": "DISABLED", "published": 0}
     if not 1 <= limit <= 1000:
         raise ValueError("Event batch limit must be 1..1000")
+    if event_ids is not None:
+        from uuid import UUID
+
+        event_ids = tuple(str(UUID(value)) for value in event_ids)
+        if not event_ids or len(event_ids) > 1000 or len(set(event_ids)) != len(event_ids):
+            raise ValueError("Explicit event selection must be nonempty, bounded and unique")
     config = config or CloudConfig.from_env()
     client = client or s3_client(config)
     published = failed = 0
@@ -54,11 +60,13 @@ def export_pending(conn, *, config=None, client=None, limit=100):
 
     # Caller owns one transaction. SKIP LOCKED prevents concurrent publisher overlap;
     # a crash after PUT but before commit safely retries the same immutable body.
+    selection = " AND event_id=ANY(%s)" if event_ids is not None else ""
+    params = (list(event_ids), limit) if event_ids is not None else (limit,)
     rows = conn.execute(
         """SELECT event_id,event_sequence,event_type,entity_id,restaurant_id,
-        event_timestamp,payload FROM online_event_outbox WHERE published_at IS NULL
-        ORDER BY event_sequence FOR UPDATE SKIP LOCKED LIMIT %s""",
-        (limit,),
+        event_timestamp,payload FROM online_event_outbox WHERE published_at IS NULL"""
+        + selection + " ORDER BY event_sequence FOR UPDATE SKIP LOCKED LIMIT %s",
+        params,
     ).fetchall()
     for event_id, sequence, kind, entity, restaurant, timestamp, payload in rows:
         event = {

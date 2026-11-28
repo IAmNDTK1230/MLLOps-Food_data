@@ -9,6 +9,13 @@ def main():
             raise RuntimeError("OFFLINE_DBT_NETWORK_DENIED")
 
     sys.addaudithook(deny_network)
+    if sys.argv[1:2] == ["compile"]:
+        from dbt.adapters.snowflake import SnowflakeAdapter
+
+        # Compile against an explicitly empty CI catalog. is_incremental() must
+        # not introspect a live warehouse to choose the create-table branch.
+        # The network denial still applies to every adapter and worker thread.
+        SnowflakeAdapter.get_relation = lambda self, *args, **kwargs: None
     from dbt.cli.main import dbtRunner
 
     result = dbtRunner().invoke(sys.argv[1:])

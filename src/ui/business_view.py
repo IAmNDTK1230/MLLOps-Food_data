@@ -17,6 +17,13 @@ def frame(conn, sql, args=()):
     return pd.DataFrame(cursor.fetchall(), columns=[c.name for c in cursor.description])
 
 
+def render_demo_feedback(rows):
+    # Compatibility export for callers/tests; the page uses one merged projection.
+    from src.ui.recent_reviews import render_reviews
+
+    render_reviews([], rows, '')
+
+
 def render_business(review_ai):
     st.markdown(
         """<style>h1{font-size:30px!important}h2{font-size:23px!important}
@@ -80,7 +87,8 @@ def render_business(review_ai):
             reviews = frame(
                 conn,
                 """SELECT review_id,review_text,
-                rating * CASE WHEN source='live_web' THEN 2 ELSE 1 END AS rating,overall_sentiment,source,
+                rating * CASE WHEN source='live_web' THEN 2 ELSE 1 END AS rating,rating AS original_rating,overall_sentiment,source,
+                COALESCE(review_timestamp,created_at) AS review_timestamp,
                 absa_model_version,d.calendar_date FROM fact_review_v2 JOIN dim_date d USING(date_key)
                 WHERE """
                 + condition
@@ -98,6 +106,24 @@ def render_business(review_ai):
                 GROUP BY a.aspect,a.sentiment""",
                 args,
             )
+            from src.ordering.public_review_sync import list_demo_feedback
+
+            demo_feedback = list_demo_feedback(conn, selected, start, end) if source != "historical" else []
+            from src.ui.recent_reviews import merge_reviews
+
+            review_rows = reviews.to_dict('records')
+            ids = [r['review_id'] for r in merge_reviews(review_rows, demo_feedback, include_tests=True)
+                   if r.get('absa_model_version')]
+            saved_aspects = {}
+            if ids:
+                for rid, label, sentiment, score in conn.execute(
+                    """SELECT a.review_id,a.aspect,a.sentiment,a.score FROM fact_review_aspect a
+                    JOIN fact_review_v2 r ON r.review_id=a.review_id AND r.absa_model_version=a.model_version
+                    WHERE a.review_id=ANY(%s) ORDER BY a.review_id,a.aspect""", (ids,)
+                ).fetchall():
+                    saved_aspects.setdefault(rid, []).append({'label': label, 'sentiment': sentiment, 'score': score})
+            for row in review_rows:
+                row['stored_aspects'] = saved_aspects.get(row['review_id'], [])
         st.subheader(names[selected])
         if selected in LIVE_IDS:
             st.link_button(
@@ -166,23 +192,9 @@ def render_business(review_ai):
             st.info("No PhoBERT aspect results for this selection.")
         if not enriched.empty:
             st.bar_chart(enriched.overall_sentiment.value_counts())
-        st.subheader("Recent reviews")
-        if reviews.empty:
-            st.caption("No reviews in this period.")
-        for row in reviews.head(12).itertuples():
-            with st.container(border=True):
-                st.caption(
-                    f"{row.calendar_date} · Rating {row.rating if pd.notna(row.rating) else '—'}"
-                    + (" · LIVE" if row.source == "live_web" else "")
-                )
-                st.write(row.review_text)
-                if row.overall_sentiment == "NOT_RELEVANT":
-                    st.markdown(
-                        '<span style="color:#aeb4be;background:#303640;padding:4px 8px;border-radius:6px">NOT RELEVANT</span>',
-                        unsafe_allow_html=True,
-                    )
-                elif pd.notna(row.absa_model_version):
-                    st.caption(str(row.overall_sentiment).title())
+        from src.ui.recent_reviews import render_reviews
+
+        render_reviews(review_rows, demo_feedback, names[selected])
         st.divider()
         from src.ui.cross_chat_view import render_cross_chat
 

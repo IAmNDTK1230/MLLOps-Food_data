@@ -28,6 +28,17 @@ TESTS = [
     "tests/test_airflow_batch.py",
     "tests/test_observability.py",
     "tests/test_ordering_web_fix.py",
+    "tests/test_public_ordering.py",
+    "tests/test_demo_progression.py",
+    "tests/test_public_reviews.py",
+    "tests/test_public_review_sync.py",
+    "tests/test_review_automation.py",
+    "tests/test_sales_review_automation.py",
+    "tests/test_final_system_regression.py",
+    "tests/test_ordering_lamp_review.py",
+    "tests/test_ordering_visual_polish.py",
+    "tests/test_review_projection.py",
+    "tests/test_review_relevance.py::test_exact_original_thresholds_and_uncertain_policy",
 ]
 
 if __name__ == "__main__":

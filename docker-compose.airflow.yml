@@ -13,9 +13,10 @@ services:
       dockerfile: Dockerfile.airflow
     image: foody-airflow:2.11.1-local
     # A stopped/restarted container keeps its writable layer, including stale PIDs.
-    command: ["bash", "-c", "rm -f /opt/airflow/airflow-webserver.pid; exec airflow standalone"]
+    command: ["bash", "-c", "rm -f /opt/airflow/airflow-webserver.pid; if [ \"$${FOODY_PUBLIC_REVIEW_AUTO_SYNC}\" = true ]; then exec airflow scheduler; else exec airflow standalone; fi"]
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import json, urllib.request; h=json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)); assert all(h[k]['status']=='healthy' for k in ('metadatabase','scheduler','triggerer'))"]
+      test: ["CMD-SHELL", "if [ \"$$FOODY_PUBLIC_REVIEW_AUTO_SYNC\" = true ]; then airflow jobs check --job-type SchedulerJob --local; else python -c \"import json, urllib.request; h=json.load(urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)); assert all(h[k]['status']=='healthy' for k in ('metadatabase','scheduler','triggerer'))\"; fi"]
       interval: 15s
       timeout: 10s
       retries: 20
@@ -27,6 +28,10 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
       AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Ho_Chi_Minh
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: ${FOODY_PUBLIC_REVIEW_DAGS_FOLDER:-/app/dags}
+      FOODY_PUBLIC_REVIEW_AUTO_SYNC: ${FOODY_PUBLIC_REVIEW_AUTO_SYNC:-false}
+      FOODY_PUBLIC_SALES_AUTO_SYNC: ${FOODY_PUBLIC_SALES_AUTO_SYNC:-false}
+      FOODY_PUBLIC_SALES_MIN_SEQUENCE: ${FOODY_PUBLIC_SALES_MIN_SEQUENCE:-0}
       FOODY_DATABASE_URL: postgresql://foody:${FOODY_DB_PASSWORD:-foody_local_demo}@postgres:5432/foody
       FOODY_CLOUD_DBT_ENABLED: "true"
       FOODY_CLOUD_INCREMENTAL_ENABLED: ${FOODY_CLOUD_INCREMENTAL_ENABLED:-true}
@@ -62,6 +67,7 @@ services:
       - ./reports:/app/reports
       - ./outputs/airflow:/app/outputs/airflow
       - ./state/airflow:/opt/airflow/state
+      - ./dags/foody_cloud_incremental.py:/app/review_dags/foody_cloud_incremental.py:ro
       - ./logs/airflow:/opt/airflow/logs
       - ./dbt_foody/foody_analytics:/app/dbt_foody/foody_analytics
     depends_on:
