@@ -293,6 +293,37 @@ ONLINE_EVENT_PUBLISH = Counter(
 ONLINE_EVENT_PENDING = Gauge(
     "foody_online_event_pending", "Committed events awaiting S3 publication"
 )
+ONLINE_EVENT_PENDING_AGE = Gauge(
+    "foody_online_event_pending_age_seconds",
+    "Age of oldest committed unpublished event; NaN if unknown",
+)
+OUTBOX_OBSERVED = Gauge(
+    "foody_outbox_observed", "Whether the last read-only queue observation succeeded"
+)
+AIRFLOW_DAG_PAUSED = Gauge(
+    "foody_airflow_dag_paused", "Persisted sync DAG pause state; NaN if unknown"
+)
+AIRFLOW_HEARTBEAT_AGE = Gauge(
+    "foody_airflow_scheduler_heartbeat_age_seconds", "Scheduler heartbeat age; NaN if unknown"
+)
+CLOUD_GATE_AGE = Gauge(
+    "foody_cloud_quality_gate_age_seconds",
+    "Age of last successful cloud quality gate; not business data freshness",
+)
+CLOUD_BATCH_ITEMS = Gauge(
+    "foody_cloud_last_batch_items",
+    "Last observed batch item count, not cumulative",
+    ["stage", "kind"],
+)
+CLOUD_RAW_LOADED = Gauge(
+    "foody_cloud_raw_loaded_timestamp_seconds",
+    "Last observed RAW load timestamp; NaN if unavailable",
+)
+CLOUD_STAGE_OBSERVED = Gauge(
+    "foody_cloud_stage_observed_timestamp_seconds",
+    "Last observed cloud task callback; not warehouse business freshness",
+    ["stage"],
+)
 CLOUD_STAGE_SUCCESS = Gauge(
     "foody_cloud_stage_success",
     "Last observed cloud task success, absent before observation",

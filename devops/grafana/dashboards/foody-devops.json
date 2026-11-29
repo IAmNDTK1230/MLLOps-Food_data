@@ -2,7 +2,7 @@
   "uid": "foody-review2",
   "title": "Foody DevOps & LLMOps",
   "schemaVersion": 40,
-  "version": 2,
+  "version": 6,
   "refresh": "15s",
   "timezone": "browser",
   "time": {
@@ -25,10 +25,10 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 0
+        "y": 0,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -51,10 +51,10 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 0
+        "y": 0,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -77,124 +77,16 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 8
+        "y": 7,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
           "unit": "short"
         }
       }
-    },
-    {
-      "id": 4,
-      "title": "RAG requests",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum(foody_rag_requests_total)",
-          "legendFormat": "RAG requests"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "description": "RAG V3 observations in backend and Streamlit processes since restart. Labeled series are absent until observed. Canonical Cross review retrieval now records its returned RAG telemetry; SQL-only review answers do not perform retrieval. No zero is substituted for absent data. No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
-    },
-    {
-      "id": 5,
-      "title": "RAG generation modes",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum by (generation_mode) (foody_rag_generation_mode_total)",
-          "legendFormat": "{{generation_mode}}"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 16
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "description": "RAG V3 observations in backend and Streamlit processes since restart. Labeled series are absent until observed. Canonical Cross review retrieval now records its returned RAG telemetry; SQL-only review answers do not perform retrieval. No zero is substituted for absent data. No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
-    },
-    {
-      "id": 6,
-      "title": "Retrieval routes",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum by (route) (foody_rag_retrieval_route_total)",
-          "legendFormat": "{{route}}"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 16
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "description": "RAG V3 observations in backend and Streamlit processes since restart. Labeled series are absent until observed. Canonical Cross review retrieval now records its returned RAG telemetry; SQL-only review answers do not perform retrieval. No zero is substituted for absent data. No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
-    },
-    {
-      "id": 7,
-      "title": "LLM latency P95",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(foody_llm_latency_seconds_bucket[5m])))",
-          "legendFormat": "LLM latency P95"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 24
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        }
-      },
-      "description": "RAG generation latency only, not all model gateway calls. Requires actual timed generations and at least two scrapes in 5m. NaN with zero observations is expected; no synthetic zero. Buckets extend to 120s then +Inf. No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
     },
     {
       "id": 8,
@@ -215,10 +107,10 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 24
+        "y": 7,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -226,27 +118,6 @@
         }
       },
       "description": "RAG telemetry token totals, not all SQL/Cross model calls. Zero does not imply no model gateway activity."
-    },
-    {
-      "id": 11,
-      "title": "Sales SQL requests",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum(foody_sales_queries_total)",
-          "legendFormat": "Sales SQL"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 32
-      }
     },
     {
       "id": 12,
@@ -263,39 +134,12 @@
         }
       ],
       "gridPos": {
-        "h": 8,
+        "x": 0,
+        "y": 14,
         "w": 12,
-        "x": 12,
-        "y": 32
+        "h": 7
       },
       "description": "Current canonical Cross handler attempts since process start; same counter as Cross Analysis Requests. Legacy foody_cross_analysis_requests_total covers the retired handler only. Some early-return dispatch paths are not instrumented."
-    },
-    {
-      "id": 13,
-      "title": "Sales SQL latency P95",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(foody_sales_sql_duration_seconds_bucket[5m])))",
-          "legendFormat": "Sales SQL P95"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 40
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      },
-      "description": "P95 over observations in the last 5m; absent or NaN when no observed requests or insufficient scrapes. No zero substitution. Bucket interpolation is approximate."
     },
     {
       "id": 14,
@@ -312,73 +156,21 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 48
-      }
-    },
-    {
-      "id": 15,
-      "title": "Model gateway calls by model/task",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum by (model,task,status) (foody_model_gateway_requests_total)",
-          "legendFormat": "{{model}} {{task}} {{status}}"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 48
-      }
-    },
-    {
-      "id": 16,
-      "title": "RAG retrieval latency P95",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(foody_rag_retrieval_latency_seconds_bucket[5m])))",
-          "legendFormat": "Retrieval P95"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
+        "y": 14,
         "w": 12,
-        "x": 0,
-        "y": 56
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      },
-      "description": "P95 over observations in the last 5m; absent or NaN when no observed requests or insufficient scrapes. No zero substitution. Bucket interpolation is approximate. No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
+        "h": 7
+      }
     },
     {
       "id": 17,
-      "title": "RAG grounding and fallback",
+      "title": "RAG fallback and insufficient-evidence counters",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
         "uid": "foody-prometheus"
       },
       "targets": [
-        {
-          "expr": "sum by (status) (foody_rag_grounding_total)",
-          "legendFormat": "{{status}}"
-        },
         {
           "expr": "sum(foody_rag_fallback_total)",
           "legendFormat": "extractive fallback"
@@ -389,62 +181,36 @@
         }
       ],
       "gridPos": {
-        "h": 8,
+        "x": 0,
+        "y": 21,
         "w": 12,
-        "x": 12,
-        "y": 56
+        "h": 7
       }
     },
     {
-      "id": 18,
-      "title": "Text-to-SQL Qwen vs fallback",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "sum by (mode) (text_to_sql_execution_mode_total)",
-          "legendFormat": "{{mode}}"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 64
-      },
-      "description": "No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
-    },
-    {
       "id": 19,
-      "title": "Text-to-SQL validation/execution failures",
+      "title": "Text-to-SQL execution failures",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
         "uid": "foody-prometheus"
       },
       "targets": [
-        {
-          "expr": "sum by (reason) (text_to_sql_validation_failures_total)",
-          "legendFormat": "validation {{reason}}"
-        },
         {
           "expr": "sum(text_to_sql_execution_failures_total)",
           "legendFormat": "execution"
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 64
+        "y": 21,
+        "w": 12,
+        "h": 7
       }
     },
     {
       "id": 20,
-      "title": "Local Airflow run and quality gate",
+      "title": "Local Airflow last run failure",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -454,41 +220,15 @@
         {
           "expr": "foody_pipeline_last_run_failed",
           "legendFormat": "last run failed"
-        },
-        {
-          "expr": "foody_pipeline_quality_gate_failed",
-          "legendFormat": "quality gate failed"
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 72
+        "y": 28,
+        "w": 12,
+        "h": 7
       },
       "description": "Local batch Airflow ledger outputs/airflow/runs, excluding fixture runs. Absent when no completed SUCCESS/FAILED non-fixture ledger exists. Cloud incremental DAG outcomes are shown separately; these are not cloud row counters."
-    },
-    {
-      "id": 21,
-      "title": "Airflow processed and failed rows",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "targets": [
-        {
-          "expr": "foody_pipeline_last_rows",
-          "legendFormat": "{{kind}}"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 72
-      },
-      "description": "Local batch row counts only. Scheduled incremental cloud runs publish cloud-stage/outbox metrics separately; absent rows do not imply failed cloud sync."
     },
     {
       "id": 22,
@@ -505,10 +245,10 @@
         }
       ],
       "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 0,
-        "y": 80
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -531,10 +271,10 @@
         }
       ],
       "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 8,
-        "y": 80
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -558,10 +298,10 @@
         }
       ],
       "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 16,
-        "y": 80
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -585,10 +325,10 @@
         }
       ],
       "gridPos": {
-        "h": 6,
+        "x": 0,
+        "y": 42,
         "w": 12,
-        "x": 12,
-        "y": 86
+        "h": 7
       }
     },
     {
@@ -606,10 +346,10 @@
         }
       ],
       "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 0,
-        "y": 92
+        "x": 12,
+        "y": 42,
+        "w": 12,
+        "h": 7
       },
       "fieldConfig": {
         "defaults": {
@@ -641,15 +381,15 @@
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 98
+        "y": 49,
+        "w": 12,
+        "h": 7
       }
     },
     {
       "id": 31,
-      "title": "Live Review and PhoBERT",
+      "title": "Live review submissions",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -659,21 +399,13 @@
         {
           "expr": "foody_live_reviews_submitted_total",
           "legendFormat": "Reviews"
-        },
-        {
-          "expr": "sum(foody_phobert_requests_total{status=\"success\"})",
-          "legendFormat": "PhoBERT"
-        },
-        {
-          "expr": "sum(foody_live_rag_index_updates_total{status=\"success\"})",
-          "legendFormat": "RAG indexed"
         }
       ],
       "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 12,
-        "y": 98
+        "y": 49,
+        "w": 12,
+        "h": 7
       }
     },
     {
@@ -685,10 +417,10 @@
         "uid": "foody-prometheus"
       },
       "gridPos": {
-        "x": 6,
-        "y": 106,
-        "w": 6,
-        "h": 5
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -724,9 +456,9 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 106,
-        "w": 6,
-        "h": 5
+        "y": 56,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -753,45 +485,6 @@
       }
     },
     {
-      "id": 36,
-      "title": "P95 Cross Analysis Latency",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 106,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(cross_analysis_duration_seconds_bucket[5m])))"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value"
-      },
-      "description": "P95 over observations in the last 5m; absent or NaN when no observed requests or insufficient scrapes. No zero substitution. Bucket interpolation is approximate."
-    },
-    {
       "id": 37,
       "title": "Cloud stage outcomes",
       "type": "timeseries",
@@ -800,10 +493,10 @@
         "uid": "foody-prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
         "x": 0,
-        "y": 111
+        "y": 63,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -832,10 +525,10 @@
         "uid": "foody-prometheus"
       },
       "gridPos": {
-        "h": 7,
-        "w": 12,
         "x": 12,
-        "y": 111
+        "y": 63,
+        "w": 12,
+        "h": 7
       },
       "targets": [
         {
@@ -857,39 +550,6 @@
       "description": "Backend-refreshed gauge only; excludes unrefreshed default gauges registered by the Streamlit process."
     },
     {
-      "id": 39,
-      "title": "Cross routing",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "foody-prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 0,
-        "y": 118
-      },
-      "targets": [
-        {
-          "expr": "sum by(route,status) (cross_analysis_route_requests_total)",
-          "refId": "A",
-          "legendFormat": "{{stage}}{{route}}{{status}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      },
-      "description": "No traffic since process restart: labelled series may be absent; P95 is NaN without observations. No synthetic samples are inserted."
-    },
-    {
       "id": 40,
       "title": "Last successful cloud update age (seconds)",
       "type": "timeseries",
@@ -898,10 +558,10 @@
         "uid": "foody-prometheus"
       },
       "gridPos": {
-        "h": 7,
+        "x": 0,
+        "y": 70,
         "w": 12,
-        "x": 12,
-        "y": 118
+        "h": 7
       },
       "targets": [
         {
@@ -925,5 +585,6 @@
   "tags": [
     "foody",
     "review2"
-  ]
+  ],
+  "description": "Submission dashboard: currently observed metrics only; empty panels removed without changing application collectors or DEGRADED facts."
 }

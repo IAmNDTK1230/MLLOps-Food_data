@@ -1,0 +1,51 @@
+{
+  "scope": "PRIVATE DATASET MANIFEST ONLY; no customer rows or database dumps included in submission archives",
+  "public_distribution": "NOT AUTHORIZED for current canonical customer data; obtain permission and use sanitized accepted portable snapshot separately",
+  "research": "VN-MSASar v3 / original ABSA sources and frozen splits as documented in docs/experiments; no substitute dataset generated",
+  "sales_schema": [
+    "order_id",
+    "order_date",
+    "sales_amount",
+    "order_status",
+    "restaurant_id",
+    "restaurant_name"
+  ],
+  "review_schema": "See src/foody/review_paths.py and docs/schema_mapping.md; timestamps/rating/comment/linkage are private runtime data",
+  "files": [
+    {
+      "path": "data/foody/source/data_2025_2026.csv",
+      "bytes": 7514232,
+      "sha256": "4a5e4cc1d7b1f9eb9b2d392e551545e6c3b9082bbc8dfe01ddf17002aea8e787"
+    },
+    {
+      "path": "data/foody/source/order_cleaning.csv",
+      "bytes": 36095547,
+      "sha256": "6ba29ff7641b75a623a1e5e8a83b65d3578ba2eda01c443bf9eb8e3f451435cf"
+    },
+    {
+      "path": "data/foody/processed/reviews_2025_2026.parquet",
+      "bytes": 4124890,
+      "sha256": "287ebfcc9364c817b28172c7c60ec4c209934615d179f21858a98e2f9fdb53d4"
+    },
+    {
+      "path": "data/foody/processed/reviews_2025_2026_enriched.parquet",
+      "bytes": 5578129,
+      "sha256": "a707bdcbc4935c5bff6533cd6207a8eb7ceec14bb348a3e596b5d1d5516ef876"
+    },
+    {
+      "path": "data/foody/rag/reviews_2025_2026.jsonl",
+      "bytes": 15971653,
+      "sha256": "415caae72e402e661d307e6153d66bd8e2161285d3a05dbb8636b8c18035dd89"
+    },
+    {
+      "path": "data/foody/processed/reviews_2025_2026_manifest.json",
+      "bytes": 885,
+      "sha256": "608a61c93e8b5b68f0af160d8b3d4830f2178cefb4da2405f9fa4bd6950a8961"
+    },
+    {
+      "path": "database/foody.dump",
+      "bytes": 23675116,
+      "sha256": "16681064d33e46424971b9d92b79aacbad0042c6f80c90fe5280b215771c7a5a"
+    }
+  ]
+}

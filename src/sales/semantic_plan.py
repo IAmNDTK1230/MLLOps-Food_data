@@ -240,12 +240,16 @@ def build_canonical_plan(question, *, today=None):
             previous = month_key(year - (month == 1), (month - 2) % 12 + 1)
             scope = _scope("explicit_months", ((current,), (previous,)))
     metrics = detect_metrics(value)
-    top = re.search(r"\btop\s+(\d{1,3})\b", value)
+    top = re.search(r"\b(?:top\s+)?(\d{1,3})\s+(?=thang\b|cua hang\b|nha hang\b|chi nhanh\b)|\btop\s+(\d{1,3})\b", value)
+    if top and not re.search(r"\btop\b|cao nhat|thap nhat|nhieu nhat", value):
+        top = None
     ranking = bool(top or "cao nhat" in value or "thap nhat" in value)
     growth = bool(re.search(r"tang bao nhieu\s*(?:%|phan tram)|tang truong|\byoy\b|\bmom\b", value))
     comparison = bool(re.search(r"\bso sanh\b|\bso voi\b|\bvoi\b|\bvs\b|chenh lech", value))
     trend = bool(
-        re.search(r"xu huong|\btrend\b", value) or ("gan day" in value and "tong" not in value)
+        re.search(r"xu huong|\btrend\b", value)
+        or (re.search(r"theo thang|tung thang|moi thang|monthly", value) and not re.search(r"trung binh moi thang|\btong\b.*(?:chi tiet|phan ra|tung thang)", value))
+        or ("gan day" in value and "tong" not in value)
     )
     breakdown = bool(re.search(r"chi tiet|tung thang|phan ra", value))
     filters = {"monthly_average": "true"} if "trung binh moi thang" in value else {}
@@ -255,12 +259,12 @@ def build_canonical_plan(question, *, today=None):
         filters["order_status"] = "Refunded"
     if scope.kind in {"single_month", "explicit_months"} and not re.search(r"\b20\d{2}\b", value):
         filters["inferred_year"] = str((today or date.today()).year)
-    limit = int(top.group(1)) if top else 1 if ranking else None
+    limit = int(top.group(1) or top.group(2)) if top else 1 if ranking else None
     if ranking:
         operation, shape = "ranking", "ranking"
         group_by = (
             ("restaurant_id",)
-            if any(word in value for word in ("nha hang", "restaurant"))
+            if any(word in value for word in ("nha hang", "restaurant", "cua hang", "chi nhanh")) and not re.search(r"\d+\s+thang", value)
             else ("month",)
         )
         sort = ("ascending" if "thap nhat" in value else "descending",)
@@ -396,7 +400,7 @@ def verify_result_shape(rows, plan):
             raise ValueError("Ranking rows are not sorted")
     requested = set(plan.time_scope.periods)
     observed = {period[:7] for period in periods if re.fullmatch(r"20\d{2}-\d{2}.*", period)}
-    if observed - requested:
+    if requested and observed - requested:
         raise ValueError("Result contains months outside requested scope")
     if plan.operation in {"trend", "ranking"}:
         missing = sorted(requested - observed)

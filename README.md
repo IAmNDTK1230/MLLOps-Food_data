@@ -1,78 +1,110 @@
-> Online migration is additive and **not cloud-accepted yet**. The accepted local demo remains PostgreSQL-backed. See [architecture audit](docs/ONLINE_ARCHITECTURE_AUDIT.md), [field mapping](docs/schema_mapping.md), [reconciliation gate](docs/SNOWFLAKE_RECONCILIATION.md), [deployment steps](docs/ONLINE_DEPLOYMENT.md), and [PostgreSQL deprecation gates](docs/POSTGRES_DEPRECATION_PLAN.md). FOODY_MODE=local / ANALYTICS_BACKEND=postgres remain defaults; Snowflake selection fails closed until accepted adapters exist. Databricks references below describe legacy paths, not the online Foody target. The .github workflows referenced by historical documentation are absent from this extracted checkout.
+# Foody Intelligence
 
-# Food Review Intelligence Platform
+Nền tảng demo phân tích đánh giá và doanh thu nhà hàng Việt Nam, kết hợp Ordering Web, kho dữ liệu và AI có kiểm chứng. Bản nộp ngày **29/11/2026** ưu tiên bảo toàn môi trường đang chạy; đây không phải xác nhận production readiness.
 
-[![CI](https://github.com/IAmNDTK1230/MLLOps-Food_data/actions/workflows/ci.yml/badge.svg)](https://github.com/IAmNDTK1230/MLLOps-Food_data/actions/workflows/ci.yml)
+## Bài toán và phạm vi
 
-A local Vietnamese restaurant-review demo and a separate, frozen sentiment research benchmark. VN-MSASar v3 supplies research training, validation, and test data. First-party Foody reviews supply real-world inference, restaurant analytics, and retrieval documents; they are not treated as gold sentiment labels.
+Khách đặt món, theo dõi đơn và gửi phản hồi sau giao hàng. Người vận hành phân tích doanh thu, sentiment/aspect và bằng chứng đánh giá theo nhà hàng. Phân biệt dữ liệu vận hành, dữ liệu nghiên cứu có nhãn và kết quả model; không dùng đánh giá khách hàng live như nhãn huấn luyện/test tự động.
 
-The active demo uses PhoBERT ABSA for product Review classification, a deterministic overall sentiment rule, Foody marts, Chroma and BM25 retrieval, RAG V3 evidence checks, a local Qwen 2.5 3B model, Streamlit, and SQLite LLMOps telemetry. The frozen TF-IDF classifiers remain as research baselines. A three-restaurant Ordering Web now feeds the same PostgreSQL Sales and Review facts. [The final architecture](reports/final/FINAL_ARCHITECTURE.md) describes the earlier data and answer path; [the live ordering guide](docs/LIVE_ORDERING_DEMO.md) describes this extension. Local model weights, review data, indexes, and operational state are intentionally excluded from Git and container images.
+## Kiến trúc
 
-## Run the accepted local demo
-
-From the project directory on Windows, with the existing `.venv` and frozen local artifacts:
-
-```powershell
-.\scripts\start_demo.cmd
+```text
+Ordering Web :8502 -> FastAPI -> PostgreSQL + transactional outbox
+                                      |
+                        Airflow -> immutable S3 events
+                                      |
+                    Snowflake RAW -> STAGING -> dbt MART
+                                      |
+Intelligence Web :8501 -> Sales / Cross Analysis / Review / RAG
+      PhoBERT + relevance gate | BM25 + Dense/Hybrid | Qwen local
+                         Prometheus -> Grafana
 ```
 
-The launcher runs the read-only `python -m src.cli demo-preflight`, starts the pinned local Qwen server if needed, and opens Streamlit at `http://localhost:8501`. It does not crawl, download, train, or rebuild indexes. For a CPU-only fallback, use `.\scripts\start_demo.cmd -CpuOnly`. Active artifact paths and versions are pinned in [`config/demo.yaml`](config/demo.yaml). The [demo acceptance report](reports/final/FINAL_DEMO_ACCEPTANCE.md), [script](reports/final/DEMO_SCRIPT_VI.md), and [backup plan](reports/final/DEMO_BACKUP_PLAN.md) record the verified local presentation path.
+- Data Engineering: event ID/sequence ổn định, retry và idempotency, immutable S3 keys, kiểm tra linkage và cập nhật incremental có phạm vi.
+- PostgreSQL: nguồn giao dịch canonical, lịch sử trạng thái và outbox trong transaction.
+- Snowflake/dbt: analytics warehouse, staging và mart. Audit event tồn tại chưa đủ chứng minh RAW/mart đã nhận đúng dữ liệu.
+- AI: PhoBERT ABSA/relevance, MiniLM ONNX embedding, BM25/Chroma và Qwen2.5-3B-Instruct Q4_K_M. Không tự tải phiên bản khác hoặc retrain.
+- Sales/Cross: SQL đọc dữ liệu có giới hạn, kiểm chứng semantic/result và fallback được ghi rõ. Compiler/fallback thành công không phải độ chính xác SQL do Qwen sinh.
+- UI: Streamlit BI và Ordering Web; Order Control dùng backend authorization, không đưa operator token ra URL/client.
+- Monitoring: Prometheus scrape API/BI; Grafana chỉ giữ panel có mẫu thật tại thời điểm cleanup. Không biến telemetry thiếu thành0.
 
-Foody predictions have no measured Foody accuracy. RAG V3 answers use cited synthesis, a labeled extractive fallback, or an explicit insufficient-evidence result. The six-query retrieval development set is small and incomplete; see the [RAG V3 acceptance report](reports/final/RAG_V3_ACCEPTANCE_REPORT.md) for measured limits.
+## Trạng thái thực tế của bản nộp
 
-### PhoBERT ABSA product review analysis
+| Hạng mục | Source/test | Live |
+|---|---|---|
+| Ordering/review và demo hiện hữu | Đã có deployment trước đó |8 container hiện hữu được bảo toàn; lần nộp này không tạo đơn/review thử |
+| Customer cancellation mới | PENDING/PREPARING, ownership, race/idempotency đã test cô lập |Chưa deploy; migration reason013 chưa áp production |
+| System Health mới | Metadata/gate/UNKNOWN classification đã test |Chưa deploy image mới; live vẫn DEGRADED |
+| Grafana cleanup | Canonical JSON được rút gọn |Xem xác minh thực tế trong tài liệu cleanup |
+| Qwen dynamic SQL | Thử development có giới hạn |Chưa được chấp nhận generalization; opt-in vẫn tắt |
+| Airflow/Snowflake recovery | Đã có kế hoạch batch4 event |BLOCKED chờ phê duyệt; DAG vẫn paused;5 event chờ |
 
-Business Intelligence → Reviews → Analyze Customer Review uses the bundled PhoBERT ABSA checkpoint. Install the declared demo and PhoBERT dependencies into the **project virtual environment**, then launch Streamlit with that same Python:
+Kết quả gốc Qwen0/40 và0/60 được giữ nguyên. Lượt v2 development đạt2/6 câu SQL được hỗ trợ; follow-up1/1 câu SQL nhưng chỉ xử lý đúng1/3 câu tổng thể. Không dùng các tỷ lệ này làm kết quả held-out độc lập. Xem [kết quả thật](docs/review3/QWEN_DYNAMIC_SQL_REEVALUATION.md), [nguyên nhân](docs/review3/QWEN_0_60_ROOT_CAUSE.md), [operational acceptance](docs/review3/FINAL_OPERATIONAL_ACCEPTANCE.md).
+
+## Docker và đường dẫn demo
+
+| Service | Vai trò / local URL |
+|---|---|
+| postgres |Canonical DB; không public port ra Internet |
+| rag-backend |FastAPI, local `http://localhost:8000/health` |
+| ordering-web |`http://localhost:8502` |
+| streamlit |Intelligence `http://localhost:8501` |
+| qwen |Local model server; không public |
+| prometheus |`http://localhost:9090` |
+| grafana |`http://localhost:3000` |
+| airflow |Review/Sales scoped scheduler; scheduler-only không bảo đảm có web UI |
+
+Không public PostgreSQL, API/admin, monitoring hoặc model server. Invitation code và operator token riêng biệt, chỉ lưu private environment.
+
+## Cài đặt source và kiểm thử không cần weights
+
+Python3.12, Git và Docker Desktop cho các kiểm tra Docker. Từ thư mục clone/source:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-demo.txt -r requirements-phobert-absa.txt
-.\.venv\Scripts\python.exe -m streamlit run app/app.py
-```
-
-The `streamlit` command on `PATH` may use a different Python without Transformers. The accepted `scripts/start_demo.cmd` launcher also uses the project `.venv`. Place the supplied bundle at `models/phobert_absa/`. The PhoBERT ABSA model runs on CPU and predicts native aspect-level sentiment. A shared deterministic rule derives the displayed overall label: all mentioned aspects positive means POSITIVE; all negative means NEGATIVE; mixed, neutral, or no mentioned aspect means NEUTRAL. Model scores are uncalibrated. Its binary relevance artifact has weak labels without a documented class mapping, so its raw class scores are shown only in Technical Details and never gate inference. The original training forward pass and word segmentation were not supplied; this adapter uses the bundled PhoBERT tokenizer and CLS token with the saved heads.
-
-The Docker image installs CPU PyTorch, Transformers, and SentencePiece; Compose mounts `./models` read-only. The checkpoint remains outside Git.
-
-### Full local Ordering demo
-
-The full portable package contains its own PostgreSQL dump, three-restaurant menu seed, active models, and Review indexes. From the extracted package run `./setup_demo.ps1`, then open Ordering Web at `http://localhost:8502` and Business Intelligence at `http://localhost:8501`. The setup applies additive migrations and is safe to rerun. The customer app supports checkout, status advancement, cancellation, and one review after delivery. Only Delivered orders add revenue. Live-demo `hôm nay` questions use explicit `source=live_web` SQL scope; the existing Qwen monthly Text-to-SQL route remains available for wider Sales analysis. Without Snowflake credentials the local flow remains functional and displays `NOT_CONFIGURED`. See [the demo script](docs/LIVE_ORDERING_DEMO.md).
-
-## Research and data
-
-- [Data preparation and frozen split](docs/experiments/PHASE2.md)
-- [Rule-based and TF-IDF baselines](docs/experiments/BASELINES.md)
-- [Qwen Proposed V1](docs/experiments/PROPOSED_V1.md)
-- [Proposed V2](docs/experiments/PROPOSED_V2.md)
-- [Aspect-conditioned research](docs/experiments/ASPECT_CONDITIONED.md)
-- [Final experiment story](reports/final/TASK2_EXPERIMENT_STORY.md)
-
-The VN-MSASar split, labels, and completed model results are frozen. Foody processing and enrichment preserve raw lineage; ratings are never substituted for sentiment labels. Dataset and local model artifacts are not shipped in the repository. `dvc.yaml`, `dvc.lock`, and `params.yaml` retain the reproducible research protocol without requiring CI to download the dataset or retrain models.
-
-The repository retains historical Shopee/Databricks source and bundle files because current tests and the Proposed V2 frozen-input audit reference them. They are outside the active Foody demo. Local-only Shopee live diagnostics and acceptance evidence are excluded from Git tracking; no local historical file is deleted by this cleanup.
-
-## Checks
-
-Use Python 3.12 in the project virtual environment:
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m ruff check .
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-ci.txt
+.\.venv\Scripts\python.exe -m ruff check src app dags scripts tests experiments/scripts
 .\.venv\Scripts\python.exe -m compileall -q src app scripts
-.\.venv\Scripts\python.exe -m src.cli demo-preflight
+.\.venv\Scripts\python.exe -m scripts.ci.run_tests
 ```
 
-The final preflight requires the local data, models, indexes, and state files. CI uses synthetic fixtures and skips that real-artifact check when they are absent.
+Các test CI dùng fixture/mock, không tải model, không gọi cloud, không dùng production dataset. Test PostgreSQL integration cần DSN disposable được cho phép; không đặt DSN accepted vào biến test. Một suite Cross ngoài lựa chọn CI hiện thiếu fixture gốc và được ghi BLOCKED, không tạo dữ liệu giả để che lỗi.
 
-## CI/CD and containers
+## Environment và artifacts
 
-[CI](.github/workflows/ci.yml) runs on `main` and `develop` pushes, pull requests to `main`, and manual dispatch. It checks Ruff, source compilation, pytest, application imports, Docker Compose syntax, and the Streamlit image build without downloading Qwen weights or rebuilding the Foody index. The [release workflow](.github/workflows/release.yml) publishes a versioned image to GHCR on `v*` tags or manual dispatch. It delivers an image; no remote production deployment is configured. See the [CI/CD acceptance report](reports/final/CICD_ACCEPTANCE.md).
+- Dùng `.env.example` / `.env.demo.example` làm mẫu; tạo `.env.local` riêng khi có đủ quyền. Không commit/upload file env thật.
+- AWS/Snowflake/W&B/Hugging Face credentials không nằm trong source package. Local mode không cần cloud credentials.
+- [Model manifest](docs/submission/MODEL_MANIFEST.json): đường dẫn, byte size, SHA256 và source revision. Không kèm weights trong Git/source ZIP.
+- [Dataset manifest](docs/submission/DATASET_MANIFEST.json): provenance/schema/hash; dữ liệu khách hàng, dump và index riêng tư không kèm gói nộp công khai.
+- PhoBERT/relevance chỉ được nhóm cho phép phân phối nội bộ; quyền upstream vẫn áp dụng. Không suy ra quyền public từ xác nhận nội bộ.
+- Bộ portable đã tồn tại được giữ nguyên. Link Drive chưa được xác thực thì không ghi là đã upload; xem SUBMISSION_INDEX đi kèm gói local.
 
-`Dockerfile.rag` builds the application image. Docker Compose mounts local `data/`, `models/`, `state/`, and `reports/` at runtime; these assets are not baked into the image. `docker compose config --quiet` validates its configuration. The accepted presentation path is the local launcher above.
+Clone/source ZIP đủ để đọc code và chạy CI model-free, **không tự đủ để khởi động toàn bộ AI**. Cần artifact đúng manifest hoặc portable sanitized được chủ sở hữu cấp riêng. Xem [hướng dẫn cài](docs/submission/INSTALLATION_GUIDE.md).
 
-For the local batch and observability demo, install Docker Desktop, keep the existing frozen local artifacts, then run `.\scripts\devops\start_review2.ps1`. Compose reuses or creates the named PostgreSQL, Prometheus, and Grafana volumes and starts the database, Qwen, backend, Streamlit, and monitoring services. Stop monitoring and PostgreSQL with `.\scripts\devops\stop_review2.ps1`. The older [Review-2 report](reports/devops/REVIEW2_DEVOPS_REPORT.md) and [acceptance JSON](reports/devops/DEVOPS_ACCEPTANCE.json) are retained as historical evidence of the retired streaming demo; they do not describe the current stack. No remote production deployment is claimed.
+## Chạy demo đang có / demo từ portable
 
-The current data path is scheduled batch source → validation → PostgreSQL local demo or S3 and Snowflake cloud → dbt → Airflow → AI/LLMOps → Streamlit. Real-time streaming was removed because it is outside the proposal scope. Terraform was removed because infrastructure as code was not a proposal requirement. Cloud setup remains documented through AWS/Snowflake configuration, IAM guidance, and the SQL in `sql/snowflake/`.
+Môi trường đã accepted: ưu tiên giữ nguyên container/volume. Không chạy setup/reset/reseed chỉ để trình diễn. Mở8502 để duyệt menu/cart và8501 để xem BI/review. Checkout/review live tạo dữ liệu thật nên chỉ thực hiện khi chủ sở hữu cho phép.
 
-## Optional sales extension
+Máy mới: nhận riêng portable sanitized và kiểm tra SHA256; theo README_START_HERE của chính portable. Không dùng source ZIP thay cho model/dataset package. Các script setup có thể restore/seed/migrate nên không chạy trên DB accepted trong đợt submission.
 
-If the local `data/foody/source/order_cleaning.csv` is present, Review-2 startup loads it idempotently into the same PostgreSQL warehouse. To reload explicitly, run `python -m src.cli sales-load` with `FOODY_DATABASE_URL` pointing to that warehouse. Streamlit then routes numerical sales questions to verified SQL and combines SQL facts with date-aligned review evidence only for one-to-one restaurant matches. The source CSV remains outside Git. See the [sales and RAG architecture](docs/RAG_SALES_ARCHITECTURE.md) and [measured acceptance](reports/sales/SALES_RAG_REPORT.md).
+Đối chiếu Compose mà không thay đổi dịch vụ:
+
+```powershell
+docker compose --env-file .env.demo --env-file .env.local -f docker-compose.yml -f docker-compose.devops.yml -f docker-compose.demo.yml -f docker-compose.airflow.yml config --quiet
+```
+
+Lệnh trên cần private env được chuẩn bị local; không gửi giá trị qua chat/log. Không bỏ phiếu approval recovery bằng cách tự unpause DAG.
+
+## CI/CD
+
+Workflow source hiện hữu có5 job: security, Python quality, model-free regression, dbt validation và Docker validation. Workflow Release chỉ manual dispatch, reviewed SHA và protected Environment; không tự deploy production. Workflows không sửa trong lần nộp này. Nhánh `submission/foody-20261129` không thuộc push-pattern CI hiện hữu; không coi kết quả CI cũ là CI mới của commit nộp. Trạng thái remote/commit được ghi trong SUBMISSION_INDEX ngoài archive sau push.
+
+## Hạn chế và hồ sơ
+
+- DAG paused,5 event77–81 chưa publish. Chỉ4 event77–80 thuộc kế hoạch recovery; review81 không được tự xử lý.
+- Đơn40000 VND chưa thấy tại RAW/STAGING/audit; mart1803 ngày29/11 vẫn1 đơn/84592 so với PostgreSQL2/124592.
+- Cancellation/health source mới chưa deploy; model SQL chưa đủ tin cậy với unsupported/ambiguous questions.
+- Chưa có clean-machine/full-cloud acceptance mới; không tuyên bố full CD hoặc production readiness.
+- Dữ liệu nghiên cứu và kết quả gốc được bảo toàn; held-out cũ đã dùng chẩn đoán, cần bộ độc lập mới trước kết luận generalization.
+
+[Trạng thái nộp bài](docs/submission/FINAL_PROJECT_STATUS.md) · [Kiến trúc](docs/submission/PROJECT_ARCHITECTURE.md) · [Kiểm thử](docs/submission/TEST_SUMMARY.md) · [Hạn chế](docs/submission/KNOWN_LIMITATIONS.md) · [Artifact index](docs/submission/ARTIFACT_MANIFEST.md) · [Checklist](docs/submission/FINAL_SUBMISSION_CHECKLIST.md) · [Recovery chỉ khi được duyệt](docs/review3/OUTBOX_SNOWFLAKE_RECOVERY.md).

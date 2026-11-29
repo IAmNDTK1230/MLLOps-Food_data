@@ -1,0 +1,2575 @@
+{
+  "development": [
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D01",
+      "question": "Tính doanh thu giao thành công toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D02",
+      "question": "Tính doanh thu giao thành công theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D03",
+      "question": "Tính doanh thu giao thành công theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D04",
+      "question": "Tính doanh thu giao thành công theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D05",
+      "question": "Tính doanh thu giao thành công theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D06",
+      "question": "Tính số đơn giao thành công toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D07",
+      "question": "Tính số đơn giao thành công theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D08",
+      "question": "Tính số đơn giao thành công theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D09",
+      "question": "Tính số đơn giao thành công theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D10",
+      "question": "Tính số đơn giao thành công theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D11",
+      "question": "Tính giá trị trung bình đơn giao thành công toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D12",
+      "question": "Tính giá trị trung bình đơn giao thành công theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D13",
+      "question": "Tính giá trị trung bình đơn giao thành công theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D14",
+      "question": "Tính giá trị trung bình đơn giao thành công theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D15",
+      "question": "Tính giá trị trung bình đơn giao thành công theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D16",
+      "question": "Tính tỷ lệ hủy đơn toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D17",
+      "question": "Tính tỷ lệ hủy đơn theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D18",
+      "question": "Tính tỷ lệ hủy đơn theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D19",
+      "question": "Tính tỷ lệ hủy đơn theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D20",
+      "question": "Tính tỷ lệ hủy đơn theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D21",
+      "question": "Tính số đánh giá tích cực toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D22",
+      "question": "Tính số đánh giá tích cực theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D23",
+      "question": "Tính số đánh giá tích cực theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D24",
+      "question": "Tính số đánh giá tích cực theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D25",
+      "question": "Tính số đánh giá tích cực theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D26",
+      "question": "Tính số đánh giá tiêu cực toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D27",
+      "question": "Tính số đánh giá tiêu cực theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D28",
+      "question": "Tính số đánh giá tiêu cực theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D29",
+      "question": "Tính số đánh giá tiêu cực theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D30",
+      "question": "Tính số đánh giá tiêu cực theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D31",
+      "question": "Tính số đánh giá trung lập toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D32",
+      "question": "Tính số đánh giá trung lập theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D33",
+      "question": "Tính số đánh giá trung lập theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D34",
+      "question": "Tính số đánh giá trung lập theo ngày toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id"
+        ],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D35",
+      "question": "Tính số đánh giá trung lập theo nhà hàng"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [],
+        "end": "2026-03-31",
+        "grain": null,
+        "limit": 100,
+        "metrics": [
+          "review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D36",
+      "question": "Tính số đánh giá toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D37",
+      "question": "Tính số đánh giá theo tháng toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "D38",
+      "question": "Tính số đánh giá theo tuần toàn hệ thống"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "INSUFFICIENT_DATA"
+      },
+      "id": "D39",
+      "question": "Lợi nhuận sau chi phí nhân sự là bao nhiêu?"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "CLARIFICATION_REQUIRED"
+      },
+      "id": "D40",
+      "question": "Chi nhánh AZ Tea nào đang được nói tới?"
+    }
+  ],
+  "held_out": [
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H01",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H02",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H03",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H04",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H05",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "delivered_orders"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H06",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H07",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H08",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H09",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H10",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H11",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "average_order_value"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H12",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H13",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H14",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H15",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H16",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H17",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_orders",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H18",
+      "question": "Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H19",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H20",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H21",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H22",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H23",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "positive_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H24",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H25",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H26",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H27",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H28",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H29",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H30",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H31",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H32",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H33",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H34",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H35",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H36",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H37",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H38",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H39",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H40",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H41",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "review_count",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H42",
+      "question": "Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H43",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H44",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H45",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H46",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H47",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "positive_review_count",
+          "neutral_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H48",
+      "question": "Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H49",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H50",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H51",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H52",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H53",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "day",
+        "limit": 100,
+        "metrics": [
+          "average_order_value",
+          "negative_review_count"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H54",
+      "question": "Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H55",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "month",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H56",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H57",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "dimensions": [
+          "restaurant_id",
+          "period"
+        ],
+        "end": "2026-03-31",
+        "grain": "week",
+        "limit": 100,
+        "metrics": [
+          "delivered_revenue",
+          "cancellation_rate"
+        ],
+        "mode": "DYNAMIC_QWEN_SQL",
+        "restaurant_ids": [
+          "1803"
+        ],
+        "sort": null,
+        "start": "2026-01-01"
+      },
+      "id": "H58",
+      "question": "Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "INSUFFICIENT_DATA"
+      },
+      "id": "H59",
+      "question": "Lợi nhuận sau chi phí nhân sự là bao nhiêu?"
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "CLARIFICATION_REQUIRED"
+      },
+      "id": "H60",
+      "question": "Chi nhánh AZ Tea nào đang được nói tới?"
+    }
+  ],
+  "protocol": "v1 frozen before prompt/model evaluation; no held-out examples in prompts"
+}

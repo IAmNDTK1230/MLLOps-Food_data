@@ -202,13 +202,15 @@ def change_status(conn, order_id, *, cancel=False, now=None, expected_status=Non
             raise ValueError("Order has no permitted next status")
         after = NEXT[before]
     now = now or datetime.now(VIETNAM)
-    conn.execute(
+    changed = conn.execute(
         """UPDATE fact_order SET order_status=%s,updated_at=%s,
         delivered_at=CASE WHEN %s='DELIVERED' THEN %s ELSE delivered_at END,
         cancelled_at=CASE WHEN %s='CANCELLED' THEN %s ELSE cancelled_at END
-        WHERE order_id=%s""",
-        (after, now, after, now, after, now, order_id),
+        WHERE order_id=%s AND order_status=%s""",
+        (after, now, after, now, after, now, order_id, before),
     )
+    if getattr(changed, "rowcount", None) == 0:
+        raise ValueError("Order status changed; refresh before trying again")
     conn.execute(
         """INSERT INTO order_status_history
         (order_id,previous_status,new_status,changed_at) VALUES (%s,%s,%s,%s)""",

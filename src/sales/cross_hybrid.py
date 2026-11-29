@@ -6,11 +6,13 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from datetime import time as clock_time
 
+from src.monitoring.ai_timing import stage
 from src.sales.cross_repository import catalog
 from src.sales.cross_router import route_cross
 from src.sales.queries import vietnam_today
 
 
+@stage("answer_rendering")
 def format_rows(rows, plan):
     if not rows:
         return "Không có dữ liệu phù hợp trong phạm vi đã chọn."
@@ -25,6 +27,8 @@ def format_rows(rows, plan):
     text = rows_text(rows, scope=plan.start_date + " đến " + plan.end_date)
     if plan.metric == "positive_review_count":
         text += " Đánh giá tích cực được tính từ nhãn POSITIVE do mô hình PhoBERT suy luận, có phiên bản mô hình và thuộc tập đủ điều kiện; loại đánh giá không liên quan."
+    if plan.metric == "sales_negative_reviews" and plan.dimension == "restaurant":
+        text += " Chưa có ngưỡng định lượng cho tỷ lệ tiêu cực ‘cao’; đây là danh sách theo doanh thu giảm dần, tỷ lệ tiêu cực dùng để đối chiếu và phân xử đồng hạng, không phải kết luận mọi nhà hàng đều có tỷ lệ cao."
     return text
 
 
@@ -293,9 +297,11 @@ def analyze_hybrid(conn, question, plan, *, gateway_factory=None):
             },
             "telemetry": {"duration_seconds": time.perf_counter() - started, "route": plan.route},
         }
-    except Exception:
+    except Exception as error:
         status = "error"
-        raise ValueError(
+        from src.sales.trace import AnalyticsFailure
+
+        raise AnalyticsFailure("E04" if isinstance(error, ValueError) and str(error) in {"aggregation_grain", "result_columns", "sentiment_definition"} else "E05",
             "Không thể truy vấn nguồn phân tích chỉ đọc lúc này. Kiểm tra cấu hình và trạng thái trong System Monitor."
         ) from None
     finally:
@@ -315,9 +321,10 @@ def dispatch(
     force_validation_failure=False,
 ):
     from src.sales import cross_chat
+    from src.sales.dimensional import matches
     from src.sales.order_questions import answer as answer_order_question
 
-    verified_order = answer_order_question(conn, question, selected_id=selected_id, start=start, end=end, state=state)
+    verified_order = None if matches(question) else answer_order_question(conn, question, selected_id=selected_id, start=start, end=end, state=state)
     if verified_order is not None:
         return verified_order
 
@@ -354,6 +361,8 @@ def dispatch(
             requires_retrieval=True,
         )
     operation = kind(question, "cross")
+    if plan.requires_sql and (plan.dimension == "month" or plan.metric in {"sales_positive_reviews", "sales_negative_reviews", "sales_neutral_reviews"}):
+        operation = None  # Never replace a dimension/polarity contract with a legacy compound total.
     if operation and not force_validation_failure:
         ids = plan.restaurant_ids
         if operation in {

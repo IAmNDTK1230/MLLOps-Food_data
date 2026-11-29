@@ -119,11 +119,8 @@ def cloud_snapshot(directory=DIRECTORY, now=None):
     failed = any(v["status"] == "FAILED" for v in stages.values())
     complete = all(v["status"] == "SUCCESS" for v in stages.values())
     # A quality gate from an older run must not certify an unfinished newer build.
-    same_run = (
-        stages["quality_gate"].get("run_id")
-        == stages["dbt_build"].get("run_id")
-        == stages["snowflake_load"].get("run_id")
-    )
+    run_id = stages["quality_gate"].get("run_id")
+    same_run = bool(run_id) and all(record.get("run_id") == run_id for record in stages.values())
     healthy = complete and same_run and age is not None and age < 600
     return {
         "status": "HEALTHY" if healthy else "ERROR" if failed else "DEGRADED",

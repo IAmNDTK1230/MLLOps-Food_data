@@ -3,10 +3,12 @@
 import json
 import math
 import os
+import re
 import time
 from contextlib import contextmanager, nullcontext
 from decimal import Decimal
 
+import requests
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.monitoring.ai_timing import stage
@@ -60,6 +62,9 @@ def analytical_connection(backend):
         import snowflake.connector
 
         role = os.getenv("SNOWFLAKE_AI_ROLE", "FOODY_AI_READER")
+        database = os.getenv("SNOWFLAKE_DATABASE", "FOODY")
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", database):
+            raise ValueError("database_identifier")
         conn = snowflake.connector.connect(
             account=os.environ["SNOWFLAKE_ACCOUNT"],
             user=os.environ["SNOWFLAKE_USER"],
@@ -80,7 +85,7 @@ def analytical_connection(backend):
             yield (
                 conn,
                 "snowflake",
-                {"orders": "FOODY.STAGING.STG_ORDERS", "reviews": "FOODY.STAGING.STG_REVIEWS"},
+                {"orders": database + ".STAGING.STG_ORDERS", "reviews": database + ".STAGING.STG_REVIEWS"},
             )
         finally:
             conn.close()
@@ -108,6 +113,7 @@ def reference_query(plan, tables):
     review = plan.metric in {
         "negative_review_count",
         "positive_review_count",
+        "neutral_review_count",
         "negative_review_rate",
         "review_count",
         "average_rating_10",
@@ -127,6 +133,7 @@ def reference_query(plan, tables):
         "negative_review_count": f"SUM({negative})",
         "review_count": "COUNT(*)",
         "positive_review_count": "SUM(CASE WHEN is_valid_sentiment AND UPPER(overall_sentiment)='POSITIVE' THEN 1 ELSE 0 END)",
+        "neutral_review_count": "SUM(CASE WHEN is_valid_sentiment AND UPPER(overall_sentiment)='NEUTRAL' THEN 1 ELSE 0 END)",
         "negative_review_rate": f"SUM({negative})*1.0/NULLIF(SUM(CASE WHEN is_valid_sentiment THEN 1 ELSE 0 END),0)",
         "average_rating_10": "AVG(CASE WHEN source='live_web' THEN rating*2 ELSE rating END)",
         "delivered_revenue": f"SUM({delivered})",
@@ -138,13 +145,28 @@ def reference_query(plan, tables):
         return f"SELECT order_id,restaurant_id,restaurant_name,order_status,total_amount,created_at,order_date FROM {table} WHERE {where} AND source='live_web' ORDER BY created_at DESC NULLS LAST,order_id DESC LIMIT 1"
     if plan.metric == "latest_review":
         return f"SELECT review_id,order_id,restaurant_id,restaurant_name,review_text,rating,overall_sentiment,relevance_label,review_timestamp,created_at,review_date FROM {table} WHERE {where} ORDER BY COALESCE(review_timestamp,CASE WHEN source='live_web' THEN created_at ELSE CAST(review_date AS TIMESTAMP) END) DESC,review_id DESC LIMIT 1"
-    if plan.metric == "sales_negative_reviews":
+    if plan.metric in {"sales_negative_reviews", "sales_positive_reviews", "sales_neutral_reviews"}:
         ow = where
         rw = where.replace("order_date", "review_date")
-        return f"""WITH sales AS (SELECT restaurant_id,MAX(restaurant_name) AS restaurant_name,SUM({delivered}) AS delivered_revenue FROM {tables["orders"]} WHERE {ow} GROUP BY restaurant_id),
-        feedback AS (SELECT restaurant_id,SUM({negative}) AS negative_review_count FROM {tables["reviews"]} WHERE {rw} GROUP BY restaurant_id)
-        SELECT sales.restaurant_id,sales.restaurant_name,sales.delivered_revenue,feedback.negative_review_count FROM sales JOIN feedback ON sales.restaurant_id=feedback.restaurant_id
-        WHERE feedback.negative_review_count>0 ORDER BY delivered_revenue DESC,sales.restaurant_id LIMIT {plan.limit}"""
+        polarity = plan.metric.split('_')[1]
+        count = polarity + "_review_count"
+        sentiment = f"SUM(CASE WHEN is_valid_sentiment AND UPPER(overall_sentiment)='{polarity.upper()}' THEN 1 ELSE 0 END)"
+        grain = "DATE_TRUNC('month',order_date)" if plan.dimension == "month" else "restaurant_id"
+        rgrain = grain.replace("order_date", "review_date")
+        alias = "period" if plan.dimension == "month" else "restaurant_id"
+        sort = count + " DESC NULLS LAST," + alias if plan.dimension == "month" and plan.ranking else alias if plan.dimension == "month" else "delivered_revenue DESC NULLS LAST," + count + "_rate DESC NULLS LAST,restaurant_id"
+        if plan.dimension == "month":
+            return f"""WITH sales AS (SELECT restaurant_id,{grain} AS period,SUM({delivered}) AS delivered_revenue FROM {tables['orders']} WHERE {ow} GROUP BY restaurant_id,{grain}),
+            feedback AS (SELECT restaurant_id,{rgrain} AS period,{sentiment} AS {count},SUM(CASE WHEN is_valid_sentiment THEN 1 ELSE 0 END) AS eligible_review_count FROM {tables['reviews']} WHERE {rw} GROUP BY restaurant_id,{rgrain})
+            SELECT COALESCE(sales.period,feedback.period) AS period,SUM(sales.delivered_revenue) AS delivered_revenue,SUM(feedback.{count}) AS {count},SUM(feedback.{count})*1.0/NULLIF(SUM(feedback.eligible_review_count),0) AS {count}_rate
+            FROM sales FULL OUTER JOIN feedback ON sales.restaurant_id=feedback.restaurant_id AND sales.period=feedback.period
+            GROUP BY COALESCE(sales.period,feedback.period) ORDER BY {sort} LIMIT {plan.limit}"""
+        # Aggregate each domain independently. FULL JOIN keeps missing-domain periods NULL.
+        return f"""WITH sales AS (SELECT {grain} AS {alias},MAX(restaurant_name) AS restaurant_name,SUM({delivered}) AS delivered_revenue FROM {tables['orders']} WHERE {ow} GROUP BY {grain}),
+        feedback AS (SELECT {rgrain} AS {alias},MAX(restaurant_name) AS restaurant_name,{sentiment} AS {count},SUM(CASE WHEN is_valid_sentiment THEN 1 ELSE 0 END) AS eligible_review_count FROM {tables['reviews']} WHERE {rw} GROUP BY {rgrain})
+        SELECT COALESCE(sales.{alias},feedback.{alias}) AS {alias},COALESCE(sales.restaurant_name,feedback.restaurant_name) AS restaurant_name,sales.delivered_revenue,feedback.{count},feedback.{count}*1.0/NULLIF(feedback.eligible_review_count,0) AS {count}_rate
+        FROM sales FULL OUTER JOIN feedback ON sales.{alias}=feedback.{alias}
+        ORDER BY {sort} LIMIT {plan.limit}"""
     expr = expressions[plan.metric]
     group = ""
     prefix = ""
@@ -208,6 +230,18 @@ def verify_scope(statement, plan, dialect, tables):
     tree = parse_select(statement, dialect)
     columns = {c.name.lower() for c in tree.find_all(exp.Column)}
     literals = {str(n.this).upper() for n in tree.find_all(exp.Literal)}
+    if plan.dimension == "month":
+        truncations = list(tree.find_all(exp.DateTrunc, exp.TimestampTrunc))
+        if not truncations or any(getattr(n.args.get('unit'), 'name', '').casefold() != 'month' for n in truncations):
+            raise ValueError("aggregation_grain")
+    for polarity in ("positive", "negative", "neutral"):
+        if polarity in plan.metric and not ({"is_valid_sentiment", "overall_sentiment"} <= columns and polarity.upper() in literals):
+            raise ValueError("sentiment_definition")
+    required = {"period"} if plan.dimension in {"month", "day"} else {"restaurant_id", "restaurant_name"} if plan.dimension == "restaurant" else set()
+    if not plan.metric.startswith("latest_"):
+        required |= {"delivered_revenue", plan.metric.split('_')[1] + "_review_count"} if plan.metric.startswith("sales_") else {plan.metric}
+    if not required <= set(tree.named_selects):
+        raise ValueError("result_columns")
     if plan.metric in {"negative_review_count", "sales_negative_reviews"} and not (
         {"is_valid_sentiment", "overall_sentiment"} <= columns and "NEGATIVE" in literals
     ):
@@ -262,12 +296,14 @@ def answer_sql(question, plan, gateway_factory=None):
 def _answer_sql(question, plan, backend, gateway_factory):
     started = time.perf_counter()
     attempts = []
+    model_seconds = 0.0
     with analytical_connection(backend) as (conn, dialect, tables):
         schema = {tables["orders"]: ORDER_COLUMNS, tables["reviews"]: REVIEW_COLUMNS}
-        if plan.metric != "sales_negative_reviews":
+        if plan.metric not in {"sales_negative_reviews", "sales_positive_reviews", "sales_neutral_reviews"}:
             review = plan.metric in {
                 "negative_review_count",
                 "positive_review_count",
+                "neutral_review_count",
                 "negative_review_rate",
                 "review_count",
                 "average_rating_10",
@@ -287,6 +323,9 @@ def _answer_sql(question, plan, backend, gateway_factory):
             "generated": False,
             "execution_mode": "VERIFIED_ANALYTICS_FALLBACK",
             "validation_status": "PASS",
+            "semantic_verification": "PASS",
+            "execution_status": "PASS",
+            "answer_validation": "deterministic rendering of verified rows",
             "backend": backend,
             "attempts": attempts,
             "tables_used": [],
@@ -326,6 +365,8 @@ def _answer_sql(question, plan, backend, gateway_factory):
             )
             for number in range(2):
                 statement = None
+                failed_stage = "sql_generation"
+                generation_started = time.perf_counter()
                 try:
                     with gateway_factory() as gateway:
                         raw, usage = gateway.generate(
@@ -335,12 +376,16 @@ def _answer_sql(question, plan, backend, gateway_factory):
                             prompt_version="cross_sql_v2",
                             max_new_tokens=500,
                             component="cross_analysis_text_to_sql",
-                            timeout_seconds=150,
+                            timeout_seconds=20,
                         )
+                    model_seconds += time.perf_counter() - generation_started
                     draft = CrossSQLDraft.model_validate(raw)
+                    failed_stage = "sql_validation"
                     statement, used = validate_analytical_sql(draft.sql, schema, dialect=dialect)
                     verify_scope(statement, plan, dialect, tables)
+                    failed_stage = "sql_execution"
                     actual = execute(conn, statement, dialect)
+                    failed_stage = "semantic_validation"
                     if not same_results(actual, expected):
                         raise ValueError("result_shape_or_semantic_mismatch")
                     attempts.append({"attempt": number + 1, "status": "PASS"})
@@ -386,6 +431,8 @@ def _answer_sql(question, plan, backend, gateway_factory):
                             "revenue_definition",
                             "wildcard_select",
                             "cast_type",
+                            "aggregation_grain",
+                            "result_columns",
                         }
                         else "query_rejected"
                     )
@@ -398,9 +445,12 @@ def _answer_sql(question, plan, backend, gateway_factory):
                             "status": "REJECTED",
                             "reason": reason,
                             "error_category": type(error).__name__,
+                            "failed_stage": failed_stage,
                             "validated_sql": statement,
                         }
                     )
+                    if isinstance(error, requests.RequestException):
+                        break  # Do not repeat a timed-out model request before returning safe fallback.
                     user += (
                         "\nPrevious rejection: "
                         + reason
@@ -424,6 +474,13 @@ def _answer_sql(question, plan, backend, gateway_factory):
                 dialect,
             )[0]
         )
+        from src.sales.queries import vietnam_today
+
+        latest = freshness.get("latest_order_business_date")
+        freshness["future_business_date_warning"] = bool(latest and str(latest)[:10] > str(vietnam_today()))
+        details["stage_latency_seconds"] = {"qwen_successful_generation": model_seconds, "total": time.perf_counter() - started}
+        details["result_columns"] = list(answer_rows[0]) if answer_rows else []
+        details["empty_result"] = "NO_MATCHING_REFERENCE_ROWS" if not answer_rows else None
         return {
             "rows": answer_rows,
             "sql_details": details,

@@ -9,7 +9,10 @@ _active = ContextVar("ai_stage_timings", default=None)
 
 
 @contextmanager
-def capture():
+def capture(*, reuse=False):
+    if reuse and _active.get() is not None:
+        yield _active.get()
+        return
     values = {}
     token = _active.set(values)
     try:

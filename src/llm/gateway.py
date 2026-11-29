@@ -156,7 +156,7 @@ class LLMGateway:
                 "cache_prompt": False,
             }
             if response_schema is not None:
-                payload["response_format"] = {"type": "json_schema", "schema": response_schema}
+                payload["response_format"] = {"type": "json_schema", "json_schema": {"name": "foody_response", "strict": True, "schema": response_schema}}
             for attempt in range(retries + 1):
                 try:
                     response = self.session.post(
@@ -172,6 +172,8 @@ class LLMGateway:
             if audit_sink is not None:
                 audit_sink.append({"raw_output": raw})
             usage = data.get("usage", {})
+            if data["choices"][0].get("finish_reason") == "length":
+                raise ValueError("truncated_answer")
             if response_schema is None:
                 if not isinstance(raw, str) or not raw.strip():
                     raise ValueError("empty_answer")

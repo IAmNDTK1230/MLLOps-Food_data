@@ -141,8 +141,11 @@ def test_dashboard_uses_current_cross_counter_and_backend_gauges():
     assert panels[12]["targets"][0]["expr"] == 'sum(cross_analysis_requests_total{job="foody-api"})'
     for key in (23, 24, 27, 38):
         assert '{job="foody-api"}' in panels[key]["targets"][0]["expr"]
-    for key in (4, 5, 6, 7, 16, 21):
-        assert all("vector(0)" not in t["expr"] for t in panels[key]["targets"])
+    # Submission owner explicitly requested removal of every currently empty
+    # panel, while the collectors themselves remain registered and testable.
+    removed = {4, 5, 6, 7, 11, 13, 15, 16, 18, 21, 36, 39}
+    assert removed.isdisjoint(panels)
+    assert len(panels) == 21
 
 
 def test_requested_placeholder_preserves_chat_key_and_limit():

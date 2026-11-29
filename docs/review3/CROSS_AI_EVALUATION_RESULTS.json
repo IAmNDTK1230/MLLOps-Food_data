@@ -1,0 +1,5123 @@
+{
+  "summary": {
+    "scope": "FIXTURE_ONLY; forced model rejection, NOT Qwen model accuracy or live warehouse acceptance",
+    "questions": 46,
+    "executions": 92,
+    "intent_accuracy": 1.0,
+    "sql_result_accuracy": 1.0,
+    "semantic_mismatch_rate": 0.0,
+    "answer_numeric_coverage": 1.0,
+    "fallback_rate": 1.0,
+    "sentiment_case_accuracy": 1.0,
+    "top_n_accuracy": 1.0,
+    "p50_ms": 23.131600000851904,
+    "p95_ms": 41.127600001345854,
+    "errors": {},
+    "qwen_model_accuracy": null,
+    "live_warehouse_accuracy": null
+  },
+  "cases": [
+    {
+      "case_id": "G01",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G01",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 47.669800000221585,
+      "request_id": "1fb477b95d4149538e5cd0953feb71a1"
+    },
+    {
+      "case_id": "G01",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G01",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 25.038300000232994,
+      "request_id": "50dc9082d1b045388da748ed02ae6bf3"
+    },
+    {
+      "case_id": "G02",
+      "entry": "sales",
+      "question": "5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G02",
+        "question": "5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.96539999890956,
+      "request_id": "67b1be99445e4a1d9011f01e2b3c9301"
+    },
+    {
+      "case_id": "G02",
+      "entry": "cross",
+      "question": "5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G02",
+        "question": "5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.317700000101468,
+      "request_id": "56102a3a44d843a8ba60462de008fef4"
+    },
+    {
+      "case_id": "G03",
+      "entry": "sales",
+      "question": "top 3 tháng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G03",
+        "question": "top 3 tháng doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 17.943500000910717,
+      "request_id": "383c0e3f9ca74336b45b89cd4b36ee20"
+    },
+    {
+      "case_id": "G03",
+      "entry": "cross",
+      "question": "top 3 tháng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G03",
+        "question": "top 3 tháng doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.562799999926938,
+      "request_id": "323665f62ba1427db9e210e0eb6246d7"
+    },
+    {
+      "case_id": "G04",
+      "entry": "sales",
+      "question": "top 1 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G04",
+        "question": "top 1 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.39730000028794,
+      "request_id": "52922073115741f2add2f428b7b98ce0"
+    },
+    {
+      "case_id": "G04",
+      "entry": "cross",
+      "question": "top 1 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G04",
+        "question": "top 1 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 42.80040000048757,
+      "request_id": "60467036a4ee450da62371bc4c13fa06"
+    },
+    {
+      "case_id": "G05",
+      "entry": "sales",
+      "question": "top 2 tháng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G05",
+        "question": "top 2 tháng doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.509499999709078,
+      "request_id": "a7cc9248db64471ba786b6ed257a20df"
+    },
+    {
+      "case_id": "G05",
+      "entry": "cross",
+      "question": "top 2 tháng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G05",
+        "question": "top 2 tháng doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.131899998683366,
+      "request_id": "d0ab3d4ee063466da3b33cd600e20d5a"
+    },
+    {
+      "case_id": "G06",
+      "entry": "sales",
+      "question": "5 tháng có doanh thu cao nhất của AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G06",
+        "question": "5 tháng có doanh thu cao nhất của AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 17.50260000153503,
+      "request_id": "c72f528f81ef40fd99e5ff0d4c14150d"
+    },
+    {
+      "case_id": "G06",
+      "entry": "cross",
+      "question": "5 tháng có doanh thu cao nhất của AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G06",
+        "question": "5 tháng có doanh thu cao nhất của AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.34780000030878,
+      "request_id": "f8d02d8490aa4fc5906a256f767b1708"
+    },
+    {
+      "case_id": "G07",
+      "entry": "sales",
+      "question": "top 3 tháng doanh thu cao nhất AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G07",
+        "question": "top 3 tháng doanh thu cao nhất AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 21.299899999576155,
+      "request_id": "e22920c559274c74b0bfe681f524f663"
+    },
+    {
+      "case_id": "G07",
+      "entry": "cross",
+      "question": "top 3 tháng doanh thu cao nhất AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G07",
+        "question": "top 3 tháng doanh thu cao nhất AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 22.17910000035772,
+      "request_id": "fb2f611ae3bd42e9b9e73986e3a5c1c7"
+    },
+    {
+      "case_id": "G08",
+      "entry": "sales",
+      "question": "top 2 tháng có doanh thu cao nhất AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G08",
+        "question": "top 2 tháng có doanh thu cao nhất AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.903800000771298,
+      "request_id": "1eb85da7fe01486a83acab4d2c255acd"
+    },
+    {
+      "case_id": "G08",
+      "entry": "cross",
+      "question": "top 2 tháng có doanh thu cao nhất AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G08",
+        "question": "top 2 tháng có doanh thu cao nhất AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.834899998590117,
+      "request_id": "027f9259396243d4bbce6d331903694c"
+    },
+    {
+      "case_id": "G09",
+      "entry": "sales",
+      "question": "top 1 tháng doanh thu cao nhất của AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G09",
+        "question": "top 1 tháng doanh thu cao nhất của AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 21.647600000505918,
+      "request_id": "5938567c3f524f1e869e0a336f33a36a"
+    },
+    {
+      "case_id": "G09",
+      "entry": "cross",
+      "question": "top 1 tháng doanh thu cao nhất của AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G09",
+        "question": "top 1 tháng doanh thu cao nhất của AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.656599999711034,
+      "request_id": "6a19335a3651410ab28bcab4ae7987b2"
+    },
+    {
+      "case_id": "G10",
+      "entry": "sales",
+      "question": "top 5 tháng doanh thu cao nhất nhà hàng 1803",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G10",
+        "question": "top 5 tháng doanh thu cao nhất nhà hàng 1803",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.888399999923422,
+      "request_id": "24ccec54af344b77a5d9f76e07bdce81"
+    },
+    {
+      "case_id": "G10",
+      "entry": "cross",
+      "question": "top 5 tháng doanh thu cao nhất nhà hàng 1803",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G10",
+        "question": "top 5 tháng doanh thu cao nhất nhà hàng 1803",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 21.281299999827752,
+      "request_id": "c05a338ebfba42418e52fa3330fbcc63"
+    },
+    {
+      "case_id": "G11",
+      "entry": "sales",
+      "question": "top 5 cửa hàng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G11",
+        "question": "top 5 cửa hàng có doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 17.914399999426678,
+      "request_id": "34eda6f7062e4b3a8fc6d2de632074b5"
+    },
+    {
+      "case_id": "G11",
+      "entry": "cross",
+      "question": "top 5 cửa hàng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G11",
+        "question": "top 5 cửa hàng có doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.044000000780215,
+      "request_id": "f39026ab528449e4bd4ab0acce268552"
+    },
+    {
+      "case_id": "G12",
+      "entry": "sales",
+      "question": "5 cửa hàng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G12",
+        "question": "5 cửa hàng doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.060299998978735,
+      "request_id": "2949e13c8df4445eb2f7f4b6325f6c87"
+    },
+    {
+      "case_id": "G12",
+      "entry": "cross",
+      "question": "5 cửa hàng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G12",
+        "question": "5 cửa hàng doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.0294999993057,
+      "request_id": "0f8294e807484d478b5e5d3608ff1720"
+    },
+    {
+      "case_id": "G13",
+      "entry": "sales",
+      "question": "top 3 nhà hàng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G13",
+        "question": "top 3 nhà hàng doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 17.51269999840588,
+      "request_id": "ce383def6875475194b8e334f1d25a82"
+    },
+    {
+      "case_id": "G13",
+      "entry": "cross",
+      "question": "top 3 nhà hàng doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G13",
+        "question": "top 3 nhà hàng doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        },
+        {
+          "restaurant_id": "145",
+          "delivered_revenue": 525.0,
+          "restaurant_name": "Beta Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        },
+        {
+          "restaurant_id": "145",
+          "restaurant_name": "Beta Cafe",
+          "delivered_revenue": 525.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.564899999750196,
+      "request_id": "3e52aaa1446948b3a3f0559776cd12f2"
+    },
+    {
+      "case_id": "G14",
+      "entry": "sales",
+      "question": "top 2 chi nhánh doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G14",
+        "question": "top 2 chi nhánh doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.336799999815412,
+      "request_id": "f114849b56ae422ca209051e855da1b4"
+    },
+    {
+      "case_id": "G14",
+      "entry": "cross",
+      "question": "top 2 chi nhánh doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G14",
+        "question": "top 2 chi nhánh doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "restaurant_id": "2642",
+          "delivered_revenue": 600.0,
+          "restaurant_name": "Gamma Cafe"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        },
+        {
+          "restaurant_id": "2642",
+          "restaurant_name": "Gamma Cafe",
+          "delivered_revenue": 600.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.522200000210432,
+      "request_id": "a5a178a1634143069aa44d9faa62147b"
+    },
+    {
+      "case_id": "G15",
+      "entry": "sales",
+      "question": "top 1 nhà hàng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G15",
+        "question": "top 1 nhà hàng có doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 21.004799998991075,
+      "request_id": "1f0433edbb1f44fb96096d8339ec0c2a"
+    },
+    {
+      "case_id": "G15",
+      "entry": "cross",
+      "question": "top 1 nhà hàng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G15",
+        "question": "top 1 nhà hàng có doanh thu cao nhất",
+        "dimension": "restaurant",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "restaurant_id": "1803",
+          "delivered_revenue": 750.0,
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "actual_rows": [
+        {
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture",
+          "delivered_revenue": 750.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.699899999977788,
+      "request_id": "4abbc380158d4fc4bbc5802b5dd3775b"
+    },
+    {
+      "case_id": "G16",
+      "entry": "sales",
+      "question": "tháng có review tích cực nhiều nhất có doanh thu là bao nhiêu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G16",
+        "question": "tháng có review tích cực nhiều nhất có doanh thu là bao nhiêu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 30.357999999978347,
+      "request_id": "e383cf2523c943679811ad28360608d4"
+    },
+    {
+      "case_id": "G16",
+      "entry": "cross",
+      "question": "tháng có review tích cực nhiều nhất có doanh thu là bao nhiêu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G16",
+        "question": "tháng có review tích cực nhiều nhất có doanh thu là bao nhiêu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.85920000053011,
+      "request_id": "3e5a7b43b2eb449c91c67f88bb80789f"
+    },
+    {
+      "case_id": "G17",
+      "entry": "sales",
+      "question": "tháng nào có nhiều review tích cực nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G17",
+        "question": "tháng nào có nhiều review tích cực nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 38.43129999950179,
+      "request_id": "c4ba88af53224ab5a9b12af46f5d493b"
+    },
+    {
+      "case_id": "G17",
+      "entry": "cross",
+      "question": "tháng nào có nhiều review tích cực nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G17",
+        "question": "tháng nào có nhiều review tích cực nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.53530000135652,
+      "request_id": "caf226151fde4546a5fc14a5d864bcbe"
+    },
+    {
+      "case_id": "G18",
+      "entry": "sales",
+      "question": "top 2 tháng có doanh thu và nhiều review tích cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G18",
+        "question": "top 2 tháng có doanh thu và nhiều review tích cực nhất",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 33.73520000059216,
+      "request_id": "f84cf4e2c0984cf3a5346195bc56e915"
+    },
+    {
+      "case_id": "G18",
+      "entry": "cross",
+      "question": "top 2 tháng có doanh thu và nhiều review tích cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G18",
+        "question": "top 2 tháng có doanh thu và nhiều review tích cực nhất",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.9781000004441,
+      "request_id": "31718f3a967b4f89a2377bd04fb5f9f8"
+    },
+    {
+      "case_id": "G19",
+      "entry": "sales",
+      "question": "top 3 tháng review tích cực nhiều nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G19",
+        "question": "top 3 tháng review tích cực nhiều nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 33.9838999989297,
+      "request_id": "a5d1239af6e34f30a700dfc83f247c39"
+    },
+    {
+      "case_id": "G19",
+      "entry": "cross",
+      "question": "top 3 tháng review tích cực nhiều nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G19",
+        "question": "top 3 tháng review tích cực nhiều nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.8077000000776,
+      "request_id": "88efbf219c364642bd7d9eb05a96e363"
+    },
+    {
+      "case_id": "G20",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu và nhiều review tích cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G20",
+        "question": "top 5 tháng có doanh thu và nhiều review tích cực nhất",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 40.15789999903063,
+      "request_id": "742b4bfea79a439f8080591f31a453ab"
+    },
+    {
+      "case_id": "G20",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu và nhiều review tích cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G20",
+        "question": "top 5 tháng có doanh thu và nhiều review tích cực nhất",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 40.17799999928684,
+      "request_id": "a4d6844e036d4506b777484b27878952"
+    },
+    {
+      "case_id": "G21",
+      "entry": "sales",
+      "question": "tháng có review tiêu cực nhiều nhất có doanh thu là bao nhiêu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G21",
+        "question": "tháng có review tiêu cực nhiều nhất có doanh thu là bao nhiêu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 39.30459999901359,
+      "request_id": "a29732941f074d339570186a98ef9058"
+    },
+    {
+      "case_id": "G21",
+      "entry": "cross",
+      "question": "tháng có review tiêu cực nhiều nhất có doanh thu là bao nhiêu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G21",
+        "question": "tháng có review tiêu cực nhiều nhất có doanh thu là bao nhiêu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 38.615700001173536,
+      "request_id": "c3a0f9ab5d5b432b8a0bc75544caeff5"
+    },
+    {
+      "case_id": "G22",
+      "entry": "sales",
+      "question": "tháng nào có nhiều review tiêu cực nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G22",
+        "question": "tháng nào có nhiều review tiêu cực nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.87449999940873,
+      "request_id": "1ac17bbaba88474a966028f3551535cc"
+    },
+    {
+      "case_id": "G22",
+      "entry": "cross",
+      "question": "tháng nào có nhiều review tiêu cực nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G22",
+        "question": "tháng nào có nhiều review tiêu cực nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 1,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 42.30660000030184,
+      "request_id": "9a54fc7f99c846178a41e0a45a6d46ab"
+    },
+    {
+      "case_id": "G23",
+      "entry": "sales",
+      "question": "top 2 tháng có doanh thu và nhiều review tiêu cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G23",
+        "question": "top 2 tháng có doanh thu và nhiều review tiêu cực nhất",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 38.74779999932798,
+      "request_id": "930fd701126a4f2d90e75686e1f7f6e0"
+    },
+    {
+      "case_id": "G23",
+      "entry": "cross",
+      "question": "top 2 tháng có doanh thu và nhiều review tiêu cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G23",
+        "question": "top 2 tháng có doanh thu và nhiều review tiêu cực nhất",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 2,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.09040000062669,
+      "request_id": "a129e9b1e2bc44f5be097aba723408fe"
+    },
+    {
+      "case_id": "G24",
+      "entry": "sales",
+      "question": "top 3 tháng review tiêu cực nhiều nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G24",
+        "question": "top 3 tháng review tiêu cực nhiều nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 37.84520000044722,
+      "request_id": "64b92fe544064ae89a76068ba308cc50"
+    },
+    {
+      "case_id": "G24",
+      "entry": "cross",
+      "question": "top 3 tháng review tiêu cực nhiều nhất và doanh thu",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G24",
+        "question": "top 3 tháng review tiêu cực nhiều nhất và doanh thu",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 3,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 31.654700000217417,
+      "request_id": "be1f03610c4b4813b5bf6b6f031c0361"
+    },
+    {
+      "case_id": "G25",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu và nhiều review tiêu cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G25",
+        "question": "top 5 tháng có doanh thu và nhiều review tiêu cực nhất",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.21440000056464,
+      "request_id": "9ac9b2e7c400461697ad808c0f7a3424"
+    },
+    {
+      "case_id": "G25",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu và nhiều review tiêu cực nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G25",
+        "question": "top 5 tháng có doanh thu và nhiều review tiêu cực nhất",
+        "dimension": "month",
+        "metric": "sales_negative_reviews",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "negative_review_count": 3,
+          "negative_review_count_rate": 0.75
+        },
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "negative_review_count": 2,
+          "negative_review_count_rate": 0.2857142857142857
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "negative_review_count": 0,
+          "negative_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.07269999863638,
+      "request_id": "be95508b7dc84b798885fd7891a3bc98"
+    },
+    {
+      "case_id": "G26",
+      "entry": "sales",
+      "question": "doanh thu từng tháng của AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G26",
+        "question": "doanh thu từng tháng của AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.897899999501533,
+      "request_id": "ffa5a6cd22c3445b99fa6c530267bbc8"
+    },
+    {
+      "case_id": "G26",
+      "entry": "cross",
+      "question": "doanh thu từng tháng của AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G26",
+        "question": "doanh thu từng tháng của AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.5097999987629,
+      "request_id": "86203f835d1747b49e6f739d105267c3"
+    },
+    {
+      "case_id": "G27",
+      "entry": "sales",
+      "question": "doanh thu theo tháng AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G27",
+        "question": "doanh thu theo tháng AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.967399999586632,
+      "request_id": "7e3c3e589355425c812441f0a1b0465c"
+    },
+    {
+      "case_id": "G27",
+      "entry": "cross",
+      "question": "doanh thu theo tháng AZ tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G27",
+        "question": "doanh thu theo tháng AZ tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 22.269900000537746,
+      "request_id": "9e8a5b0ad2e9457dbfb434977b67634e"
+    },
+    {
+      "case_id": "G28",
+      "entry": "sales",
+      "question": "doanh thu mỗi tháng AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G28",
+        "question": "doanh thu mỗi tháng AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.42239999859885,
+      "request_id": "2b076a5134564d2d9c95f426a604350f"
+    },
+    {
+      "case_id": "G28",
+      "entry": "cross",
+      "question": "doanh thu mỗi tháng AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G28",
+        "question": "doanh thu mỗi tháng AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 21.836799998709466,
+      "request_id": "700dca17141e47699830547b5191f2bc"
+    },
+    {
+      "case_id": "G29",
+      "entry": "sales",
+      "question": "monthly revenue AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G29",
+        "question": "monthly revenue AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.19280000058643,
+      "request_id": "0a84dd8fad004d348453285f7a4c34e1"
+    },
+    {
+      "case_id": "G29",
+      "entry": "cross",
+      "question": "monthly revenue AZ Tea",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G29",
+        "question": "monthly revenue AZ Tea",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 37.55830000045535,
+      "request_id": "32b0c8c1ee0147ceb520d44f4b1f5f36"
+    },
+    {
+      "case_id": "G30",
+      "entry": "sales",
+      "question": "doanh thu từng tháng nhà hàng 1803",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G30",
+        "question": "doanh thu từng tháng nhà hàng 1803",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.624100001441548,
+      "request_id": "6f788518277e4073b2abce3c7d47d9cf"
+    },
+    {
+      "case_id": "G30",
+      "entry": "cross",
+      "question": "doanh thu từng tháng nhà hàng 1803",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G30",
+        "question": "doanh thu từng tháng nhà hàng 1803",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [
+          "1803"
+        ],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 300.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 400.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 50.0,
+          "restaurant_id": "1803",
+          "restaurant_name": "AZ Tea - Fixture"
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.230899999660323,
+      "request_id": "9a3c7117703548efa40b5583168e8263"
+    },
+    {
+      "case_id": "G31",
+      "entry": "sales",
+      "question": "so sánh doanh thu và số review tích cực theo tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G31",
+        "question": "so sánh doanh thu và số review tích cực theo tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 31.988900000214926,
+      "request_id": "888f08fd81664aacbfac5b9ea1f19482"
+    },
+    {
+      "case_id": "G31",
+      "entry": "cross",
+      "question": "so sánh doanh thu và số review tích cực theo tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G31",
+        "question": "so sánh doanh thu và số review tích cực theo tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 35.29229999912786,
+      "request_id": "b9a74a00a9704b44bb5564dc8229c013"
+    },
+    {
+      "case_id": "G32",
+      "entry": "sales",
+      "question": "doanh thu và đánh giá tích cực từng tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G32",
+        "question": "doanh thu và đánh giá tích cực từng tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 33.721400001013535,
+      "request_id": "0de30026494b4735af0b791581c42fb7"
+    },
+    {
+      "case_id": "G32",
+      "entry": "cross",
+      "question": "doanh thu và đánh giá tích cực từng tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G32",
+        "question": "doanh thu và đánh giá tích cực từng tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 41.127600001345854,
+      "request_id": "933f0c8864594ed6aa9e601f805b802f"
+    },
+    {
+      "case_id": "G33",
+      "entry": "sales",
+      "question": "doanh thu và số review tích cực mỗi tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G33",
+        "question": "doanh thu và số review tích cực mỗi tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.9820999995718,
+      "request_id": "0af8ddedab1d4ed886c10c667c818301"
+    },
+    {
+      "case_id": "G33",
+      "entry": "cross",
+      "question": "doanh thu và số review tích cực mỗi tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G33",
+        "question": "doanh thu và số review tích cực mỗi tháng",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.95870000006107,
+      "request_id": "e18adf81b5ab4a72a2a80f29f57cec1b"
+    },
+    {
+      "case_id": "G34",
+      "entry": "sales",
+      "question": "doanh thu và review tích cực monthly",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G34",
+        "question": "doanh thu và review tích cực monthly",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.71899999931338,
+      "request_id": "dcdcf59650d540b79dd2fed77092f37f"
+    },
+    {
+      "case_id": "G34",
+      "entry": "cross",
+      "question": "doanh thu và review tích cực monthly",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G34",
+        "question": "doanh thu và review tích cực monthly",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.084500000972184,
+      "request_id": "35af06faab5b45f8bb4836d58544455c"
+    },
+    {
+      "case_id": "G35",
+      "entry": "sales",
+      "question": "so sánh doanh thu và review tích cực theo tháng toàn hệ thống",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G35",
+        "question": "so sánh doanh thu và review tích cực theo tháng toàn hệ thống",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 30.859399999826564,
+      "request_id": "47589da036ac4c1aa00e25ac1bf961cf"
+    },
+    {
+      "case_id": "G35",
+      "entry": "cross",
+      "question": "so sánh doanh thu và review tích cực theo tháng toàn hệ thống",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G35",
+        "question": "so sánh doanh thu và review tích cực theo tháng toàn hệ thống",
+        "dimension": "month",
+        "metric": "sales_positive_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "positive_review_count": 4,
+          "positive_review_count_rate": 0.5714285714285714
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "positive_review_count": 1,
+          "positive_review_count_rate": 0.25
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "positive_review_count": 0,
+          "positive_review_count_rate": 0.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.55849999914062,
+      "request_id": "51247169d24f43aab1ca361efa11cfc8"
+    },
+    {
+      "case_id": "G36",
+      "entry": "sales",
+      "question": "doanh thu và review trung lập theo tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G36",
+        "question": "doanh thu và review trung lập theo tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 31.73590000005788,
+      "request_id": "b199294a6a304d2da56c1c4339f0732f"
+    },
+    {
+      "case_id": "G36",
+      "entry": "cross",
+      "question": "doanh thu và review trung lập theo tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G36",
+        "question": "doanh thu và review trung lập theo tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 34.58439999849361,
+      "request_id": "66fc36412d404278b6385189010464e4"
+    },
+    {
+      "case_id": "G37",
+      "entry": "sales",
+      "question": "so sánh doanh thu và số review trung lập từng tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G37",
+        "question": "so sánh doanh thu và số review trung lập từng tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 39.136499999585794,
+      "request_id": "cba6e9742b1048f1b0a78389de2d4638"
+    },
+    {
+      "case_id": "G37",
+      "entry": "cross",
+      "question": "so sánh doanh thu và số review trung lập từng tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G37",
+        "question": "so sánh doanh thu và số review trung lập từng tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 56.44609999944805,
+      "request_id": "a5def25ba5c349758e7f40d7f2eeb54d"
+    },
+    {
+      "case_id": "G38",
+      "entry": "sales",
+      "question": "doanh thu và review trung lập monthly",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G38",
+        "question": "doanh thu và review trung lập monthly",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.601599999907194,
+      "request_id": "0903e811cea04f86b15dc0f215561287"
+    },
+    {
+      "case_id": "G38",
+      "entry": "cross",
+      "question": "doanh thu và review trung lập monthly",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G38",
+        "question": "doanh thu và review trung lập monthly",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 33.813100000770646,
+      "request_id": "78b37da357de4376adc43577f5d7a3a5"
+    },
+    {
+      "case_id": "G39",
+      "entry": "sales",
+      "question": "doanh thu và số review trung lập mỗi tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G39",
+        "question": "doanh thu và số review trung lập mỗi tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.47709999959625,
+      "request_id": "74b5be8d38e144ba8b63580e6a6e3e6d"
+    },
+    {
+      "case_id": "G39",
+      "entry": "cross",
+      "question": "doanh thu và số review trung lập mỗi tháng",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G39",
+        "question": "doanh thu và số review trung lập mỗi tháng",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 36.89260000101058,
+      "request_id": "e9849748e1394429bba45dc4fb05523c"
+    },
+    {
+      "case_id": "G40",
+      "entry": "sales",
+      "question": "doanh thu và review trung lập theo tháng toàn hệ thống",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G40",
+        "question": "doanh thu và review trung lập theo tháng toàn hệ thống",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 32.979499999783,
+      "request_id": "1eecbd942a014283a3fd59b0481ef922"
+    },
+    {
+      "case_id": "G40",
+      "entry": "cross",
+      "question": "doanh thu và review trung lập theo tháng toàn hệ thống",
+      "filters": [
+        "2026-01-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G40",
+        "question": "doanh thu và review trung lập theo tháng toàn hệ thống",
+        "dimension": "month",
+        "metric": "sales_neutral_reviews",
+        "ids": [],
+        "ranking": false,
+        "limit": 36,
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0,
+          "neutral_review_count": 1,
+          "neutral_review_count_rate": 0.14285714285714285
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0,
+          "neutral_review_count": 0,
+          "neutral_review_count_rate": 0.0
+        },
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0,
+          "neutral_review_count": 2,
+          "neutral_review_count_rate": 1.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 36.463000000367174,
+      "request_id": "8ad3a1ee3e034998bfc4d37f40427686"
+    },
+    {
+      "case_id": "G41",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-01-31"
+      ],
+      "expected_plan": {
+        "id": "G41",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.826599998850725,
+      "request_id": "9e6fd3bbe9ee433f961fbafa54520598"
+    },
+    {
+      "case_id": "G41",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-01-31"
+      ],
+      "expected_plan": {
+        "id": "G41",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-01-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.906199999444652,
+      "request_id": "f4dcfa33916e4b99a1f872014e4a6c7f"
+    },
+    {
+      "case_id": "G42",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-02-01",
+        "2026-02-28"
+      ],
+      "expected_plan": {
+        "id": "G42",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.18829999906302,
+      "request_id": "5466fef85f264973b67497bf5df53dd7"
+    },
+    {
+      "case_id": "G42",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-02-01",
+        "2026-02-28"
+      ],
+      "expected_plan": {
+        "id": "G42",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.301700000141864,
+      "request_id": "3ae5c07c2afe4c418512ce879ec7749b"
+    },
+    {
+      "case_id": "G43",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-03-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G43",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 19.76699999977427,
+      "request_id": "2fcb2aadd7f145eeaf560762fe0dcfc0"
+    },
+    {
+      "case_id": "G43",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-03-01",
+        "2026-03-31"
+      ],
+      "expected_plan": {
+        "id": "G43",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-03-01",
+          "delivered_revenue": 650.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.48550000108662,
+      "request_id": "a5a2970d705d4ed3921c8f71faffcfd1"
+    },
+    {
+      "case_id": "G44",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "expected_plan": {
+        "id": "G44",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "expected_rows": [],
+      "actual_rows": [],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 20.12299999842071,
+      "request_id": "600b9251ef73433498e9225d262bcc45"
+    },
+    {
+      "case_id": "G44",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2024-01-01",
+        "2024-12-31"
+      ],
+      "expected_plan": {
+        "id": "G44",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "expected_rows": [],
+      "actual_rows": [],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.750199998976314,
+      "request_id": "72dbefa074cd4a2a897f49f57b6b8f4f"
+    },
+    {
+      "case_id": "G45",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-02-28"
+      ],
+      "expected_plan": {
+        "id": "G45",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-02-28"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 26.585700001305668,
+      "request_id": "7a3aea5ac2a04ea8ad56e17054f684f3"
+    },
+    {
+      "case_id": "G45",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-01-01",
+        "2026-02-28"
+      ],
+      "expected_plan": {
+        "id": "G45",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-01-01",
+        "end": "2026-02-28"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-01-01",
+          "delivered_revenue": 800.0
+        },
+        {
+          "period": "2026-02-01",
+          "delivered_revenue": 425.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 23.993300001166062,
+      "request_id": "f18291d2bfc14f3193116d40cf850b98"
+    },
+    {
+      "case_id": "G46",
+      "entry": "sales",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-12-01",
+        "2026-12-31"
+      ],
+      "expected_plan": {
+        "id": "G46",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-12-01",
+          "delivered_revenue": 700.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-12-01",
+          "delivered_revenue": 700.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 18.87659999920288,
+      "request_id": "75993874ad97499b8f0504286289d0e3"
+    },
+    {
+      "case_id": "G46",
+      "entry": "cross",
+      "question": "top 5 tháng có doanh thu cao nhất",
+      "filters": [
+        "2026-12-01",
+        "2026-12-31"
+      ],
+      "expected_plan": {
+        "id": "G46",
+        "question": "top 5 tháng có doanh thu cao nhất",
+        "dimension": "month",
+        "metric": "delivered_revenue",
+        "ids": [],
+        "ranking": true,
+        "limit": 5,
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      },
+      "expected_rows": [
+        {
+          "period": "2026-12-01",
+          "delivered_revenue": 700.0
+        }
+      ],
+      "actual_rows": [
+        {
+          "period": "2026-12-01",
+          "delivered_revenue": 700.0
+        }
+      ],
+      "intent_correct": true,
+      "result_correct": true,
+      "answer_numeric_coverage": true,
+      "path": "VERIFIED_ANALYTICS_FALLBACK",
+      "error": null,
+      "latency_ms": 16.90699999926437,
+      "request_id": "aa31359343b444579623bfa9ab192fec"
+    }
+  ]
+}

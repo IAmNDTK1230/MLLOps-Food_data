@@ -52,6 +52,7 @@ services:
     command: python -m streamlit run app/app.py --server.address 0.0.0.0
     environment:
       QWEN_BASE_URL: http://qwen:8193
+      FOODY_AI_QWEN_STREAMING_ENABLED: ${FOODY_AI_QWEN_STREAMING_ENABLED:-false}
       FOODY_PUBLIC_REVIEW_ANALYSIS_ENABLED: ${FOODY_PUBLIC_REVIEW_ANALYSIS_ENABLED:-false}
     ports: ["${FOODY_BI_PORT:-8501}:8501"]
     volumes:
@@ -87,6 +88,7 @@ services:
       FOODY_PUBLIC_TRACKING_KEY: ${FOODY_PUBLIC_TRACKING_KEY:-}
       # Opt in only after the additive operational-table migration and legacy replay.
       FOODY_PUBLIC_REVIEW_STORAGE: ${FOODY_PUBLIC_REVIEW_STORAGE:-sqlite}
+      FOODY_AI_QWEN_STREAMING_ENABLED: ${FOODY_AI_QWEN_STREAMING_ENABLED:-false}
       FOODY_PUBLIC_REVIEW_ANALYSIS_ENABLED: ${FOODY_PUBLIC_REVIEW_ANALYSIS_ENABLED:-false}
     ports: ["127.0.0.1:${FOODY_API_PORT:-8000}:8000"]
     volumes:

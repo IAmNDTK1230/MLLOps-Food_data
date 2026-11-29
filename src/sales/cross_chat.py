@@ -15,6 +15,7 @@ from src.sales.cross_validation import number as number
 from src.sales.cross_validation import validate_text
 from src.sales.queries import vietnam_today
 from src.sales.semantic_plan import plain
+from src.sales.trace import traced
 
 PROMPT_VERSION = "cross_chat_v4_semantic_contract"
 NATIVE_NAMES = {
@@ -445,6 +446,7 @@ def render_declared_citations(raw):
     return result
 
 
+@traced("cross")
 def analyze_chat(
     conn,
     question,
@@ -456,6 +458,10 @@ def analyze_chat(
     gateway_factory=None,
     force_validation_failure=False,
 ):
+    from src.sales import general_service
+
+    if general_service.enabled():
+        return general_service.answer(conn,question,selected_id=selected_id,start=start,end=end)
     from src.sales.cross_hybrid import dispatch
 
     return dispatch(

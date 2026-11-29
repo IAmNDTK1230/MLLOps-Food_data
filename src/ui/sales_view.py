@@ -181,7 +181,7 @@ def normalize_sales_result(result):
         if status == "no_data"
         else "Deterministic fallback"
         if mode == "DETERMINISTIC_FALLBACK"
-        else "Verified by SQL"
+        else "SQL executed; semantic check " + str(details.get("semantic_verification", "not reported"))
     )
     source_rows = result.get("display_rows") or []
     intent = analysis.get("intent") or plan.get("intent")
@@ -369,6 +369,8 @@ def normalize_sales_result(result):
         or ("verified SQL result" if accepted else "not executed"),
         "query_plan": plan,
         "semantic_verification": details.get("semantic_verification"),
+        "request_id": result.get("request_id"),
+        "data_freshness": result.get("data_freshness") or {},
         "generation_attempt_count": details.get("generation_attempt_count"),
     }
     return SalesRenderModel(
@@ -391,7 +393,11 @@ def normalize_sales_result(result):
 def show_sales_result(result):
     view = result if isinstance(result, SalesRenderModel) else normalize_sales_result(result)
     tone = "warn" if view.status not in {"ok", "no_data"} else "info"
-    answer_card("Verified Analysis", view.answer, view.answer_badge, tone)
+    answer_card("Sales Analysis", view.answer, view.answer_badge, tone)
+    if view.technical.get("request_id"):
+        st.caption("Request ID: " + view.technical["request_id"])
+    if view.technical.get("data_freshness", {}).get("future_business_date_warning"):
+        st.warning("Nguồn có ngày kinh doanh sau ngày hiện tại. Ngày kinh doanh khác thời điểm cập nhật/ingestion; kết quả vẫn theo bộ lọc đang chọn.")
     if view.kpis:
         primary = [
             (label, value)
@@ -479,14 +485,18 @@ def sql_presentation(result):
                 ("Validated", "cyan"),
                 ("Read-only", "muted"),
                 ("Executed", "info"),
-                ("Verified", "good"),
+                ("Semantic: " + str(details.get("semantic_verification", "NOT_REPORTED")), "good" if details.get("semantic_verification") == "PASS" else "warn"),
             ],
             None,
         )
+    if mode in {"VERIFIED_ANALYTICS_FALLBACK", "VERIFIED_SQL_LOOKUP"} and sql:
+        return (sql, mode, [("Reference SQL", "muted"), ("Executed: " + str(details.get("execution_status", "NOT_REPORTED")), "info"),
+                            ("Semantic: " + str(details.get("semantic_verification", "NOT_REPORTED")), "muted")],
+                "Result verified against the declared reference contract; this is not Qwen-generated SQL.")
     if mode == "DETERMINISTIC_FALLBACK":
         chips = [("Predefined query", "muted")]
         if status in {"ok", "no_data"}:
-            chips.extend([("Executed", "good"), ("Verified", "good")])
+            chips.extend([("Executed", "good"), ("Semantic: " + str(details.get("semantic_verification", "NOT_REPORTED")), "muted")])
         return (
             None,
             mode,
@@ -681,6 +691,7 @@ def _performance_table(rows):
 
 
 def _ask_sql(restaurant_id, *, key_prefix=""):
+    from src.sales.dimensional import matches
     from src.sales.router import route_question
     from src.sales.service import answer_question
     from src.warehouse.loader import connection
@@ -698,7 +709,7 @@ def _ask_sql(restaurant_id, *, key_prefix=""):
         st.session_state.pop(key_prefix + "_sales_result", None)
         if not question.strip():
             empty_state("Enter a sales question to continue")
-        elif route_question(question) != "SALES_SQL":
+        elif route_question(question) != "SALES_SQL" and not matches(question):
             st.info(
                 "Ask about revenue or orders here. Customer feedback belongs in Review Intelligence."
             )

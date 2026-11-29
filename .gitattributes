@@ -1,0 +1,7 @@
+# Preserve exact frozen evidence hashes across Windows/Linux checkouts.
+src/sales/general_sql.py -text whitespace=cr-at-eol,-blank-at-eof
+reports/analytics_generalization/frozen_tasks.json -text whitespace=cr-at-eol,-blank-at-eof
+reports/analytics_generalization/heldout_addendum.json -text whitespace=cr-at-eol,-blank-at-eof
+reports/analytics_generalization/dynamic_results.jsonl -text whitespace=cr-at-eol,-blank-at-eof
+reports/analytics_generalization/evaluation_manifest.json -text whitespace=cr-at-eol,-blank-at-eof
+reports/analytics_generalization/summary.json -text whitespace=cr-at-eol,-blank-at-eof

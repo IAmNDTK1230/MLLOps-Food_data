@@ -4,6 +4,7 @@ import re
 from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 
+from src.monitoring.ai_timing import stage
 from src.sales.semantic_plan import next_month, parse_time_scope, plain
 
 
@@ -25,9 +26,21 @@ class AnalyticalRoute:
     follow_up: bool = False
 
     def as_dict(self):
-        return asdict(self)
+        result = asdict(self)
+        result.update(intent=("TOP_N_MONTHS" if self.dimension == "month" else "TOP_N_RESTAURANTS") if self.ranking else self.route,
+                      sentiment="positive" if "positive" in self.metric else "negative" if "negative" in self.metric else "neutral" if "neutral" in self.metric else None,
+                      aggregation_dimension=self.dimension, time_granularity=self.dimension,
+                      source_scope="restaurant" if self.restaurant_ids else "system",
+                      join_grain=["restaurant_id", "month"] if self.route == "cross_analysis" and self.dimension == "month" else ["restaurant_id"] if self.route == "cross_analysis" else None,
+                      date_range_start=self.start_date, date_range_end=self.end_date,
+                      top_n=self.limit if self.ranking else None,
+                      order_direction="descending" if self.ranking else "chronological",
+                      confidence="RULE_BASED_NOT_A_PROBABILITY",
+                      ambiguity_state="high_rate_threshold_unspecified" if self.metric == "sales_negative_reviews" and self.dimension == "restaurant" else "resolved")
+        return result
 
 
+@stage("intent_parsing")
 def route_cross(
     question, catalog, *, selected_id=None, start=None, end=None, state=None, today=None
 ):
@@ -37,14 +50,16 @@ def route_cross(
         raise ValueError(
             "Câu hỏi yêu cầu thao tác không được phép; chỉ hỗ trợ phân tích đọc dữ liệu."
         )
-    today = today or date.today()
+    from src.sales.queries import vietnam_today
+
+    today = today or vietnam_today()
     state = state or {}
     q = plain(question)
     if not q.strip() or len(q) > 2000:
         raise ValueError("Câu hỏi cần từ 1 đến 2.000 ký tự.")
     follow = bool(
         re.match(r"con |vay |what about|and |chu yeu ho|what are (?:its|their)", q)
-        or re.search(r"nha hang do|cung thang|thang do", q)
+        or re.search(r"\b(?:nha hang do|cung thang|thang do)\b", q)
     )
     ids = []
     for r in catalog:
@@ -70,11 +85,11 @@ def route_cross(
     ranking = bool(
         re.search(r"nhieu.+nhat|cao.+nhat|lon.+nhat|most |highest|greatest|top\s*\d+", q)
     )
-    month = bool(re.search(r"\bthang nao|which month|theo thang|monthly", q))
+    month = bool(re.search(r"\bthang (?:nao|co)|which month|theo thang|tung thang|moi thang|monthly|(?:top\s*)?\d+\s+thang\b", q))
     restaurant = bool(
-        re.search(r"nha hang nao|quan nao|which restaurant|top\s*\d+.*(?:restaurant|nha hang)", q)
+        re.search(r"nha hang nao|quan nao|which restaurant|(?:top\s*)?\d+\s+(?:restaurant|nha hang|cua hang|chi nhanh)\b", q)
     )
-    if re.search(r"\b(?:3|ba)\s+(?:quan|nha hang)|three restaurants", q):
+    if not ranking and re.search(r"\b(?:3|ba)\s+(?:quan|nha hang)|three restaurants", q):
         ids = [str(r["restaurant_id"]) for r in catalog if r.get("is_live_demo")]
     if not ids:
         if follow:
@@ -85,7 +100,11 @@ def route_cross(
 
     explicit = explicit_restaurants(question, catalog)
     if explicit:
+        if len(explicit) > 1 and not re.search(r"so sanh|compare|cac |nhung ", q):
+            raise ValueError("Tên nhà hàng khớp nhiều chi nhánh; vui lòng chọn mã nhà hàng cụ thể.")
         ids = explicit
+    if re.search(r"toan (?:he thong|bo)|tat ca|all restaurants", q) and not explicit:
+        ids = []
     first, last = str(start or f"{today.year}-01-01"), str(end or today)
     if follow and len(state.get("period_scope", [])) == 2:
         first, last = state["period_scope"]
@@ -122,8 +141,12 @@ def route_cross(
     if scope.periods:
         first = min(scope.periods) + "-01"
         last = str(date.fromisoformat(next_month(max(scope.periods)) + "-01") - timedelta(days=1))
+        if start:
+            first = max(first, str(start))
+        if end:
+            last = min(last, str(end))
     if date.fromisoformat(first) > date.fromisoformat(last):
-        raise ValueError("Khoảng ngày không hợp lệ.")
+        raise ValueError("Khoảng ngày không hợp lệ hoặc không giao với bộ lọc đang chọn; hãy điều chỉnh bộ lọc.")
     metric = (
         "negative_review_count" if negative else "review_count" if reviews else "delivered_revenue"
     )
@@ -131,6 +154,8 @@ def route_cross(
         metric = "negative_review_rate"
     elif "tich cuc" in q:
         metric = "positive_review_count"
+    elif "trung lap" in q:
+        metric = "neutral_review_count"
     if "rating" in q or "diem" in q or "trung binh" in q and reviews:
         metric = "average_rating_10"
     if "huy" in q or "cancel" in q:
@@ -150,9 +175,11 @@ def route_cross(
     )
     if follow and dimension == "scalar":
         dimension = state.get("analytics_dimension") or dimension
-    top = re.search(r"top\s*(\d+)", q)
+    top = re.search(r"top\s*(\d+)|\b(\d+)\s+(?:thang|cua hang|nha hang|chi nhanh)\b", q)
+    if top and not 1 <= int(top.group(1) or top.group(2)) <= 20:
+        raise ValueError("Chỉ hỗ trợ top từ 1 đến 20; không tự thay đổi số lượng được yêu cầu.")
     limit = (
-        min(int(top.group(1)), 20)
+        int(top.group(1) or top.group(2))
         if top
         else 1
         if ranking
@@ -163,7 +190,7 @@ def route_cross(
         else 1
     )
     qualitative = reviews and not (
-        negative or ranking or month or latest or re.search(r"bao nhieu|how many|diem|rating", q)
+        negative or ranking or month or latest or re.search(r"tich cuc|trung lap|so review|bao nhieu|how many|diem|rating", q)
     )
     if reviews and re.search(r"chu yeu|noi ve|phan nan dieu gi", q) and not ranking:
         qualitative = True
@@ -198,9 +225,10 @@ def route_cross(
     if re.search(r"so sanh|compare", q) and len(ids) > 1:
         route = "cross_analysis"
     if route == "cross_analysis":
-        dimension = "restaurant"
-        metric = "sales_negative_reviews"
-        limit = 5
+        dimension = "month" if month else "restaurant"
+        metric = "sales_positive_reviews" if "tich cuc" in q else "sales_neutral_reviews" if "trung lap" in q else "sales_negative_reviews"
+        if dimension == "restaurant" and not top:
+            limit = 5
     return AnalyticalRoute(
         route,
         metric,
@@ -213,7 +241,7 @@ def route_cross(
         ranking,
         negative,
         route != "review_rag",
-        route in {"review_rag", "cross_analysis"},
+        route == "review_rag",  # Aggregate counts need SQL, not a sample quotation or model reload.
         year_reason,
         follow,
     )

@@ -26,6 +26,32 @@ QUERIES = {
 }
 
 
+@st.cache_data(ttl=15, show_spinner=False)
+def backend_status():
+    """Only backend aggregation certifies system status, not scrape counts."""
+    base = os.getenv(
+        "FOODY_BACKEND_URL", os.getenv("FOODY_API_URL", "http://rag-backend:8000")
+    ).rstrip("/")
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            response = session.get(base + "/system-status", timeout=10)
+            response.raise_for_status()
+            value = response.json()
+        if value.get("status") not in {"HEALTHY", "DEGRADED", "DOWN"}:
+            raise ValueError("Invalid status")
+        return value
+    except (requests.RequestException, ValueError, TypeError):
+        return {
+            "status": "UNKNOWN",
+            "primary_reason": "Không đọc được trạng thái từ backend.",
+            "pending_outbox": None,
+            "airflow": {"state": "UNKNOWN"},
+            "last_successful_sync_utc": None,
+            "data_freshness": "UNKNOWN",
+        }
+
+
 def _value(payload):
     rows = payload.get("data", {}).get("result", [])
     if payload.get("status") != "success" or not rows:

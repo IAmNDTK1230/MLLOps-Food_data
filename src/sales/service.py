@@ -27,6 +27,7 @@ from src.sales.router import (
 )
 from src.sales.semantic_fallback import answer_from_plan
 from src.sales.semantic_plan import build_canonical_plan
+from src.sales.trace import traced
 
 
 def _money(value):
@@ -873,6 +874,7 @@ def cross_answer(
     }
 
 
+@traced("sales")
 def answer_question(conn, restaurant_id, question, **kwargs):
     from src.online_config import require_local_analytics
 
@@ -882,13 +884,23 @@ def answer_question(conn, restaurant_id, question, **kwargs):
 
     if unsafe_request(question):
         raise ValueError("Chỉ hỗ trợ đọc dữ liệu; không được phép thay đổi hoặc xóa dữ liệu.")
+    from src.sales import general_service
+
+    if conn is not None and general_service.enabled():
+        return general_service.answer(conn,question,selected_id=restaurant_id,start=kwargs.get('start_date'),end=kwargs.get('end_date'))
     q = plain(question)
+    from src.sales import dimensional
+
     if re.search(r"ngay mai|tuong lai|chac chan.*(?:se|dat)", q):
         return {
             "answer": "Không thể khẳng định chắc chắn doanh thu tương lai từ dữ liệu lịch sử. Dự báo cần mô hình và khoảng bất định riêng.",
             "status": "unsupported_forecast",
             "sql_facts": [],
         }
+    if conn is not None and dimensional.matches(question):
+        result = dimensional.answer(conn, restaurant_id, question, start=kwargs.get("start_date"), end=kwargs.get("end_date"), today=kwargs.get("today"))
+        if result is not None:
+            return result
     # Repository-injected callers may supply no DB-API connection. Preserve that
     # existing service contract without making direct catalog/template queries.
     if conn is None:

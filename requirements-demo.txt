@@ -17,3 +17,6 @@ PyYAML==6.0.3
 psycopg[binary]==3.2.12
 prometheus-client==0.23.1
 sqlglot==27.29.0
+
+# Bounded async Qwen SSE transport.
+httpx==0.28.1

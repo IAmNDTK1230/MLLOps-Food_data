@@ -1,0 +1,590 @@
+{
+  "uid": "foody-review2",
+  "title": "Foody DevOps & LLMOps",
+  "schemaVersion": 40,
+  "version": 6,
+  "refresh": "15s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "API requests/min",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(foody_api_requests_total[5m])) * 60",
+          "legendFormat": "API requests/min"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "API error rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "(sum(rate(foody_api_requests_total{status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(foody_api_requests_total[5m])), 0.001)",
+          "legendFormat": "API error rate"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "API latency P95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(foody_api_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "API latency P95"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "LLM input/output tokens",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(foody_llm_input_tokens_total)",
+          "legendFormat": "input"
+        },
+        {
+          "expr": "sum(foody_llm_output_tokens_total)",
+          "legendFormat": "output"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "description": "RAG telemetry token totals, not all SQL/Cross model calls. Zero does not imply no model gateway activity."
+    },
+    {
+      "id": 12,
+      "title": "Cross-analysis requests",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(cross_analysis_requests_total{job=\"foody-api\"})",
+          "legendFormat": "Cross-analysis"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Current canonical Cross handler attempts since process start; same counter as Cross Analysis Requests. Legacy foody_cross_analysis_requests_total covers the retired handler only. Some early-return dispatch paths are not instrumented."
+    },
+    {
+      "id": 14,
+      "title": "Service health",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_service_health",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 17,
+      "title": "RAG fallback and insufficient-evidence counters",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(foody_rag_fallback_total)",
+          "legendFormat": "extractive fallback"
+        },
+        {
+          "expr": "sum(foody_rag_insufficient_evidence_total)",
+          "legendFormat": "insufficient evidence"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 19,
+      "title": "Text-to-SQL execution failures",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(text_to_sql_execution_failures_total)",
+          "legendFormat": "execution"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 20,
+      "title": "Local Airflow last run failure",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_pipeline_last_run_failed",
+          "legendFormat": "last run failed"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Local batch Airflow ledger outputs/airflow/runs, excluding fixture runs. Absent when no completed SUCCESS/FAILED non-fixture ledger exists. Cloud incremental DAG outcomes are shown separately; these are not cloud row counters."
+    },
+    {
+      "id": 22,
+      "title": "Last Airflow success",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_pipeline_last_success_timestamp_seconds",
+          "legendFormat": "published"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "Visible host memory",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_host_memory_usage_ratio{job=\"foody-api\"}",
+          "legendFormat": "memory ratio"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        }
+      },
+      "description": "Backend-refreshed gauge only; excludes unrefreshed default gauges registered by the Streamlit process."
+    },
+    {
+      "id": 24,
+      "title": "Backend resident memory",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_process_resident_memory_bytes{job=\"foody-api\"}",
+          "legendFormat": "backend RSS"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      },
+      "description": "Backend-refreshed gauge only; excludes unrefreshed default gauges registered by the Streamlit process."
+    },
+    {
+      "id": 26,
+      "title": "Active configured alerts",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "sum(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "legendFormat": "firing"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 27,
+      "title": "Visible CPU usage",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_visible_cpu_percent{job=\"foody-api\"}",
+          "legendFormat": "CPU"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 42,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      },
+      "description": "Backend-refreshed gauge only; excludes unrefreshed default gauges registered by the Streamlit process."
+    },
+    {
+      "id": 30,
+      "title": "Live order lifecycle",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_live_orders_created_total",
+          "legendFormat": "Created"
+        },
+        {
+          "expr": "foody_live_orders_delivered_total",
+          "legendFormat": "Delivered"
+        },
+        {
+          "expr": "foody_live_orders_cancelled_total",
+          "legendFormat": "Cancelled"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 31,
+      "title": "Live review submissions",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "targets": [
+        {
+          "expr": "foody_live_reviews_submitted_total",
+          "legendFormat": "Reviews"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 49,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 34,
+      "title": "Qwen Generated Answers",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(cross_analysis_qwen_generated_total)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 35,
+      "title": "Cross Analysis Fallback Rate",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(cross_analysis_fallback_total[5m])) / clamp_min(sum(rate(cross_analysis_requests_total[5m])), 0.001)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 37,
+      "title": "Cloud stage outcomes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "foody_cloud_stage_success",
+          "refId": "A",
+          "legendFormat": "{{stage}}{{route}}{{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 38,
+      "title": "Outbox pending events",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 63,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "foody_online_event_pending{job=\"foody-api\"}",
+          "refId": "A",
+          "legendFormat": "{{stage}}{{route}}{{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "description": "Backend-refreshed gauge only; excludes unrefreshed default gauges registered by the Streamlit process."
+    },
+    {
+      "id": 40,
+      "title": "Last successful cloud update age (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foody-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "expr": "time() - max(foody_pipeline_last_success_timestamp_seconds{source=\"cloud_incremental\"})",
+          "refId": "A",
+          "legendFormat": "{{stage}}{{route}}{{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    }
+  ],
+  "tags": [
+    "foody",
+    "review2"
+  ],
+  "description": "Submission dashboard: currently observed metrics only; empty panels removed without changing application collectors or DEGRADED facts."
+}

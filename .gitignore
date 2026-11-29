@@ -108,3 +108,16 @@ dbt_foody/logs/
 !reports/defense/figures/*.csv
 # dbt client telemetry identity is local, not reproducibility source.
 **/.user.yml
+
+# Reviewed submission evidence only: synthetic questions/results, no customer datasets.
+!reports/analytics_generalization/
+reports/analytics_generalization/*
+!reports/analytics_generalization/frozen_tasks.json
+!reports/analytics_generalization/heldout_addendum.json
+!reports/analytics_generalization/dynamic_results.jsonl
+!reports/analytics_generalization/evaluation_manifest.json
+!reports/analytics_generalization/summary.json
+!docs/review3/CROSS_AI_EVALUATION_RESULTS.csv
+!docs/review3/CROSS_AI_FAILURE_CASES.csv
+!docs/review3/INFERENCE_BENCHMARK.csv
+!docs/review3/LOAD_TEST_RESULTS.csv

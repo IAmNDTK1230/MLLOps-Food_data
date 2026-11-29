@@ -578,10 +578,11 @@ def monitor_page():
     from src.demo import demo_config
     from src.monitoring.operations import pipeline_snapshot
     from src.ui.model_evaluation_view import render_model_evaluation
-    from src.ui.monitoring_view import prometheus_snapshot
+    from src.ui.monitoring_view import backend_status, prometheus_snapshot
 
     active = demo_config()
     metrics = prometheus_snapshot()
+    system = backend_status()
     try:
         events = operational_events()
     except sqlite3.Error:
@@ -629,12 +630,14 @@ def monitor_page():
     with cards[0]:
         kpi_card(
             "System Health",
-            state,
-            kind="healthy" if state == "HEALTHY" else "danger" if state == "DOWN" else "warning",
+            system["status"],
+            kind="healthy"
+            if system["status"] == "HEALTHY"
+            else "danger"
+            if system["status"] == "DOWN"
+            else "warning",
             tall=True,
-            detail=f"{target_up}/{target_total} monitoring targets reporting"
-            if target_up is not None and target_total is not None
-            else "Monitoring targets unavailable",
+            detail=system["primary_reason"],
         )
     with cards[1]:
         kpi_card("Cloud Pipeline", cloud["status"], kind="status", tall=True)
@@ -647,6 +650,13 @@ def monitor_page():
             kind="danger" if error_rate not in {"—", "0.0%"} else "status",
             tall=True,
         )
+    st.caption(
+        f"Outbox: {system.get('pending_outbox', 'UNKNOWN')} · Airflow: {system.get('airflow', {}).get('state', 'UNKNOWN')} · Data freshness: {system.get('data_freshness', 'UNKNOWN')}"
+    )
+    st.caption(
+        "Last verified cloud quality gate (UTC): "
+        + str(system.get("last_successful_sync_utc") or "UNKNOWN")
+    )
     token_total = (
         (
             pd.to_numeric(rag.input_tokens, errors="coerce").sum()

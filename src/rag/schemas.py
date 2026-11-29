@@ -3,12 +3,12 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class RetrievalRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    query: str = Field(min_length=1)
+    query: str = Field(min_length=1, max_length=2000)
     restaurant_key: str | None = None
     restaurant_id: str | None = None
     date_from: datetime | None = None
@@ -16,6 +16,15 @@ class RetrievalRequest(BaseModel):
     sentiment: Literal["positive", "neutral", "negative"] | None = None
     aspect: str | None = None
     top_k: int = Field(default=5, ge=1, le=20)
+
+    @field_validator("query")
+    @classmethod
+    def safe_query(cls, value):
+        from src.security.review_content import safe_text
+
+        if not value.strip() or not safe_text(value):
+            raise ValueError("Unsupported query instructions")
+        return value
 
     @model_validator(mode="after")
     def ordered_dates(self):

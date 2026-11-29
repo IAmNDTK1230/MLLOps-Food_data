@@ -177,8 +177,8 @@ def test_alert_rules_and_grafana_are_provisioned():
     titles = {panel["title"] for panel in dashboard["panels"]}
     assert {
         "Service health",
-        "Text-to-SQL validation/execution failures",
-        "Local Airflow run and quality gate",
+        "Text-to-SQL execution failures",
+        "Local Airflow last run failure",
         "Outbox pending events",
     } <= titles
     assert (ROOT / "devops/grafana/provisioning/dashboards/foody.yaml").exists()

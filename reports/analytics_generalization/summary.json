@@ -1,0 +1,26 @@
+{
+  "development": {
+    "executed": 40,
+    "frozen_total": 40,
+    "dynamic_correct": 0,
+    "dynamic_accuracy_evaluated": 0.0,
+    "complete": true,
+    "verified_correct": 38,
+    "verified_supported_denominator": 38,
+    "hybrid_policy_replay_correct": 18,
+    "p50_seconds": 19.264042750000044,
+    "p95_seconds": 28.923454099998708
+  },
+  "held_out": {
+    "executed": 60,
+    "frozen_total": 60,
+    "dynamic_correct": 0,
+    "dynamic_accuracy_evaluated": 0.0,
+    "complete": true,
+    "verified_correct": 58,
+    "verified_supported_denominator": 58,
+    "hybrid_policy_replay_correct": 47,
+    "p50_seconds": 22.420682750000196,
+    "p95_seconds": 28.827216700001372
+  }
+}

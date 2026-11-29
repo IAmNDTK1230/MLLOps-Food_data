@@ -14,6 +14,7 @@ def theme_css(dark=False):
     names = ("bg", "surface", "hover", "text", "muted", "placeholder", "border", "accent",
              "primary", "on-primary", "pill", "on-pill", "lamp")
     tokens = ";".join("--foody-" + key + ":" + value for key, value in zip(names, palette, strict=True))
+    tokens += ";--foody-warning-bg:" + ("#3b2d12" if dark else "#fff3cd") + ";--foody-warning-text:" + ("#ffe4a3" if dark else "#513b00")
     star_filter = "none" if dark else "brightness(.55)"
     return "<style>:root{color-scheme:" + ("dark" if dark else "light") + ";" + tokens + ";--foody-star-filter:" + star_filter + "}" + RULES + "</style>"
 
@@ -23,6 +24,15 @@ def apply_ordering_styles(*, dark=False):
 
 
 RULES = """
+:is(.stApp,[role='dialog']) [data-testid='stAlert']:has([data-testid='stAlertContentWarning']),
+:is(.stApp,[role='dialog']) [data-testid='stAlert'] [data-testid='stAlertContentWarning'] {
+    background:var(--foody-warning-bg)!important;color:var(--foody-warning-text)!important;opacity:1!important;
+}
+:is(.stApp,[role='dialog']) [data-testid='stAlert']:has([data-testid='stAlertContentWarning']) :is(p,span,div,svg),
+:is(.stApp,[role='dialog']) [data-testid='stAlert'] [data-testid='stAlertContentWarning'] * {
+    color:var(--foody-warning-text)!important;-webkit-text-fill-color:var(--foody-warning-text)!important;
+    background:transparent!important;opacity:1!important;
+}
 :is(.stApp, [role='dialog']), [data-testid='stAppViewContainer'] {
     background:var(--foody-bg)!important;color:var(--foody-text)!important;font-family:Arial,sans-serif;
 }

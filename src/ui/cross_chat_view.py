@@ -1,6 +1,7 @@
 """Conversational Cross Analysis inside the single Business Intelligence page."""
 
 import os
+import sqlite3
 
 import pandas as pd
 import requests
@@ -9,6 +10,7 @@ import streamlit as st
 
 def render_cross_chat(restaurant_id, start, end):
     st.header("Cross Analysis")
+    st.caption(f"Bộ lọc đang áp dụng: nhà hàng {restaurant_id or 'toàn hệ thống'} · {start} → {end}. Dùng ‘toàn hệ thống’ để hỏi mọi nhà hàng; kỳ hỏi vẫn giới hạn bởi bộ lọc ngày.")
     st.caption(
         "Kết hợp Sales, rating, PhoBERT và trích dẫn review từ cùng dữ liệu canonical. Câu hỏi có thể đổi nhà hàng/kỳ; câu hỏi tiếp nối kế thừa phạm vi trước đó."
     )
@@ -20,11 +22,19 @@ def render_cross_chat(restaurant_id, start, end):
     if st.button("Bắt đầu cuộc trò chuyện mới", key="cross_chat_reset"):
         st.session_state["cross_chat_messages"] = []
         st.session_state["cross_chat_state"] = {}
+    from src.ui import chat_history_view, chat_store, qwen_stream_view
+
+    qwen_stream_view.render()
+    from src.ui import analytics_debug
+
+    analytics_debug.render()
+    identity = chat_history_view.controls("|".join(key))
     for message in st.session_state.get("cross_chat_messages", []):
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
             if message.get("result"):
                 show_evidence(message["result"])
+                chat_history_view.feedback(message, identity)
     question = st.chat_input(
         "Đặt câu hỏi về đánh giá và trải nghiệm khách hàng...",
         key="canonical_cross_chat",
@@ -66,9 +76,14 @@ def render_cross_chat(restaurant_id, start, end):
                 st.markdown(result["answer"])
                 show_evidence(result)
                 st.session_state["cross_chat_state"] = result["conversation_state"]
-                st.session_state["cross_chat_messages"].append(
-                    {"role": "assistant", "content": result["answer"], "result": result}
-                )
+                message = {"role": "assistant", "content": result["answer"], "result": result}
+                if identity:
+                    try:
+                        message["turn_id"] = chat_store.save_turn(*identity, question, result)
+                    except (ValueError, OSError, sqlite3.Error):
+                        st.warning("Câu trả lời vẫn có sẵn; chưa lưu được lịch sử cục bộ.")
+                st.session_state["cross_chat_messages"].append(message)
+                chat_history_view.feedback(message, identity)
                 st.session_state["cross_chat_messages"] = st.session_state["cross_chat_messages"][
                     -12:
                 ]
@@ -79,6 +94,8 @@ def render_cross_chat(restaurant_id, start, end):
 
 
 def show_evidence(result):
+    if result.get("request_id"):
+        st.caption("Request ID: " + result["request_id"])
     if result.get("analysis"):
         analysis = result["analysis"]
         plan = analysis["plan"]
@@ -108,15 +125,20 @@ def show_evidence(result):
         )
         if analysis["freshness"].get("data_timestamps"):
             st.caption("Data freshness: " + str(analysis["freshness"]["data_timestamps"]))
+            if analysis["freshness"]["data_timestamps"].get("future_business_date_warning"):
+                st.warning("Nguồn có ngày kinh doanh tương lai; đây không phải thời điểm ingestion. Dữ liệu được giữ nguyên và truy vấn vẫn theo bộ lọc đã chọn.")
         if analysis["freshness"].get("review_source"):
             st.caption(analysis["freshness"]["review_source"])
         details = result.get("sql_details")
         if details and details.get("sql"):
             with st.expander(
-                "Generated SQL" if details.get("generated") else "Executed verified SQL"
+                "Generated SQL" if details.get("generated") else "SQL đã thực thi — trạng thái kiểm chứng riêng"
             ):
                 st.code(details["sql"], language="sql")
                 st.caption(details["backend"] + " · " + details["execution_mode"])
+                st.caption("Read-only validation: " + str(details.get("validation_status", "NOT_REPORTED"))
+                           + " · Execution: " + str(details.get("execution_status", "NOT_REPORTED"))
+                           + " · Semantic: " + str(details.get("semantic_verification", "NOT_REPORTED")))
         return
     packet = result["evidence_packet"]
     with st.expander("Dữ liệu hỗ trợ và trích dẫn", expanded=False):

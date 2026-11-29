@@ -18,6 +18,10 @@ LABELS = {
     "negative_review_count": "số đánh giá tiêu cực",
     "negative_reviews": "số đánh giá tiêu cực",
     "positive_review_count": "số đánh giá tích cực",
+    "neutral_review_count": "số đánh giá trung lập",
+    "negative_review_count_rate": "tỷ lệ đánh giá tiêu cực trong tập đủ điều kiện",
+    "positive_review_count_rate": "tỷ lệ đánh giá tích cực trong tập đủ điều kiện",
+    "neutral_review_count_rate": "tỷ lệ đánh giá trung lập trong tập đủ điều kiện",
     "positive_reviews": "số đánh giá tích cực",
     "review_count": "số đánh giá",
     "eligible_review_count": "số đánh giá đủ điều kiện phân tích cảm xúc",
@@ -53,6 +57,9 @@ MONEY = {
     "revenue_change",
 }
 RATES = {
+    "negative_review_count_rate",
+    "positive_review_count_rate",
+    "neutral_review_count_rate",
     "negative_review_rate",
     "negative_rate",
     "cancellation_rate",

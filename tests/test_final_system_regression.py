@@ -190,7 +190,11 @@ def sales_fixture():
     dsn = os.getenv("FOODY_ORDERING_TEST_DSN")
     if not dsn:
         pytest.skip("Requires explicitly isolated tmpfs PostgreSQL")
-    assert ":55439/foody_ordering_fix_test" in dsn
+    from psycopg.conninfo import conninfo_to_dict
+
+    info = conninfo_to_dict(dsn)
+    assert info["host"] == "127.0.0.1" and info["dbname"] == "foody_ordering_fix_test"
+    assert info.get("port") in {"55439", "18543"}
     conn = psycopg.connect(dsn)
     # Source-owned fixture rows; rolled back as one isolated transaction.
     conn.execute("DELETE FROM fact_order WHERE order_id LIKE 'REG55-%'")

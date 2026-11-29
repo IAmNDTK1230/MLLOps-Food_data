@@ -14,8 +14,10 @@ from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 
+from src.llm.streaming import install as install_qwen_stream
 from src.monitoring.ai_timing import capture
 from src.monitoring.metrics import API_DURATION, API_REQUESTS, observe_rag, observe_rag_error
+from src.ordering.customer_cancel import Cancellation
 from src.ordering.public_reviews import DemoReview
 from src.security import public_ordering
 from src.security.audit import security_event
@@ -46,19 +48,25 @@ api = FastAPI(title="Foody grounded review API", lifespan=lifespan)
 @api.middleware("http")
 async def public_demo_limits(request, call_next):
     if public_ordering.enabled() and request.url.path.startswith("/ordering/"):
-        limiter = public_ordering.read_limit if request.method == "GET" else public_ordering.write_limit
+        limiter = (
+            public_ordering.read_limit if request.method == "GET" else public_ordering.write_limit
+        )
         if not limiter.allow():
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Demo đang bận, vui lòng chờ một phút rồi thử lại."},
                 headers={"Retry-After": "60"},
             )
-    if request.method == "POST" and request.url.path.endswith("/public-review"):
+    if request.method == "POST" and request.url.path.endswith(
+        ("/public-review", "/customer-cancel")
+    ):
         chunks, size = [], 0
         async for chunk in request.stream():
             size += len(chunk)
             if size > 8192:
-                return JSONResponse(status_code=413, content={"detail": "Đánh giá vượt kích thước cho phép."})
+                return JSONResponse(
+                    status_code=413, content={"detail": "Nội dung yêu cầu vượt kích thước cho phép."}
+                )
             chunks.append(chunk)
         request._body = b"".join(chunks)
     response = await call_next(request)
@@ -70,6 +78,8 @@ async def public_demo_limits(request, call_next):
 class SalesAIRequest(BaseModel):
     restaurant_id: str = Field(min_length=1, max_length=80)
     question: str = Field(min_length=1, max_length=2000)
+    start_date: str | None = None
+    end_date: str | None = None
 
 
 @api.post("/sales-ai")
@@ -83,7 +93,13 @@ def sales_ai(body: SalesAIRequest):
             conn.execute("SET TRANSACTION READ ONLY")
             conn.execute("SET LOCAL statement_timeout='5s'")
             with capture() as timings:
-                result = answer_question(conn, body.restaurant_id, body.question)
+                result = answer_question(
+                    conn,
+                    body.restaurant_id,
+                    body.question,
+                    start_date=body.start_date,
+                    end_date=body.end_date,
+                )
             result.setdefault("telemetry", {})["stage_timings_seconds"] = timings
             return result
     except ValueError as error:
@@ -183,7 +199,9 @@ def ordering_create(
             if public_ordering.enabled():
                 from src.ordering.demo_progression import DATASET
 
-                marker = conn.execute("SELECT source_dataset FROM fact_order WHERE order_id=%s", (result["order_id"],)).fetchone()
+                marker = conn.execute(
+                    "SELECT source_dataset FROM fact_order WHERE order_id=%s", (result["order_id"],)
+                ).fetchone()
                 if marker and marker[0] == DATASET:
                     result["tracking_secret"] = tracking_secret(result["order_id"])
         result["sync"] = _order_sync("order", result["order_id"])
@@ -196,6 +214,39 @@ def ordering_create(
 
 @api.get("/ordering/operator", dependencies=[Depends(require_order_operator)])
 def ordering_operator():
+    return {"authorized": True}
+
+
+@api.get("/analytics/traces/{request_id}", dependencies=[Depends(require_order_operator)])
+def analytics_trace(request_id: str):
+    from src.sales.trace import lookup
+
+    trace = lookup(request_id)
+    if trace is None:
+        raise HTTPException(404, "Không tìm thấy trace trong thời hạn lưu.")
+    return trace
+
+
+@api.get("/ordering/sync/{order_id}", dependencies=[Depends(require_order_operator)])
+def ordering_sync_status(order_id: str):
+    from src.ordering.sync_status import describe_order
+    from src.warehouse.loader import connection
+
+    with connection() as conn:
+        conn.execute("SET TRANSACTION READ ONLY")
+        conn.execute("SET LOCAL statement_timeout='5s'")
+        result = describe_order(conn, order_id)
+    if result is None:
+        raise HTTPException(404, "Không tìm thấy đơn live.")
+    return result
+
+
+@api.get("/ordering/invitation")
+def ordering_invitation(x_foody_demo_code: str | None = Header(default=None)):
+    # Non-mutating activation. Checkout still independently checks this credential.
+    if not public_ordering.enabled():
+        raise HTTPException(404, "Không có phiên public demo.")
+    public_ordering.require_invitation(x_foody_demo_code, "activation-only")
     return {"authorized": True}
 
 
@@ -224,10 +275,13 @@ def ordering_order(order_id: str):
 
         info = conn.execute(
             "SELECT o.source_dataset,r.restaurant_name FROM fact_order o "
-            "JOIN dim_sales_restaurant r USING(restaurant_id) WHERE o.order_id=%s", (order_id,)
+            "JOIN dim_sales_restaurant r USING(restaurant_id) WHERE o.order_id=%s",
+            (order_id,),
         ).fetchone()
         result["restaurant_name"] = info[1] if info else result["restaurant_id"]
-        result["public_review_eligible"] = bool(info and info[0] == DATASET and result["status"] == "DELIVERED")
+        result["public_review_eligible"] = bool(
+            info and info[0] == DATASET and result["status"] == "DELIVERED"
+        )
         result["items"] = [
             dict(zip(("item_name", "variant_name", "quantity", "subtotal"), row, strict=True))
             for row in conn.execute(
@@ -252,6 +306,9 @@ def ordering_order(order_id: str):
                 "local_db": "SAVED",
                 "snowflake": "OUTBOX_PENDING" if pending else "CHECK_SCHEDULED_PIPELINE",
             }
+        from src.ordering.customer_cancel import reason_supported
+
+        result["customer_cancel_reason_supported"] = reason_supported(conn)
         return result
 
 
@@ -270,7 +327,9 @@ def public_review_read(order_id: str, x_foody_order_secret: str | None = Header(
 
 
 @api.post("/ordering/orders/{order_id}/public-review")
-def public_review_submit(order_id: str, body: DemoReview, x_foody_order_secret: str | None = Header(default=None)):
+def public_review_submit(
+    order_id: str, body: DemoReview, x_foody_order_secret: str | None = Header(default=None)
+):
     from psycopg import Error as PostgresError
 
     from src.ordering.public_reviews import owned_delivered, save_review
@@ -280,7 +339,9 @@ def public_review_submit(order_id: str, body: DemoReview, x_foody_order_secret: 
     try:
         return save_review(order_id, body)
     except (OSError, sqlite3.Error, PostgresError):
-        raise HTTPException(503, "Chưa lưu được đánh giá; nội dung được giữ trong phiên để thử lại.") from None
+        raise HTTPException(
+            503, "Chưa lưu được đánh giá; nội dung được giữ trong phiên để thử lại."
+        ) from None
 
 
 @api.post("/ordering/orders/{order_id}/advance", dependencies=[Depends(require_order_operator)])
@@ -291,6 +352,33 @@ def ordering_advance(order_id: str, expected_status: str | None = None):
 @api.post("/ordering/orders/{order_id}/cancel", dependencies=[Depends(require_order_operator)])
 def ordering_cancel(order_id: str, expected_status: str | None = None):
     return _ordering_status(order_id, cancel=True, expected_status=expected_status)
+
+
+@api.get("/system-status")
+def system_status():
+    from src.monitoring.system_status import snapshot
+
+    return snapshot()
+
+
+@api.post("/ordering/orders/{order_id}/customer-cancel")
+def ordering_customer_cancel(
+    order_id: str, body: Cancellation, x_foody_order_secret: str | None = Header(default=None)
+):
+    from src.ordering.customer_cancel import cancel
+    from src.warehouse.loader import connection
+
+    with connection() as conn:
+        result = cancel(conn, order_id, x_foody_order_secret, body)
+    if not result["idempotent_replay"]:
+        from src.monitoring.metrics import LIVE_CANCELLED
+
+        LIVE_CANCELLED.inc()
+    result["sync"] = {
+        "local_db": "SAVED",
+        "snowflake": "UNCHANGED_REPLAY" if result["idempotent_replay"] else "OUTBOX_PENDING",
+    }
+    return result
 
 
 def _ordering_status(order_id, *, cancel, expected_status=None):
@@ -583,3 +671,8 @@ def cross_analysis_chat(body: CrossChatRequest):
             status_code=503,
             detail="Cross Analysis is temporarily unavailable; canonical data is preserved.",
         ) from None
+
+
+# Opt-in operator streaming; validated RAG/SQL endpoints remain unchanged.
+
+install_qwen_stream(api, require_order_operator)

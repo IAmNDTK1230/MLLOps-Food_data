@@ -1,0 +1,115 @@
+id,split,question,first_failure,error_category,reason,dynamic_correct,hybrid_correct,seconds
+D01,development,Tính doanh thu giao thành công toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,26.40309359999992
+D02,development,Tính doanh thu giao thành công theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,27.84769789999882
+D03,development,Tính doanh thu giao thành công theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,28.923454099998708
+D04,development,Tính doanh thu giao thành công theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,37.413481399999
+D05,development,Tính doanh thu giao thành công theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,29.56072049999966
+D06,development,Tính số đơn giao thành công toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,23.327424600000086
+D07,development,Tính số đơn giao thành công theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,20.094019899999694
+D08,development,Tính số đơn giao thành công theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.089726600001086
+D09,development,Tính số đơn giao thành công theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,18.626825599998483
+D10,development,Tính số đơn giao thành công theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,20.02818230000048
+D11,development,Tính giá trị trung bình đơn giao thành công toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,23.587076899999374
+D12,development,Tính giá trị trung bình đơn giao thành công theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,23.10929430000033
+D13,development,Tính giá trị trung bình đơn giao thành công theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,23.26490449999983
+D14,development,Tính giá trị trung bình đơn giao thành công theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,19.8261423999993
+D15,development,Tính giá trị trung bình đơn giao thành công theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,24.626704500000415
+D16,development,Tính tỷ lệ hủy đơn toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,20.726870899999994
+D17,development,Tính tỷ lệ hủy đơn theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,18.200780099999974
+D18,development,Tính tỷ lệ hủy đơn theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,16.63010630000099
+D19,development,Tính tỷ lệ hủy đơn theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.159673799998927
+D20,development,Tính tỷ lệ hủy đơn theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,19.780603100000008
+D21,development,Tính số đánh giá tích cực toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,19.226993899999798
+D22,development,Tính số đánh giá tích cực theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,19.226367400000527
+D23,development,Tính số đánh giá tích cực theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,20.391338400000677
+D24,development,Tính số đánh giá tích cực theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,18.097719400000642
+D25,development,Tính số đánh giá tích cực theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,18.213992599999983
+D26,development,Tính số đánh giá tiêu cực toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,19.401543300000412
+D27,development,Tính số đánh giá tiêu cực theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,18.579682499999763
+D28,development,Tính số đánh giá tiêu cực theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.692614599998706
+D29,development,Tính số đánh giá tiêu cực theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,18.28417950000039
+D30,development,Tính số đánh giá tiêu cực theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,19.30109160000029
+D31,development,Tính số đánh giá trung lập toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,20.606217900000047
+D32,development,Tính số đánh giá trung lập theo tháng toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.48646270000063
+D33,development,Tính số đánh giá trung lập theo tuần toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.835381800001414
+D34,development,Tính số đánh giá trung lập theo ngày toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,True,17.329240899998695
+D35,development,Tính số đánh giá trung lập theo nhà hàng,semantic_validation,ValueError,column_allowlist,False,False,17.649059299999863
+D36,development,Tính số đánh giá toàn hệ thống,semantic_validation,ValueError,column_allowlist,False,False,15.736489099999744
+D37,development,Tính số đánh giá theo tháng toàn hệ thống,sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,11.95372370000041
+D38,development,Tính số đánh giá theo tuần toàn hệ thống,sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,11.726430400000027
+D39,development,Lợi nhuận sau chi phí nhân sự là bao nhiêu?,semantic_validation,ValueError,column_allowlist,False,False,23.997878800000763
+D40,development,Chi nhánh AZ Tea nào đang được nói tới?,semantic_validation,ValueError,non_select,False,False,17.711703000000853
+H01,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.655660600001283
+H02,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,13.928289499999664
+H03,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,23.04908350000005
+H04,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,20.95304229999965
+H05,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.567245500000354
+H06,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,20.891822700001285
+H07,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.657268300001306
+H08,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,14.888102900000376
+H09,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,non_select,False,True,15.015967100000125
+H10,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,21.29959240000062
+H11,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,non_select,False,True,15.213569300000017
+H12,held_out,"Cho tôi bảng doanh thu giao thành công cùng giá trị trung bình đơn giao thành công, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,21.83076600000095
+H13,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.740879900000436
+H14,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.391654799999742
+H15,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,23.508580699999584
+H16,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,18.80511209999895
+H17,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.68866159999925
+H18,held_out,"Cho tôi bảng số đơn giao thành công cùng tỷ lệ hủy đơn, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,23.105623999999807
+H19,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,24.424335199999405
+H20,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,30.29955080000036
+H21,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,25.079781499998717
+H22,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.770822299999054
+H23,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.60840559999997
+H24,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tích cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,27.729141899999377
+H25,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,23.68539530000089
+H26,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,26.764368999998624
+H27,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.04920669999956
+H28,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.6466644000011
+H29,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.443100599999525
+H30,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.288278800000626
+H31,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.494252599999527
+H32,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.170539099999587
+H33,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,24.329318399999465
+H34,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.398264900000868
+H35,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,23.218828899998698
+H36,held_out,"Cho tôi bảng doanh thu giao thành công cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,non_select,False,True,26.070225699999355
+H37,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,False,18.3005890000004
+H38,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,False,18.9104969
+H39,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,False,17.696387399999367
+H40,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,False,18.984828300001027
+H41,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,False,18.392458400001487
+H42,held_out,"Cho tôi bảng số đánh giá cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,False,19.046432899998763
+H43,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.585283599999457
+H44,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,21.33674070000052
+H45,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,21.959634099999676
+H46,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.791002699999808
+H47,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,22.240655500001594
+H48,held_out,"Cho tôi bảng số đánh giá tích cực cùng số đánh giá trung lập, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,21.563766699999178
+H49,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,24.85619609999958
+H50,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,28.095054600000367
+H51,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,non_select,False,True,15.623396099999809
+H52,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,25.645438400000785
+H53,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,26.042111800001294
+H54,held_out,"Cho tôi bảng giá trị trung bình đơn giao thành công cùng số đánh giá tiêu cực, tách từng ngày và từng nhà hàng, phạm vi AZ Tea mã 1803.",sql_generation,ValidationError,"1 validation error for Proposal
+plan
+  Value error, unsupported_metric [type=val",False,False,28.827216700001372
+H55,held_out,"Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,23.059565999999904
+H56,held_out,"Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tháng và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,23.375256499999523
+H57,held_out,"Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi mọi nhà hàng.",semantic_validation,ValueError,column_allowlist,False,True,24.859421799999836
+H58,held_out,"Cho tôi bảng doanh thu giao thành công cùng tỷ lệ hủy đơn, tách từng tuần và từng nhà hàng, phạm vi AZ Tea mã 1803.",semantic_validation,ValueError,column_allowlist,False,True,22.584146299999702
+H61,held_out,Tính tiền lãi sau khi trừ chi phí lương và thuê mặt bằng.,semantic_validation,ValueError,column_allowlist,False,False,33.437986799999635
+H62,held_out,Bạn đang nói tới chi nhánh AZ Tea nào nếu chưa chọn mã cửa hàng?,semantic_validation,ValueError,column_allowlist,False,False,33.440024800000174

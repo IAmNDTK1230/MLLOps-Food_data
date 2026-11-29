@@ -1,6 +1,26 @@
+import sys
 from typing import Any
 
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def isolated_operational_telemetry(monkeypatch, tmp_path):
+    """All fixture telemetry belongs to the test, never accepted LLMOps state."""
+    from src.rag import monitoring
+    monkeypatch.setenv("FOODY_ANALYTICS_TRACE_PATH", str(tmp_path / "analytics_traces.sqlite3"))
+    monkeypatch.setenv('FOODY_GENERAL_SQL_ENABLED','false')
+
+    original = monitoring.record
+
+    def record(*args, **kwargs):
+        kwargs.setdefault("path", tmp_path / "llmops.sqlite")
+        return original(*args, **kwargs)
+
+    for module in tuple(sys.modules.values()):
+        namespace = getattr(module, "__dict__", {})
+        if namespace.get("record") is original:
+            monkeypatch.setattr(module, "record", record)
 
 
 @pytest.fixture

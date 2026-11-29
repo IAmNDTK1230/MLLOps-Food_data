@@ -1,0 +1,11 @@
+{
+  "dataset_sha256": "3e2815e7430d6ca27dcdad69534fcb4fc3dd4c4bb30b39a2839a7ed758d360ee",
+  "source_sha256": "2352cd05053d999b836a6ba1cbab08a04c701a68bd8be579f20d4bbb3ae46bb6",
+  "pre_holdout_addendum_sha256": "d687999f9cb9d3fe1445238ba609ed05f16023a97b2ed0bd99d7c00be1b06a17",
+  "endpoint": "local existing Qwen:8193",
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 640,
+  "timeout_seconds": 45,
+  "concurrency": 1
+}

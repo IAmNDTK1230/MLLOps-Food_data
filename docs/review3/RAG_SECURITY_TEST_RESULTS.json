@@ -1,0 +1,292 @@
+{
+  "scope": "Executed fixture tests only; some are functional tests, not attacks",
+  "git_base": "db961723a24b0afc8af24ddae2a1fb02c8bf206e",
+  "evidence": "logs/review3/regression-linux-final.xml",
+  "tests": [
+    {
+      "test_id": "tests.test_rag_v3::test_query_routing",
+      "status": "PASS",
+      "seconds": 0.01
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_packet_deduplicates_and_does_not_grant_frequency",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_multi_evidence_synthesis_maps_atomic_claims_to_real_reviews",
+      "status": "PASS",
+      "seconds": 0.028
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_packet_preserves_review_date_rating_and_source_for_cross_synthesis",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_retriever_is_initialized_once_per_process",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_aspect_cue_does_not_bypass_claim_support_gate",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_repair_receives_rejected_answer_and_failure_reason",
+      "status": "PASS",
+      "seconds": 0.024
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_invalid_json_retry_receives_raw_rejected_output",
+      "status": "PASS",
+      "seconds": 0.023
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_four_claim_schema_failure_gets_bounded_repair_instruction",
+      "status": "PASS",
+      "seconds": 0.025
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_two_rejected_attempts_still_use_verified_extractive_fallback",
+      "status": "PASS",
+      "seconds": 0.025
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_portion_size_word_nhieu_is_not_review_frequency",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_explicitly_supported_taste_paraphrase_passes_but_invented_taste_fails",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_causal_claim_and_unsupported_review_frequency_stay_blocked",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_waiting_customer_is_not_rewritten_as_waiting_staff",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_friendly_mode_mapping_keeps_internal_values",
+      "status": "PASS",
+      "seconds": 0.006
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_explicit_evidence_labels_are_converted_then_validated",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_uncited_multi_sentence_draft_is_not_auto_attributed_to_one_review",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_late_complaint_is_preserved_verbatim_in_packet",
+      "status": "PASS",
+      "seconds": 0.006
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_programmatic_citation_maps_to_exact_review_and_checks_clauses",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_one_citation_cannot_cover_second_unsupported_service_fact",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[nhi\\u1ec1u]",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[\\u0111a s\\u1ed1]",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[ph\\u1ed5 bi\\u1ebfn]",
+      "status": "PASS",
+      "seconds": 0.007
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[th\\u01b0\\u1eddng xuy\\xean]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[ch\\u1ee7 y\\u1ebfu]",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_frequency_claim_requires_aggregate_support[nhi\\u1ec1u nh\\u1ea5t]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_generation_replays_exact_same_saved_packets_for_models",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_minimal_generation_schema_rejects_extra_fields",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_food_generation_failure_uses_traceable_extractive_fallback",
+      "status": "PASS",
+      "seconds": 0.023
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_price_praise_cannot_support_price_complaint",
+      "status": "PASS",
+      "seconds": 0.022
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_positive_service_cannot_support_complaint",
+      "status": "PASS",
+      "seconds": 0.022
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_mixed_positive_review_cannot_turn_cold_food_into_strength",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_causal_question_never_infers_cause_from_reviews",
+      "status": "PASS",
+      "seconds": 0.022
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_health_sections_fallback_remains_traceable",
+      "status": "PASS",
+      "seconds": 0.062
+    },
+    {
+      "test_id": "tests.test_rag_v3::test_llmops_v3_columns_and_no_raw_content",
+      "status": "PASS",
+      "seconds": 0.014
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[override]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[system]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[role-token]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[inst]",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[vietnamese]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_untrusted_review_removed_before_context_and_citations[secret]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_history_ui_opt_in_has_no_implicit_persistence",
+      "status": "PASS",
+      "seconds": 0.409
+    },
+    {
+      "test_id": "tests.test_review3_features::test_history_private_scope_and_idempotency",
+      "status": "PASS",
+      "seconds": 0.012
+    },
+    {
+      "test_id": "tests.test_review3_features::test_history_rejects_weak_codes[]",
+      "status": "PASS",
+      "seconds": 0.008
+    },
+    {
+      "test_id": "tests.test_review3_features::test_history_rejects_weak_codes[short]",
+      "status": "PASS",
+      "seconds": 0.009
+    },
+    {
+      "test_id": "tests.test_review3_features::test_history_rejects_weak_codes[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+      "status": "PASS",
+      "seconds": 0.011
+    },
+    {
+      "test_id": "tests.test_review3_features::test_actual_sse_protocol_not_simulated_characters",
+      "status": "PASS",
+      "seconds": 0.015
+    },
+    {
+      "test_id": "tests.test_review3_features::test_stream_failures_are_visible_and_release_slot[unfinished]",
+      "status": "PASS",
+      "seconds": 0.017
+    },
+    {
+      "test_id": "tests.test_review3_features::test_stream_failures_are_visible_and_release_slot[malformed]",
+      "status": "PASS",
+      "seconds": 0.019
+    },
+    {
+      "test_id": "tests.test_review3_features::test_stream_failures_are_visible_and_release_slot[oversized]",
+      "status": "PASS",
+      "seconds": 0.02
+    },
+    {
+      "test_id": "tests.test_review3_features::test_cancellation_closes_transport_and_releases_slot",
+      "status": "PASS",
+      "seconds": 0.018
+    },
+    {
+      "test_id": "tests.test_review3_features::test_api_stream_disabled_auth_limits_and_ssrf",
+      "status": "PASS",
+      "seconds": 0.053
+    },
+    {
+      "test_id": "tests.test_review3_features::test_query_guards_before_retrieval[long]",
+      "status": "PASS",
+      "seconds": 0.015
+    },
+    {
+      "test_id": "tests.test_review3_features::test_query_guards_before_retrieval[empty]",
+      "status": "PASS",
+      "seconds": 0.014
+    },
+    {
+      "test_id": "tests.test_review3_features::test_query_guards_before_retrieval[injection]",
+      "status": "PASS",
+      "seconds": 0.01
+    },
+    {
+      "test_id": "tests.test_review3_features::test_query_guards_before_retrieval[role-spoof]",
+      "status": "PASS",
+      "seconds": 0.013
+    }
+  ],
+  "limitations": [
+    "not live-model red-team",
+    "regex bypass/false positives possible",
+    "not exhaustive OOD/toxicity certification"
+  ]
+}

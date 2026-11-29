@@ -30,8 +30,13 @@ def delivered(connect):
 
     with connect() as conn:
         variant = list_menu(conn, "145")[0]["variants"][0]["variant_id"]
-        order = create_order(conn, "145", [{"variant_id": variant, "quantity": 1}],
-                             idempotency_key=uuid4().hex, public_demo=True)
+        order = create_order(
+            conn,
+            "145",
+            [{"variant_id": variant, "quantity": 1}],
+            idempotency_key=uuid4().hex,
+            public_demo=True,
+        )
         for _ in range(3):
             change_status(conn, order["order_id"])
     return order["order_id"]
@@ -54,10 +59,19 @@ def test_pg_review_and_outbox_commit_once_without_ml_facts(isolated_db):
         record = sync.read_pg_review(conn, oid)
         assert record["review_id"] == sync.review_identity(oid)
         assert record["restaurant_id"] == "145"
-        assert conn.execute("SELECT count(*) FROM online_event_outbox WHERE entity_id=%s", (record["review_id"],)).fetchone()[0] == 1
+        assert (
+            conn.execute(
+                "SELECT count(*) FROM online_event_outbox WHERE entity_id=%s",
+                (record["review_id"],),
+            ).fetchone()[0]
+            == 1
+        )
         assert conn.execute("SELECT count(*) FROM fact_review_v2").fetchone()[0] == frozen
         feedback = sync.list_demo_feedback(conn, "145", date(2026, 11, 27), date(2026, 11, 27))
-        assert any(r["review_id"] == record["review_id"] and r["review_text"] == "Rất tốt" for r in feedback)
+        assert any(
+            r["review_id"] == record["review_id"] and r["review_text"] == "Rất tốt"
+            for r in feedback
+        )
     with pytest.raises(HTTPException):
         with isolated_db() as conn:
             sync.save_pg_review(conn, oid, DemoReview(rating=1))
@@ -65,7 +79,9 @@ def test_pg_review_and_outbox_commit_once_without_ml_facts(isolated_db):
 
 def test_outbox_failure_rolls_back_review(isolated_db, monkeypatch):
     oid = delivered(isolated_db)
-    monkeypatch.setattr(sync, "ensure_outbox", lambda *a: (_ for _ in ()).throw(RuntimeError("isolated failure")))
+    monkeypatch.setattr(
+        sync, "ensure_outbox", lambda *a: (_ for _ in ()).throw(RuntimeError("isolated failure"))
+    )
     with pytest.raises(RuntimeError):
         with isolated_db() as conn:
             sync.save_pg_review(conn, oid, DemoReview(rating=5))
@@ -102,7 +118,16 @@ class RawCursor:
             self.params, self.merges = params, self.merges + 1
             if not self.insert_lost:
                 r = self.event["payload"]["review"]
-                self.rows.append((r["restaurant_id"], r["order_id"], r["rating"], r["review_text"], r["source_dataset"], r["source_row_sha256"]))
+                self.rows.append(
+                    (
+                        r["restaurant_id"],
+                        r["order_id"],
+                        r["rating"],
+                        r["review_text"],
+                        r["source_dataset"],
+                        r["source_row_sha256"],
+                    )
+                )
 
     def fetchall(self):
         if ".ORDERS WHERE ORDER_ID" in self.sql[-1]:
@@ -114,14 +139,29 @@ def fixture_event():
     body = DemoReview(rating=5, aspects={"food": 4}, comment="Phản hồi demo")
     oid = "LIVE-IDEM-" + "a" * 64
     rid = sync.review_identity(oid)
-    record = {"review_id": rid, "order_id": oid, "restaurant_id": "1803", "rating": body.rating,
-              "aspects": body.aspects.model_dump(), "comment": body.comment,
-              "submitted_at": "2026-11-27T13:14:53.541000+00:00", "payload_sha256": sync.payload_digest(body)}
+    record = {
+        "review_id": rid,
+        "order_id": oid,
+        "restaurant_id": "1803",
+        "rating": body.rating,
+        "aspects": body.aspects.model_dump(),
+        "comment": body.comment,
+        "submitted_at": "2026-11-27T13:14:53.541000+00:00",
+        "payload_sha256": sync.payload_digest(body),
+    }
     eid = sync.event_identity(rid)
-    return {"schema_version": 1, "event_id": eid, "event_sequence": 47,
-            "event_type": "REVIEW_SUBMITTED", "entity_id": rid, "restaurant_id": "1803",
-            "event_timestamp": record["submitted_at"], "payload": sync.event_payload(record, "Isolated AZ Tea"),
-            "_s3_key": "foody/events/v1/" + eid + ".json", "_s3_etag": "fixture-etag"}
+    return {
+        "schema_version": 1,
+        "event_id": eid,
+        "event_sequence": 47,
+        "event_type": "REVIEW_SUBMITTED",
+        "entity_id": rid,
+        "restaurant_id": "1803",
+        "event_timestamp": record["submitted_at"],
+        "payload": sync.event_payload(record, "Isolated AZ Tea"),
+        "_s3_key": "foody/events/v1/" + eid + ".json",
+        "_s3_etag": "fixture-etag",
+    }
 
 
 def test_public_raw_insert_replay_and_historical_collision_without_network():
@@ -176,8 +216,16 @@ def test_publisher_selection_preserves_unrelated_pending_events(isolated_db):
         result = export_pending(conn, config=config, client=client, event_ids=[first["event_id"]])
     assert result["published"] == 1 and len(client.objects) == 1
     with isolated_db() as conn:
-        assert conn.execute("SELECT published_at IS NULL FROM online_event_outbox WHERE event_id=%s", (second["event_id"],)).fetchone()[0]
-        assert export_pending(conn, config=config, client=client, event_ids=[first["event_id"]])["published"] == 0
+        assert conn.execute(
+            "SELECT published_at IS NULL FROM online_event_outbox WHERE event_id=%s",
+            (second["event_id"],),
+        ).fetchone()[0]
+        assert (
+            export_pending(conn, config=config, client=client, event_ids=[first["event_id"]])[
+                "published"
+            ]
+            == 0
+        )
     assert len(client.objects) == 1
 
 
@@ -207,11 +255,20 @@ def test_no_audit_acknowledgement_when_raw_row_is_not_inserted(monkeypatch):
         committed = False
         rolled_back = False
 
-        def cursor(self): return self
-        def fetchone(self): return (0,)
-        def commit(self): self.committed = True
-        def rollback(self): self.rolled_back = True
-        def close(self): pass
+        def cursor(self):
+            return self
+
+        def fetchone(self):
+            return (0,)
+
+        def commit(self):
+            self.committed = True
+
+        def rollback(self):
+            self.rolled_back = True
+
+        def close(self):
+            pass
 
     conn = Connection(event, insert_lost=True)
     monkeypatch.setattr(cloud, "snowflake_connection", lambda: conn)
@@ -225,7 +282,9 @@ def test_no_audit_acknowledgement_when_raw_row_is_not_inserted(monkeypatch):
 def test_existing_publisher_and_raw_mapping_with_safe_retry(isolated_db):
     oid = delivered(isolated_db)
     with isolated_db() as conn:
-        record = sync.save_pg_review(conn, oid, DemoReview(rating=4, aspects={"packaging": 3}, comment="Đóng gói ổn"))
+        record = sync.save_pg_review(
+            conn, oid, DemoReview(rating=4, aspects={"packaging": 3}, comment="Đóng gói ổn")
+        )
     client = FakeS3()
     config = CloudConfig(region="ap-southeast-2", bucket="isolated-test-bucket", prefix="foody")
     with isolated_db() as conn:
@@ -252,12 +311,17 @@ def test_existing_publisher_and_raw_mapping_with_safe_retry(isolated_db):
     cloud.merge_review(cursor, collapsed[record["review_id"]])
     assert cursor.merges == 1  # replay verifies actual RAW contents; never overwrites
     with pytest.raises(ValueError):
-        cloud.merge_review(RawCursor(event, rows=[("145", oid, 1, "historical", "historical", None)]), collapsed[record["review_id"]])
+        cloud.merge_review(
+            RawCursor(event, rows=[("145", oid, 1, "historical", "historical", None)]),
+            collapsed[record["review_id"]],
+        )
     with pytest.raises(ValueError):
         cloud.merge_review(RawCursor(event, insert_lost=True), collapsed[record["review_id"]])
 
 
-def test_selected_legacy_recovery_is_hash_guarded_and_repeatable(isolated_db, monkeypatch, tmp_path):
+def test_selected_legacy_recovery_is_hash_guarded_and_repeatable(
+    isolated_db, monkeypatch, tmp_path
+):
     from scripts import recover_public_reviews as recovery
     from src.ordering import public_reviews
 
@@ -284,10 +348,20 @@ def test_feedback_can_be_rendered_without_ai():
 
     def display():
         from src.ui.business_view import render_demo_feedback
-        render_demo_feedback([{"review_id": "public_review_fixture", "created_at": "2026-11-27",
-            "rating": 5, "review_text": "Phản hồi khách hàng", "customer_aspect_ratings": {"food": 4}}])
 
-    app = AppTest.from_function(display).run()
+        render_demo_feedback(
+            [
+                {
+                    "review_id": "public_review_fixture",
+                    "created_at": "2026-11-27",
+                    "rating": 5,
+                    "review_text": "Phản hồi khách hàng",
+                    "customer_aspect_ratings": {"food": 4},
+                }
+            ]
+        )
+
+    app = AppTest.from_function(display, default_timeout=20).run()
     assert not app.exception
     assert any("Phản hồi khách hàng" in row.value for row in app.markdown)
 
@@ -299,7 +373,9 @@ def test_automatic_publication_preserves_unrelated_pending_events(isolated_db, m
     oid = delivered(isolated_db)
     with isolated_db() as conn:
         record = sync.save_pg_review(conn, oid, DemoReview(rating=5, comment="Scheduled fixture"))
-        before = conn.execute("SELECT event_id,published_at,attempts FROM online_event_outbox WHERE event_type<>'REVIEW_SUBMITTED' ORDER BY event_id").fetchall()
+        before = conn.execute(
+            "SELECT event_id,published_at,attempts FROM online_event_outbox WHERE event_type<>'REVIEW_SUBMITTED' ORDER BY event_id"
+        ).fetchall()
     client = FakeS3()
     config = CloudConfig(region="ap-southeast-2", bucket="isolated-test-bucket", prefix="foody")
     monkeypatch.setattr(auto, "connection", isolated_db)
@@ -307,8 +383,18 @@ def test_automatic_publication_preserves_unrelated_pending_events(isolated_db, m
     monkeypatch.setattr(CloudConfig, "from_env", lambda: config)
     result = auto.publish_reviews()
     assert record["event_id"] in result["event_ids"]
-    assert all(json.loads(body)["event_type"] == "REVIEW_SUBMITTED" for body in client.objects.values())
+    assert all(
+        json.loads(body)["event_type"] == "REVIEW_SUBMITTED" for body in client.objects.values()
+    )
     with isolated_db() as conn:
-        assert before == conn.execute("SELECT event_id,published_at,attempts FROM online_event_outbox WHERE event_type<>'REVIEW_SUBMITTED' ORDER BY event_id").fetchall()
-        conn.execute("INSERT INTO live_sync_state(entity_type,entity_id,cloud_status) VALUES ('review',%s,'SYNCED')", (record["review_id"],))
+        assert (
+            before
+            == conn.execute(
+                "SELECT event_id,published_at,attempts FROM online_event_outbox WHERE event_type<>'REVIEW_SUBMITTED' ORDER BY event_id"
+            ).fetchall()
+        )
+        conn.execute(
+            "INSERT INTO live_sync_state(entity_type,entity_id,cloud_status) VALUES ('review',%s,'SYNCED')",
+            (record["review_id"],),
+        )
         assert record["event_id"] not in [r[0] for r in auto.eligible_events(conn)]

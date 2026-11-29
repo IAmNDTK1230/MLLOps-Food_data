@@ -2,9 +2,11 @@
 
 import re
 
+from src.monitoring.ai_timing import stage
 from src.sales.semantic_plan import plain
 
 
+@stage("entity_resolution")
 def explicit_restaurants(question, catalog):
     q = plain(question)
     known = {str(r["restaurant_id"]) for r in catalog}

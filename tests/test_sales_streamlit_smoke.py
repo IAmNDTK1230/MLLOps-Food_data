@@ -13,6 +13,8 @@ def test_verified_analysis_card_renders_comparison_and_trend(monkeypatch, tmp_pa
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(app_test, "TMP_DIR", SimpleNamespace(name=str(tmp_path)))
     comparison = {
+        "status": "ok",
+        "sql_details": {"execution_mode": "DETERMINISTIC_FALLBACK"},
         "answer": "Doanh thu tháng 5/2026 cao hơn tháng 6/2026 100 ₫.",
         "analysis": {
             "metric": "delivered_sales",
@@ -29,7 +31,8 @@ def test_verified_analysis_card_renders_comparison_and_trend(monkeypatch, tmp_pa
 
     app = AppTest.from_function(show, args=(comparison,), default_timeout=10).run()
     assert not app.exception
-    assert any("Verified Analysis" in item.value for item in app.markdown)
+    assert any("Sales Analysis" in item.value for item in app.markdown)
+    assert any("Deterministic fallback" in item.value for item in app.markdown)
     assert len(app.dataframe) == 1
 
     trend = {

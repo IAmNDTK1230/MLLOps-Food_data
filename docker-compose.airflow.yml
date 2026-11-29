@@ -3,9 +3,11 @@ services:
   rag-backend:
     environment:
       FOODY_AIRFLOW_MONITOR_ENABLED: "true"
+      FOODY_AIRFLOW_SCHEDULER_ONLY: ${FOODY_PUBLIC_REVIEW_AUTO_SYNC:-false}
   streamlit:
     environment:
       FOODY_AIRFLOW_MONITOR_ENABLED: "true"
+      FOODY_AIRFLOW_SCHEDULER_ONLY: ${FOODY_PUBLIC_REVIEW_AUTO_SYNC:-false}
   airflow:
     profiles: [airflow]
     build:

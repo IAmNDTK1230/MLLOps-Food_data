@@ -189,6 +189,12 @@ def health_summary(*, probe=_probe_http):
         if name == "airflow" and os.getenv("FOODY_AIRFLOW_MONITOR_ENABLED") != "true":
             status[name] = "NOT_CONFIGURED"
             continue
+        if name == "airflow" and os.getenv("FOODY_AIRFLOW_SCHEDULER_ONLY") == "true":
+            from src.monitoring.system_status import airflow_snapshot
+
+            age = airflow_snapshot()["heartbeat_age_seconds"]
+            status[name] = "UNKNOWN" if age is None else "HEALTHY" if age < 120 else "DOWN"
+            continue
         url = os.getenv(f"FOODY_HEALTH_{name.upper()}_URL", default_url)
         status[name] = "HEALTHY" if probe(url) else "DOWN"
     try:
@@ -247,8 +253,15 @@ def _collect_prometheus():
 
     cloud = cloud_snapshot()
     for stage, record in cloud["stages"].items():
-        if record["status"] != "NOT_OBSERVED":
-            metrics.CLOUD_STAGE_SUCCESS.labels(stage=stage).set(int(record["status"] == "SUCCESS"))
+        observed = record.get("observed_at_utc")
+        metrics.CLOUD_STAGE_OBSERVED.labels(stage=stage).set(
+            datetime.fromisoformat(observed).timestamp() if observed else float("nan")
+        )
+        metrics.CLOUD_STAGE_SUCCESS.labels(stage=stage).set(
+            int(record["status"] == "SUCCESS")
+            if record["status"] in {"SUCCESS", "FAILED"}
+            else float("nan")
+        )
     if cloud["last_success_utc"]:
         metrics.PIPELINE_LAST_SUCCESS.labels(source="cloud_incremental").set(
             datetime.fromisoformat(cloud["last_success_utc"]).timestamp()
@@ -256,21 +269,58 @@ def _collect_prometheus():
     metrics.PIPELINE_LAST_FAILURE.labels(source="cloud_incremental").set(
         int(cloud["status"] == "ERROR")
     )
-    pending = outbox_snapshot()["pending"]
-    if pending is not None:
-        metrics.ONLINE_EVENT_PENDING.set(pending)
+    from src.monitoring.system_status import _time, airflow_snapshot
+
+    queue = outbox_snapshot()
+    pending = queue["pending"]
+    unknown = float("nan")
+    metrics.OUTBOX_OBSERVED.set(int(pending is not None))
+    metrics.ONLINE_EVENT_PENDING.set(pending if pending is not None else unknown)
+    oldest = _time(queue["oldest_pending_utc"])
+    age = (
+        max(0, (datetime.now().astimezone() - oldest).total_seconds())
+        if oldest
+        else 0
+        if pending == 0
+        else unknown
+    )
+    metrics.ONLINE_EVENT_PENDING_AGE.set(age)
+    airflow = airflow_snapshot()
+    metrics.AIRFLOW_DAG_PAUSED.set(
+        int(airflow["paused"]) if airflow["paused"] is not None else unknown
+    )
+    metrics.AIRFLOW_HEARTBEAT_AGE.set(
+        airflow["heartbeat_age_seconds"]
+        if airflow["heartbeat_age_seconds"] is not None
+        else unknown
+    )
+    metrics.CLOUD_GATE_AGE.set(
+        cloud["age_seconds"] if cloud["age_seconds"] is not None else unknown
+    )
+    raw_time = _time(cloud.get("raw_loaded_at"))
+    metrics.CLOUD_RAW_LOADED.set(raw_time.timestamp() if raw_time else unknown)
+    for stage, record in cloud["stages"].items():
+        for kind in ("published", "failed", "s3_events"):
+            count = record.get("details", {}).get(kind)
+            metrics.CLOUD_BATCH_ITEMS.labels(stage=stage, kind=kind).set(
+                count if isinstance(count, (int, float)) else unknown
+            )
     if pipeline["status"] != "NOT_CONFIGURED":
         metrics.PIPELINE_LAST_FAILURE.labels(source="local_airflow").set(
             int(pipeline["status"] == "FAILED")
         )
         metrics.PIPELINE_QUALITY_FAILED.labels(source="local_airflow").set(
             int(pipeline["quality_gate"] == "FAILED")
+            if pipeline["quality_gate"] in {"SUCCESS", "FAILED", "PASS"}
+            else unknown
         )
         metrics.PIPELINE_DURATION.labels(source="local_airflow").set(
-            pipeline["duration_seconds"] or 0
+            pipeline["duration_seconds"] if pipeline["duration_seconds"] is not None else unknown
         )
         for key in ("processed_rows", "failed_rows", "duplicate_rows"):
-            metrics.PIPELINE_ROWS.labels(kind=key).set(pipeline[key] or 0)
+            metrics.PIPELINE_ROWS.labels(kind=key).set(
+                pipeline[key] if pipeline[key] is not None else unknown
+            )
     if pipeline["last_success_utc"]:
         metrics.PIPELINE_LAST_SUCCESS.labels(source="local_airflow").set(
             datetime.fromisoformat(pipeline["last_success_utc"]).timestamp()

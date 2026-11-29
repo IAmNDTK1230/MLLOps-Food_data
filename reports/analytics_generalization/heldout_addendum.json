@@ -1,0 +1,34 @@
+{
+  "reason": "Exact policy-question duplicates detected by disjointness test BEFORE any held-out evaluation",
+  "excluded_ids": [
+    "H59",
+    "H60"
+  ],
+  "replacement_cases": [
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "INSUFFICIENT_DATA"
+      },
+      "id": "H61",
+      "question": "Tính tiền lãi sau khi trừ chi phí lương và thuê mặt bằng."
+    },
+    {
+      "context": {
+        "end": "2026-03-31",
+        "restaurant_ids": [],
+        "start": "2026-01-01"
+      },
+      "expected": {
+        "mode": "CLARIFICATION_REQUIRED"
+      },
+      "id": "H62",
+      "question": "Bạn đang nói tới chi nhánh AZ Tea nào nếu chưa chọn mã cửa hàng?"
+    }
+  ],
+  "original_frozen_sha256": "3e2815e7430d6ca27dcdad69534fcb4fc3dd4c4bb30b39a2839a7ed758d360ee"
+}

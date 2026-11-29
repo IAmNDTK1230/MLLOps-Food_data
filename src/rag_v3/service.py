@@ -248,6 +248,10 @@ def prepare_question(retriever, request):
         request = RetrievalRequest.model_validate(request)
     route = route_query(request.query)
     hits, retrieval_ms, debug = retriever.search_debug(request)
+    from src.security.review_content import safe_text
+
+    # Never let source instructions enter generation, extractive fallback or citations.
+    hits = [hit for hit in hits if safe_text(hit.text)]
     packet = build_packet(request, hits, route)
     return route, hits, retrieval_ms, debug, packet
 
