@@ -1,0 +1,5 @@
+measurement,scope,status
+Classifier latency,"VLSP500, model-only; CPU versus GPU",MEASURED_NOT_EQUAL_HARDWARE
+SQL output budget,96generated tokens; cap hits diagnosed separately,MEASURED
+Docker/live/cloud/Colab acceptance,Not executed in this cleanup task,SKIPPED
+Historical C19,Cancellation-only citation cannot support food quality,UNRESOLVED_SEMANTIC_FAILURE

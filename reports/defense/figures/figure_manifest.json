@@ -1,0 +1,243 @@
+[
+  {
+    "id": "01_model_comparison",
+    "title": "TF-IDF baselines versus PhoBERT",
+    "dataset": "VLSP2018 Restaurant",
+    "split": "fixed TEST",
+    "n": 500,
+    "metric_definition": "Seed means: exact12state match; flattened4state micro/macro; mentioned36pair micro-F1",
+    "source_run_ids": [
+      "baseline-retraining_fdad689de1142a4e",
+      "baseline-retraining_1ef7ac93317d6809",
+      "baseline-retraining_d6a8fa0911ac4961",
+      "baseline-retraining_10a60ee8d68c5620",
+      "baseline-retraining_ba2a5bfcff265ea6",
+      "baseline-retraining_75ded5c47c1dea6d",
+      "phobert-final_7af872aa3ef23f3b",
+      "phobert-final_54448baeee413d29"
+    ],
+    "limitations": "LR/SVM3seeds; PhoBERT2. Same500reviews; no cross-dataset claim.",
+    "section": "Model Comparison",
+    "png": "reports\\defense\\figures\\01_model_comparison.png",
+    "svg": "reports\\defense\\figures\\01_model_comparison.svg",
+    "png_sha256": "cdee55d9c40aaef0c3a62df9b7e321c4dfb302fbf91465a57841ea6ee4aa1d5c"
+  },
+  {
+    "id": "02_phobert_training",
+    "title": "PhoBERT: genuine epoch curves",
+    "dataset": "VLSP2018 Restaurant",
+    "split": "TRAIN / clean DEV",
+    "n": "2961 /1252",
+    "metric_definition": "Logged epoch losses and DEV pair F1; no fabricated steps",
+    "source_run_ids": [
+      "phobert-final_7af872aa3ef23f3b",
+      "phobert-final_54448baeee413d29"
+    ],
+    "limitations": "Early stopping;7/6completed epochs. Not interpolated per-step loss.",
+    "section": "PhoBERT Training and Hyperparameter Selection",
+    "png": "reports\\defense\\figures\\02_phobert_training.png",
+    "svg": "reports\\defense\\figures\\02_phobert_training.svg",
+    "png_sha256": "cea9c32e478f06cab36bcf899b29a67c400b70486886a2e580d16b474d16a6b0"
+  },
+  {
+    "id": "03_aspect_heatmap",
+    "title": "Per-aspect F1, not scalar-cell panels",
+    "dataset": "VLSP2018 Restaurant",
+    "split": "TEST",
+    "n": 500,
+    "metric_definition": "Aspect-specific mentioned-pair micro-F1, mean across seeds",
+    "source_run_ids": [
+      "baseline-retraining_fdad689de1142a4e",
+      "baseline-retraining_1ef7ac93317d6809",
+      "baseline-retraining_d6a8fa0911ac4961",
+      "baseline-retraining_10a60ee8d68c5620",
+      "baseline-retraining_ba2a5bfcff265ea6",
+      "baseline-retraining_75ded5c47c1dea6d",
+      "phobert-final_7af872aa3ef23f3b",
+      "phobert-final_54448baeee413d29"
+    ],
+    "limitations": "Rare polarity/aspect supports limit reliability.",
+    "section": "Model Comparison",
+    "png": "reports\\defense\\figures\\03_aspect_heatmap.png",
+    "svg": "reports\\defense\\figures\\03_aspect_heatmap.svg",
+    "png_sha256": "1cd28602304db685a88416b3fc5d0205aa558b22430f2785206f2ce3a5f04d5a"
+  },
+  {
+    "id": "04_confusion_matrix",
+    "title": "One confusion-matrix heatmap",
+    "dataset": "VLSP2018 Restaurant",
+    "split": "TEST",
+    "n": "500reviews /6000correlated slots",
+    "metric_definition": "Actual four-state count matrix, seed42",
+    "source_run_ids": [
+      "phobert-final_7af872aa3ef23f3b"
+    ],
+    "limitations": "Slots within a review are correlated; dominant absent state.",
+    "section": "Model Comparison",
+    "png": "reports\\defense\\figures\\04_confusion_matrix.png",
+    "svg": "reports\\defense\\figures\\04_confusion_matrix.svg",
+    "png_sha256": "f02f24ffb5edf68aed41afafb3a97d4df84ac22c8422ac267abe5819b9340b05"
+  },
+  {
+    "id": "05_phobert_selection",
+    "title": "PhoBERT validation selection",
+    "dataset": "VLSP2018 Restaurant",
+    "split": "TRAIN / clean DEV",
+    "n": "2961 /1252",
+    "metric_definition": "Best DEV mentioned pair micro-F1 in8bounded trials",
+    "source_run_ids": [
+      "phobert-hyperparameter-search_0f405756bb28e558",
+      "phobert-hyperparameter-search_2f260cf79bd05fe9",
+      "phobert-hyperparameter-search_49596fc46a67b872",
+      "phobert-hyperparameter-search_78a2d3477ac0d3c1",
+      "phobert-hyperparameter-search_7d5c4ef2a7d76b6a",
+      "phobert-hyperparameter-search_8863a6be09eae490",
+      "phobert-hyperparameter-search_daee9b8b67cb0c61",
+      "phobert-hyperparameter-search_e242afc208c854df"
+    ],
+    "limitations": "Max3epochs/trial; staged one-factor search, not global optimum.",
+    "section": "PhoBERT Training and Hyperparameter Selection",
+    "png": "reports\\defense\\figures\\05_phobert_selection.png",
+    "svg": "reports\\defense\\figures\\05_phobert_selection.svg",
+    "png_sha256": "13147ccc514f4627cbfa369b280688f5e3e008c7bd94694eec5d4ab2d7279d08"
+  },
+  {
+    "id": "06_qwen_validation",
+    "title": "Qwen v2: rank, alpha and learning rate",
+    "dataset": "sql_weak_v2",
+    "split": "pilot TRAIN / DEV",
+    "n": "64 /16",
+    "metric_definition": "Best target-token DEV loss in6actual trials",
+    "source_run_ids": [
+      "qwen-qlora-sweep_3201eda022a2e87b",
+      "qwen-qlora-sweep_e2119423740e8c82",
+      "qwen-qlora-sweep_0de5bcf2feda75c6",
+      "qwen-qlora-sweep_fe7549d60813435e",
+      "qwen-qlora-sweep_96840e680ac8347f",
+      "qwen-qlora-sweep_459210e6233e69c1"
+    ],
+    "limitations": "Weak authored data; alpha=2rank, not independent alpha sweep. V1invalid.",
+    "section": "Qwen Base/Instruct/QLoRA Comparison",
+    "png": "reports\\defense\\figures\\06_qwen_validation.png",
+    "svg": "reports\\defense\\figures\\06_qwen_validation.svg",
+    "png_sha256": "78769aee020080a84071876fb5d1481cda4800ce23e8c21a6c22a200d3c9b502"
+  },
+  {
+    "id": "07_qwen_training",
+    "title": "Qwen v2: actual training history",
+    "dataset": "sql_weak_v2",
+    "split": "TRAIN / DEV",
+    "n": "128 /16",
+    "metric_definition": "Observed optimizer-step train losses, epoch DEV loss and LR",
+    "source_run_ids": [
+      "qwen-qlora-final_b1d56d4ca0f1671a"
+    ],
+    "limitations": "One primary seed; cumulative loss resets each epoch; no invented batch losses.",
+    "section": "Qwen Base/Instruct/QLoRA Comparison",
+    "png": "reports\\defense\\figures\\07_qwen_training.png",
+    "svg": "reports\\defense\\figures\\07_qwen_training.svg",
+    "png_sha256": "bbfe59042acbd018c7f261d415c955ed9abe2d97db1b7cabc274ce4c803d3e55"
+  },
+  {
+    "id": "08_qwen_test",
+    "title": "Qwen v2: preserve the negative result",
+    "dataset": "sql_weak_v2",
+    "split": "locked corrective TEST",
+    "n": "24cases /2realized families",
+    "metric_definition": "Result equality over all eligible questions; SQLite executable is NOT grammar-only parsing",
+    "source_run_ids": [
+      "qwen-before-after_32ce54069e368319",
+      "qwen-before-after_1991069d3fa01139",
+      "qwen-before-after_b92fea2bb11b6b1d"
+    ],
+    "limitations": "V1invalid; corrective TEST, not pristine/human QA. 12untuned cases match only after output-case normalization; official0/24 unchanged. Cap96.",
+    "section": "RAG and SQL Evaluation",
+    "png": "reports\\defense\\figures\\08_qwen_test.png",
+    "svg": "reports\\defense\\figures\\08_qwen_test.svg",
+    "png_sha256": "f44ebfca710f51a87f603fa3ce69e4278eee92047522489fd123ec2b4f7df5d1"
+  },
+  {
+    "id": "09_retrieval",
+    "title": "BM25 versus Dense versus Hybrid",
+    "dataset": "VLSP human-aspect-derived closed pool",
+    "split": "TEST corpus",
+    "n": "500reviews /36queries",
+    "metric_definition": "Review-level Recall@10, MRR and nDCG@10",
+    "source_run_ids": [
+      "retrieval-chunking_64dd7fe826f0e145",
+      "retrieval-chunking_b1c1e5f4d8d10c7e",
+      "retrieval-chunking_d1496ed4c2297362"
+    ],
+    "limitations": "Not full-corpus Foody recall or independent query gold; Hybrid superiority not established.",
+    "section": "Retrieval and Chunking",
+    "png": "reports\\defense\\figures\\09_retrieval.png",
+    "svg": "reports\\defense\\figures\\09_retrieval.svg",
+    "png_sha256": "a58bddc38de61cb34880cc01716fedfd96fec3b6d65573e033b71e851949cbd3"
+  },
+  {
+    "id": "10_chunking",
+    "title": "Chunking cost and truncation",
+    "dataset": "VLSP derived-query experiment",
+    "split": "TEST corpus",
+    "n": 500,
+    "metric_definition": "Chunk count and over-limit chunk fraction under actual128-token encoder",
+    "source_run_ids": [
+      "retrieval-chunking_d1496ed4c2297362",
+      "retrieval-chunking_821c9cd59c920694",
+      "retrieval-chunking_b93a42c0381a4b45",
+      "retrieval-chunking_a4c774b0cc60e7f6",
+      "retrieval-chunking_3faf600d649ca356",
+      "retrieval-chunking_7acfc66274d73129",
+      "retrieval-chunking_649525bd2ae7a57f"
+    ],
+    "limitations": "Windows count content tokens plus2specials;256/512windows still truncate. Cache timings not fresh indexing latency.",
+    "section": "Retrieval and Chunking",
+    "png": "reports\\defense\\figures\\10_chunking.png",
+    "svg": "reports\\defense\\figures\\10_chunking.svg",
+    "png_sha256": "8a1866cbb1cd2c85928fc462170706c70fa0f4e11dc0d81e68988b7d523ee03c"
+  },
+  {
+    "id": "11_sql_fallback",
+    "title": "Raw generation versus verified fallback",
+    "dataset": "v2weak proxy + historical frozen50",
+    "split": "separate NEW / HISTORICAL",
+    "n": "24each; Sales25 /Cross25 /raw15",
+    "metric_definition": "Historical functional acceptance differs from conditional raw model SQL success",
+    "source_run_ids": [
+      "qwen-before-after_32ce54069e368319",
+      "qwen-before-after_1991069d3fa01139",
+      "qwen-before-after_b92fea2bb11b6b1d"
+    ],
+    "limitations": "Historical live stack NOT rerun. Different datasets/denominators. C19unresolved.",
+    "section": "RAG and SQL Evaluation",
+    "png": "reports\\defense\\figures\\11_sql_fallback.png",
+    "svg": "reports\\defense\\figures\\11_sql_fallback.svg",
+    "png_sha256": "4ce23f1867179e1b2f90ea4fa5733f4a2cdca29101bc2cc2531082802d038105"
+  },
+  {
+    "id": "12_system_latency_tokens",
+    "title": "Latency and token statistics with boundaries",
+    "dataset": "VLSP TEST +sql_weak_v2",
+    "split": "TEST",
+    "n": "500perclassifier /24perSQLcondition",
+    "metric_definition": "Observed batch1 model latency and actual output lengths",
+    "source_run_ids": [
+      "baseline-retraining_fdad689de1142a4e",
+      "baseline-retraining_1ef7ac93317d6809",
+      "baseline-retraining_d6a8fa0911ac4961",
+      "baseline-retraining_10a60ee8d68c5620",
+      "baseline-retraining_ba2a5bfcff265ea6",
+      "baseline-retraining_75ded5c47c1dea6d",
+      "phobert-final_7af872aa3ef23f3b",
+      "phobert-final_54448baeee413d29",
+      "qwen-before-after_32ce54069e368319",
+      "qwen-before-after_1991069d3fa01139",
+      "qwen-before-after_b92fea2bb11b6b1d"
+    ],
+    "limitations": "Different CPU/GPU hardware; excludes segmentation/network/SQL/cleanup. No service SLO claim.",
+    "section": "System Performance and MLOps",
+    "png": "reports\\defense\\figures\\12_system_latency_tokens.png",
+    "svg": "reports\\defense\\figures\\12_system_latency_tokens.svg",
+    "png_sha256": "2040f66eca0a8be54a5a4175d0e9364db2e9ed4a0db59e8b352a48589a72a5ae"
+  }
+]

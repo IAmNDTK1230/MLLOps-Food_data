@@ -1,0 +1,185 @@
+{
+  "scope": "All12 PNG/SVG pairs verified against accepted figure index; all12 PNG hashes also match accepted manifest. Original files unchanged. Paths normalized here only.",
+  "records": [
+    {
+      "id": "01_model_comparison",
+      "kind": "png",
+      "path": "reports/defense/figures/01_model_comparison.png",
+      "sha256": "cdee55d9c40aaef0c3a62df9b7e321c4dfb302fbf91465a57841ea6ee4aa1d5c",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "01_model_comparison",
+      "kind": "svg",
+      "path": "reports/defense/figures/01_model_comparison.svg",
+      "sha256": "b0dce7f36f8c230f7ec594705219714bd9b40d7635c9d5b716ee47a833e5d190",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "02_phobert_training",
+      "kind": "png",
+      "path": "reports/defense/figures/02_phobert_training.png",
+      "sha256": "cea9c32e478f06cab36bcf899b29a67c400b70486886a2e580d16b474d16a6b0",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "02_phobert_training",
+      "kind": "svg",
+      "path": "reports/defense/figures/02_phobert_training.svg",
+      "sha256": "047685d4d132cd0e7ff1874d2db57408c1c30b837ae13ea23c135a2073338bb9",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "03_aspect_heatmap",
+      "kind": "png",
+      "path": "reports/defense/figures/03_aspect_heatmap.png",
+      "sha256": "1cd28602304db685a88416b3fc5d0205aa558b22430f2785206f2ce3a5f04d5a",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "03_aspect_heatmap",
+      "kind": "svg",
+      "path": "reports/defense/figures/03_aspect_heatmap.svg",
+      "sha256": "095788760c252f7d96113ea22e0dc5f681f390d2d0de29705fc20365846e1e66",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "04_confusion_matrix",
+      "kind": "png",
+      "path": "reports/defense/figures/04_confusion_matrix.png",
+      "sha256": "f02f24ffb5edf68aed41afafb3a97d4df84ac22c8422ac267abe5819b9340b05",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "04_confusion_matrix",
+      "kind": "svg",
+      "path": "reports/defense/figures/04_confusion_matrix.svg",
+      "sha256": "09caee6dedbc34663ff884eb2f053a21e25102595de2f76eacc13285ed427803",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "05_phobert_selection",
+      "kind": "png",
+      "path": "reports/defense/figures/05_phobert_selection.png",
+      "sha256": "13147ccc514f4627cbfa369b280688f5e3e008c7bd94694eec5d4ab2d7279d08",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "05_phobert_selection",
+      "kind": "svg",
+      "path": "reports/defense/figures/05_phobert_selection.svg",
+      "sha256": "7cdcabdec1f0f06a354e72bd36dcb3d4a2f1de24dc63fac8bdae8c1cdae2b01d",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "06_qwen_validation",
+      "kind": "png",
+      "path": "reports/defense/figures/06_qwen_validation.png",
+      "sha256": "78769aee020080a84071876fb5d1481cda4800ce23e8c21a6c22a200d3c9b502",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "06_qwen_validation",
+      "kind": "svg",
+      "path": "reports/defense/figures/06_qwen_validation.svg",
+      "sha256": "0e09c232989adbb410f1ac13a637494ec1465b37594eda8dcacb75848143a5ec",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "07_qwen_training",
+      "kind": "png",
+      "path": "reports/defense/figures/07_qwen_training.png",
+      "sha256": "bbfe59042acbd018c7f261d415c955ed9abe2d97db1b7cabc274ce4c803d3e55",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "07_qwen_training",
+      "kind": "svg",
+      "path": "reports/defense/figures/07_qwen_training.svg",
+      "sha256": "5d0638bc531e83dd8975c6be8c03f0495d30f8d86227236e46cba67e7a35c23a",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "08_qwen_test",
+      "kind": "png",
+      "path": "reports/defense/figures/08_qwen_test.png",
+      "sha256": "f44ebfca710f51a87f603fa3ce69e4278eee92047522489fd123ec2b4f7df5d1",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "08_qwen_test",
+      "kind": "svg",
+      "path": "reports/defense/figures/08_qwen_test.svg",
+      "sha256": "256187fa58c36c8ef1d8a32739783956e40bf0c2454926992c0a693314b17cb0",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "09_retrieval",
+      "kind": "png",
+      "path": "reports/defense/figures/09_retrieval.png",
+      "sha256": "a58bddc38de61cb34880cc01716fedfd96fec3b6d65573e033b71e851949cbd3",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "09_retrieval",
+      "kind": "svg",
+      "path": "reports/defense/figures/09_retrieval.svg",
+      "sha256": "84b1618713251316f820fdf9c3b6fd97d910efdd3b6700fc39991a7b3dd5fc2b",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "10_chunking",
+      "kind": "png",
+      "path": "reports/defense/figures/10_chunking.png",
+      "sha256": "8a1866cbb1cd2c85928fc462170706c70fa0f4e11dc0d81e68988b7d523ee03c",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "10_chunking",
+      "kind": "svg",
+      "path": "reports/defense/figures/10_chunking.svg",
+      "sha256": "24a0fec1981bdecf8a0e8f216198a75c6f800a025e8e4dfd17f92fceb410a28d",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "11_sql_fallback",
+      "kind": "png",
+      "path": "reports/defense/figures/11_sql_fallback.png",
+      "sha256": "4ce23f1867179e1b2f90ea4fa5733f4a2cdca29101bc2cc2531082802d038105",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "11_sql_fallback",
+      "kind": "svg",
+      "path": "reports/defense/figures/11_sql_fallback.svg",
+      "sha256": "359987db9e5e49a9a38f1112997c4cfe8dcf740eb65892a3a6d5149e63c6bdb0",
+      "matches_accepted_index": true
+    },
+    {
+      "id": "12_system_latency_tokens",
+      "kind": "png",
+      "path": "reports/defense/figures/12_system_latency_tokens.png",
+      "sha256": "2040f66eca0a8be54a5a4175d0e9364db2e9ed4a0db59e8b352a48589a72a5ae",
+      "matches_accepted_index": true,
+      "matches_accepted_manifest": true
+    },
+    {
+      "id": "12_system_latency_tokens",
+      "kind": "svg",
+      "path": "reports/defense/figures/12_system_latency_tokens.svg",
+      "sha256": "06afaa4d58b1bad1b6830ac1807fad41939faa011f221e988c4e94996d0494ac",
+      "matches_accepted_index": true
+    }
+  ]
+}

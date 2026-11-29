@@ -1,0 +1,8 @@
+condition,run_id,n,execution_correct_count,execution_equality,select_attempt_coverage,sqlite_execution_valid,status
+instruct_before_sql_v2,qwen-before-after_32ce54069e368319,24,0,0.0,1.0,0.5,COMPLETE_LOCAL_CORRECTIVE_EVALUATION
+instruct_after_sql_v2,qwen-before-after_1991069d3fa01139,24,0,0.0,1.0,0.0,COMPLETE_LOCAL_CORRECTIVE_EVALUATION
+instruct_after_sql_v2_seed123,qwen-before-after_b92fea2bb11b6b1d,24,0,0.0,1.0,0.5,COMPLETE_LOCAL_CORRECTIVE_EVALUATION
+Pretrained base,see classification inventory,,,,,,INCOMPLETE ACCEPTANCE - no PASS claim
+Few-shot before,see classification inventory,,,,,,INCOMPLETE ACCEPTANCE - no PASS claim
+Few-shot after,see classification inventory,,,,,,INCOMPLETE ACCEPTANCE - no PASS claim
+RAG ablations,see classification inventory,,,,,,INCOMPLETE ACCEPTANCE - no PASS claim

@@ -1,7 +1,7 @@
 {
   "scope": "PRIVATE DATASET MANIFEST ONLY; no customer rows or database dumps included in submission archives",
   "public_distribution": "NOT AUTHORIZED for current canonical customer data; obtain permission and use sanitized accepted portable snapshot separately",
-  "research": "VN-MSASar v3 / original ABSA sources and frozen splits as documented in docs/experiments; no substitute dataset generated",
+  "research": "Historical sentiment research: VN-MSASar v3; ABSA comparison/training evidence: VLSP2018 Restaurant fixed splits, see DEFENSE_FIGURE_INDEX.md and docs/experiments. These are separate tasks; no substitute dataset or split generated.",
   "sales_schema": [
     "order_id",
     "order_date",
@@ -46,6 +46,29 @@
       "path": "database/foody.dump",
       "bytes": 23675116,
       "sha256": "16681064d33e46424971b9d92b79aacbad0042c6f80c90fe5280b215771c7a5a"
+    }
+  ],
+  "research_download_status": "Original licensed research data must be obtained from owner-approved upstream/source references; no unverified download URL or redistribution permission is invented.",
+  "research_benchmarks": [
+    {
+      "dataset": "VLSP2018 Restaurant ABSA",
+      "rows": 4751,
+      "train": 2961,
+      "dev_original": 1290,
+      "dev_clean_selection": 1252,
+      "test": 500,
+      "raw_sha256": "774ad3abe6332469829947dff668bbf7f051d88a2514cc678e995307fe4ceb29",
+      "mirror_revision": "63f952ad797c48ca27058ca0da009b9e453727b2",
+      "source_commit": "4f75c638f1885ccf899b5515adef89da54a119a4",
+      "reference": "DATASET_AUDIT.md / DEFENSE_FIGURE_INDEX.md; original split memberships preserved"
+    },
+    {
+      "dataset": "VN-MSA-Sar historical sentiment",
+      "status": "Original canonical data/splits absent; do not substitute; historical numbers only"
+    },
+    {
+      "dataset": "Relevance proxy",
+      "status": "Weak labels; independent human relevance gold/splits absent; no new supervised accuracy claim"
     }
   ]
 }
